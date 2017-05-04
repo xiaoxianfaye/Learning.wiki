@@ -84,4 +84,4 @@
 
 但在现实的系统中，或者对规模较大的系统来说，完美并行可能不存在，很多情况下，不能将系统泾渭分明地分割成完全无关的并发体。例如下图：
 
-![图5](http://ferd.ca/static/img/overload/2.png)
+![图5](http://ferd.ca/static/img/overload/3.png)
