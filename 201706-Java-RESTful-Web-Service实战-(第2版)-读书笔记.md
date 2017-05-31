@@ -77,6 +77,10 @@ RESTful Web Service是一种遵守REST风格的Web服务。REST服务是一种RO
 
 RPC风格的开发关注于服务器-客户端之间的方法调用，而不关注基于哪个网络层的哪种协议。也就是说，RPC是面向方法调用过程的，相比而言，REST是面向资源状态的。RPC风格的两个代表是XML-RPC和大Web服务。
 
+1. XML-RPC
+
+
+2. 大Web服务
 
 
 
