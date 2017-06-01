@@ -126,7 +126,13 @@ JAX-RS2标准(即JSR339)中定义了目标、非目标和元素等内容。首�
 5. 内置于Java EE：JAX-RS2是Java EE规范的一部分，它定义了在一个Java EE容器内的Web资源类的内部，如何使用Java EE的功能和组件。
 
 【WebDAV(Web-based Distributed Authoring and Versioning，基于Web的分布式创作和版本控制)是IETF组织的RFC2518协议。WebDAV基于并扩展了HTTP1.1，在HTTP标准方法以外添加了一下内容。
-】
+* Mkcol：创建集合。
+* PropFind/PropPatch：针对资源和集合检索和设置属性。
+* Copy/Move：管理命名空间上下文中的集合和资源。
+* Lock/Unlock：改写保护，支持文件的版本控制。
+针对在REST风格的Web服务中是否应该使用WebDAV，业内的声音并不一致，持反对意见的主要观点是WebDAV带来了非统一的接口，这违背了REST的初衷。】
+
+
 
 
 
