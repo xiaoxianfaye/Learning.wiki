@@ -473,5 +473,71 @@ public String getIt() {
 
 getIt方法定义为GET请求方法，@Produces中定义的媒体类型是MediaType.TEXT_PLAIN，即响应过程中生产的数据，其表述性状态以text/plain媒体类型转移。
 
+## 1.7 Java领域的其他REST实现
+Java领域存在很多REST实现，我们以是否遵循JAX-RS标准，将它们分为两组。前者是JAX-RS标准参考实现之外的厂商实现，后者要么是因为出现较JAX-RS早，要么干脆跳出了JAX-RS标准的定义，以自身框架一致性的目标，实现了一套独有的对REST开发的支持。
 
+### 1.7.1 JAX-RS的其他实现
+JAX-RS标准发布后，诸多厂商推出了自己的基于JAX-RS标准的实现。其中最有影响力的当属来自JBoss社区的RESTEasy和来自Apache社区的CXF。
 
+1. JBoss的RESTEasy
+
+RESTEasy是JBoss社区提供的JAX-RS项目。JBoss这一名词已经不再代表Java EE容器，曾经的JBoss已经更名为WildFly。现在，JBoss特指RedHat公司旗下的开源社区。RESTEasy自2009年1月第一个GA版本以来，发展到3.0.x，从版本3.0.0.Final开始支持JAX-RS2.0。
+
+官方网站：```http://resteasy.jboss.org```
+
+2. Apache的CXF
+
+CXF是Apache开源社区提供的JAX-RS项目，CXF的名称由Celtix项目和XFire项目合并而来。其中Celtix由IONA Technologies开发，XFire来自Codehaus。CXF是JAX-WS的著名实现，同时实现了JAX-RS，从版本2.7.0开始几乎全面支持JAX-RS2.0全部特性。从版本3.0.0开始实现JAX-RS2客户端API。
+
+官方网站：```http://cxf.apache.org```
+
+### 1.7.2 其他的REST实现
+介绍Java领域，没有遵循JAX-RS规范的REST式Web服务开发工具，包括Restlet、LinkedIn的Rest.li以及Spring MVC。
+
+1. Restlet
+
+Restlet是一款遵从REST风格的、基于Java平台电的轻量级框架。Restlet许可为免费开源，提供REST开发的完整支持。
+
+官方网站：```http://restlet.org```
+
+2. LinkedIn的Rest.li
+
+Rest.li是社交网站LinkedIn开发的REST+JSONREST式服务框架。
+
+官方网站：```http://rest.li```
+
+3. Spring MVC项目
+
+Spring框架使用Gradle构建和管理项目，使用GIT管理源代码，地址为```https://github.com/spring-projects/spring-framework```，其中MVC模块位于spring-framework/spring-webmvc目录下。
+
+Spring从版本3.0开始提供了对REST式应用开发的支持，但Spring目前并没有也没必要推出一个实现JAX-RS标准的模块。MVC模块提供的REST功能并没有采用JAX-RS提出的标准。本质上，Spring MVC控制流程是使用Controller处理Model在某种动词性的业务逻辑操作，而JAX-RS的控制流程是使用资源类Resource处理名词性的资源表述。
+
+## 1.8 REST调试工具
+在REST开发过程中，需要对请求资源地址、资源所支持的数据媒体类型和返回值等进行调试和测试。
+
+### 1.8.1 命令行调试工具
+cURL(```http://curl.haxx.se```)是非常易用、强大的基于URL标准(RFC 3986)的命令行工具，通过命令行即可完成多种协议(比如HTTP)的请求，并可以将请求的响应信息输出在终端/控制台上，因此对于调试和测试REST请求非常方便。
+
+HTTPie(```http://httpie.org```)是和cURL非常类似的命令行工具，相比cURL有更良好的用户体验。
+
+命令行工具易于在自动化脚本中使用。
+
+### 1.8.2 基于浏览器的图形化调试插件
+
+1. Simple REST Client插件
+
+基于Chrome浏览器的扩展。该项目的地址是```http://github.com/jeremys/Simple-Rest-Client-Chrome-Extension```。
+
+2. Advance REST Client插件
+
+Advance REST Client插件可以看作是Simple REST Client的增强版。该项目的地址是```https://code.google.com/p/chrome-rest-client```。
+
+3. Postman-REST Client插件
+
+Postman-REST Client插件是基于Simple REST Client源代码编写的专门针对REST的插件。该项目的地址是```https://github.com/a85/POSTMan-Chrome-Extension```。插件的下载地址```http://www.getpostman.com```。
+
+4. FireFox插件
+
+相对于Chrome浏览器，Firefox的REST插件功能类似，其中常用的插件有REST-Easy和RESTClient。REST-Easy的项目地址是```https://github.com/nathan-osman/RET-Easy```,RESTClient的项目地址是```http://restclient.net```。
+
+# 第2章 REST API设计
