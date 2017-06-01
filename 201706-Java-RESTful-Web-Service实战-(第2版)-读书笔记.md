@@ -100,6 +100,36 @@ MVC风格的出现将模型、视图、控制解耦，其亮点是从前到后�
 
 MVC和REST式并不是互斥的，如Spring的MVC模块已经开始支持REST式的开发。Jersey作为JAX-RS标准的实现，也实现了MVC的功能，请参考相关模块：jersey-mvc、jersey-mvc-freemarker和jersey-mvc-jsp。
 
+## 1.3 解读JAX-RS标准
+JAX-RS是Java领域的REST式的Web服务的标准规范，是使用Java完成REST服务的基本约定。
+
+### 1.3.1 JAX-RS2标准
+Java领域中的Web Service是指实现SOAP协议的JAX-WS。直到Java EE 6(发布于2008年9月)通过JCP(Java Community Process)组织定义的JSR311，才将REST在Java领域标准化。
+
+JSR311名为The Java API for RESTful Web Service，即JAX-RS，其参考实现是Glassfish项目中的Jersey1.0。伺候，JSR311进行了一次升级(2009年9月)，即JAX-RS1.1。JAX-RS诞生后，时隔5年(2013年5月)发布的Java EE 7包含了JSR339，将JAX-RS升级到JAX-RS2。JAX-RS 2.0在前面版本的基础上增加了很多实用性的功能，比如对REST客户端API的定义，异步REST等，对REST的支持更加完善和强大。
+
+表1-1 JAX-RS标准和Jersey版本信息
+| JSR标准 |   JSR名称  | 标准发布时间  |  JSR实现  |
+|:-------:|:----------:|:-------------:|:---------:|
+| JSR311  | JAX-RS 1.0 | 2008年9月8日  | Jersey1.x |
+| JSR311  | JAX-RS 1.1 | 2009年9月17日 | Jersey1.x |
+| JSR339  | JAX-RS 2.0 | 2013年5月22日 | Jersey2.x |
+
+### 1.3.2 JAX-RS2目标
+要掌握一项技术，先要掌握它背后标准的定义。
+
+JAX-RS2标准(即JSR339)中定义了目标、非目标和元素等内容。首先来看看JAX-RS2的目标。
+1. 基于POJO：JAX-RS2的API提供一组注解(annotation)和相关的接口、类，并定义了POJO(Plain Ordinary Java Object)对象的生命周期和作用域。规定使用POJO来公布Web资源。
+2. 以HTTP为中心：JAX-RS2采用HTTP协议，并提供清晰的HTTP和统一资源定位(URI)元素来映射相关的API类和注解。JAX-RS2的API不但支持通用的HTTP使用模式，还对WebDAV和Atom等扩展协议提供灵活的而支持。
+3. 格式独立性：JAX-RS2对传输数据(HTTP Entity)的类型/格式的支持非常宽泛，允许在标准风格之上使用额外的数据类型。
+4. 容器独立性：JAX-RS2的应用可以部署在各种Servlet容器中，比如Tomcat/Jetty，也可以部署在支持JAX-WS的容器中，比如GlassFish。
+5. 内置于Java EE：JAX-RS2是Java EE规范的一部分，它定义了在一个Java EE容器内的Web资源类的内部，如何使用Java EE的功能和组件。
+
+【WebDAV(Web-based Distributed Authoring and Versioning，基于Web的分布式创作和版本控制)是IETF组织的RFC2518协议。WebDAV基于并扩展了HTTP1.1，在HTTP标准方法以外添加了一下内容。
+】
+
+
+
 
 
 
