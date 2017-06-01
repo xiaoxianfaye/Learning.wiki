@@ -234,6 +234,7 @@ Hit enter to stop it...
 这里定义了一个资源路径myresource，在该路径下，定义了一个GET方法getIt，表述类型为text/plain。
 
 3. 访问服务
+
 用Postman访问服务
 ```
 http://localhost:8080/myapp/myresource
@@ -268,6 +269,7 @@ ebapp:2.25.1
 ```
 
 2. 运行服务
+
 由于这是一个Web项目，没有main函数，我们必须将其部署到Servlet容器(比如Tomcat、Jetty)中，才能将其运行。在开发阶段，我们无需真正将其部署，而是使用Maven插件这种更轻量级的方式启动服务。在pom.xml中，增加如下定义来添加插件，在build -> plugins元素下添加。
 
 ```xml
@@ -310,6 +312,7 @@ c/main/webapp/,AVAILABLE}{file:///D:/22.EMS/Projects/my-first-webapp/src/main/we
 如果我们要对示例项目进行断点调试，应在服务启动前设置监听端口等信息。这里以IntelliJ IDEA所使用的5050端口为例，点击View->Tool Windows->Maven Projects菜单，打开Maven Projects选项卡。右键点击my-first-webapp->Plugins->jetty->jetty:run打开右键菜单，选择Debug 'my-first-webapp'。
 
 3. 访问服务
+
 在浏览器中访问服务
 ```
 http://localhost:8080/webapi/myresource
@@ -317,7 +320,10 @@ http://localhost:8080/webapi/myresource
 页面上显示"Got it!"。
 
 4. 扩展项目
+
 增加两个资源方法，分别用来新增和查询资源。
+
+MyResource类：
 ```java
 package my.restful;
 
@@ -369,7 +375,7 @@ public class MyResource {
 }
 ```
 
-MyDomain类
+MyDomain类：
 ```java
 package my.restful;
 
@@ -415,3 +421,57 @@ Body raw XML(application/xml)
 GET http://localhost:8080/webapi/myresource/Allen
 Headers Content-Type application/xml
 ```
+
+## 1.6 快速了解Java REST服务
+### 1.6.1 REST工程类型
+在REST服务中，资源类是接收REST请求并完成响应的核心类，而资源类是由REST服务的“提供者”来调度的。这一概念类似其他框架中自定义的Servlet类，该类会将请求分派给指定的Controller/Action类来处理。REST中的提供者是JAX-RS2中定义的Application以及Servlet。
+
+Application类在JAX-RS2(JSR339)标准中定义为javax.ws.rs.core.Application，相当于JAX-RS2服务的入口。如果REST服务没有自定义Application的子类，容器将默认生成一个javax.ws.rs.core.Application。
+
+根据JAX-RS2规范第2章中对REST服务场景的定义，将REST服务氛围四种类型：
+* 类型一：当服务中没有Application子类时，容器会查找Servlet的子类来做入口，如果Servlet的子类也不存在，则REST服务类型为类型一。
+* 类型二：当服务中没有Application子类时，存在Servlet的子类，则REST服务类型为类型二。
+* 类型三：服务中定义了Application的子类，而且这个Application的子类使用了@ApplicationPath注解，则REST服务类型为类型三。
+* 类型四：服务中定义了Application的子类，但是这个Application的子类没有使用@ApplicationPath注解，则REST服务类型为类型四。
+
+1. REST服务类型一
+
+服务中同时不存在Application的子类和Servlet子类。在JAX-RS2(JSR339)中定义这种情况应作如下处理：为REST服务动态生成一个名为javax.ws.rs.core.Application的Servlet实例，并自动探测匹配资源。与此同时，需要根据Servlet的不同版本，在web.xml定义REST请求处理的Servlet为这个动态生成的Servlet，并定义该Servlet对资源路径的匹配。在没有Application的子类存在的情况下，在web.xml中定义Servlet是必不可少的配置。
+
+2. REST服务类型二
+
+服务中不存在Application的子类但存在Servlet的子类。Servlet子类继承自org.glassfish.jersey.servlet.ServletContainer类，这是Jersey2中Servlet的积累，继承自HttpServlet。
+
+在自定义Servlet3.x子类的场景下，web.xml可以省略，但需要修改Maven的maven-war-plugin插件的配置，添加failOnMissingWebXml为false，这样编译时才不会报错。
+
+3. REST服务类型三
+
+服务中存在Application的子类并且定义了@ApplicationPath注解。
+
+AirApplication类继承自Application类，覆盖了getClasses()方法，注册了资源类MyResource，这样在服务启动后，MyResource类提供的资源路径将被映射到内存，以便请求处理时匹配相关的资源类和方法。
+
+AirResourceConfig类在构造子中提供了扫描包的全名，这样在服务启动后，com.example包内资源类所提供的资源路径将被映射到内存。
+
+4. REST服务类型四
+
+服务中存在Application的子类，不存在Servlet子类、不存在或者不允许使用注解@ApplicationPath。
+
+AirApplication是Application的子类，但是该类没有定义@ApplicationPath注解，因此我们需要在web.xml中配置Servlet和映射资源路径。在servlet-name中使用自定义的Application子类com.example.AirApplication的全名作为Servlet名称，并在url-pattern中映射资源路径。
+
+### 1.6.2 REST应用描述
+REST应用的描述：以XML格式展示当前REST环境中所提供的REST服务接口。这种XML格式的描述就是WADL(Web Application Description Language, Web应用描述语言)。
+
+WADL是用来描述基于HTTP协议的REST式Web服务部署情况的。它采用XML格式，支持多种数据类型的描述。WADL由Sun公司提出，尚未成为W3C或者OASIS的标准，JAX-RS标准中并没有关于WADL的定义和说明。Jersey作为JAX-RS2的参考实现默认支持服务的WADL。通过浏览器访问“服务根路径/application.wadl”即可打开该服务的WADL内容。相对于REST服务，WSDL更为人们所熟知，WSDL是RPC风格的基于SOAP的Web服务的描述语言。两者缩写类似而且都使用XML格式，此外共性不多。
+
+```java
+@GET
+@Produces(MediaType.TEXT_PLAIN)
+public String getIt() {
+    return "Got it!";
+}
+```
+
+getIt方法定义为GET请求方法，@Produces中定义的媒体类型是MediaType.TEXT_PLAIN，即响应过程中生产的数据，其表述性状态以text/plain媒体类型转移。
+
+
+
