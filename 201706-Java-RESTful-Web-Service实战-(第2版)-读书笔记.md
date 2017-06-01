@@ -78,6 +78,7 @@ RESTful Web Service是一种遵守REST风格的Web服务。REST服务是一种RO
 RPC风格的开发关注于服务器-客户端之间的方法调用，而不关注基于哪个网络层的哪种协议。也就是说，RPC是面向方法调用过程的，相比而言，REST是面向资源状态的。RPC风格的两个代表是XML-RPC和大Web服务。
 
 1. XML-RPC
+
 XML-RPC是一种使用XML格式封装方法调用，并使用HTTP协议作为传送机制的RPC风格的实现。XML-RPC请求方法都是HTTP协议的POST方法，请求和响应的数据格式均为XML。
 
 XML-RPC的数据格式和使用XML作为资源的表述的REST的外观上很相似，但数据的内容则大相径庭。REST格式的XML信息的主体是对一个资源状态的表达，无须包含方法信息，因为其请求的HTTP方法就已经决定了这一点。XML-RPC的请求数据结构额外包含方法调用信息和参数信息。
@@ -87,6 +88,7 @@ XML-RPC的数据格式和使用XML作为资源的表述的REST的外观上很相
 XML-RPC作为一种遗留技术，已经被SOAP取代。在Java领域，JAX-RPC标准已经并入JAX-WS2标准。XML-RPC的应用依然存在。
 
 2. 大Web服务
+
 大Web服务(Big Web Service)是Leonard Richardson和Sam Ruby在其所著的《RESTful Web Services》一书中，对基于SOAP+WSDL+UDDI+WS-标准栈等技术实现RPC风格的大型Web服务的统称。事实上，“大Web服务”这一说法也被Java EE 7的布道者在多次演讲中使用。在Java领域，对应的标准主要是JAX-WS 2.0/2.1/2.2 (JSR 224)。相较REST式的Web服务，大Web服务功能更强大，设计更复杂。大Web服务同样是跨平台、跨语言的，对复杂的数据类型的支持也非常好。大Web服务是基于RPC风格的重量设计，因此方法和作用域无法通过直观断定，需要在定义的消息中，而且方法名不是同一和通用的。同时，大Web服务走HTTP协议时，请求都是基于POST方法的。
 
 对比RPC风格的Web服务，REST式的Web服务形式更简单、设计更轻量、实现更快捷。REST无须引入SOAP消息传输层，无须注册服务，也没有客户端stub的概念等。但是，REST式的Web服务并没有像大Web服务那样提供诸如安全策略等全面的标准规范。
@@ -106,9 +108,10 @@ JAX-RS是Java领域的REST式的Web服务的标准规范，是使用Java完成RE
 ### 1.3.1 JAX-RS2标准
 Java领域中的Web Service是指实现SOAP协议的JAX-WS。直到Java EE 6(发布于2008年9月)通过JCP(Java Community Process)组织定义的JSR311，才将REST在Java领域标准化。
 
-JSR311名为The Java API for RESTful Web Service，即JAX-RS，其参考实现是Glassfish项目中的Jersey1.0。伺候，JSR311进行了一次升级(2009年9月)，即JAX-RS1.1。JAX-RS诞生后，时隔5年(2013年5月)发布的Java EE 7包含了JSR339，将JAX-RS升级到JAX-RS2。JAX-RS 2.0在前面版本的基础上增加了很多实用性的功能，比如对REST客户端API的定义，异步REST等，对REST的支持更加完善和强大。
+JSR311名为The Java API for RESTful Web Service，即JAX-RS，其参考实现是GlassFish项目中的Jersey1.0。伺候，JSR311进行了一次升级(2009年9月)，即JAX-RS1.1。JAX-RS诞生后，时隔5年(2013年5月)发布的Java EE 7包含了JSR339，将JAX-RS升级到JAX-RS2。JAX-RS 2.0在前面版本的基础上增加了很多实用性的功能，比如对REST客户端API的定义，异步REST等，对REST的支持更加完善和强大。
 
 表1-1 JAX-RS标准和Jersey版本信息
+
 | JSR标准 |   JSR名称  | 标准发布时间  |  JSR实现  |
 |:-------:|:----------:|:-------------:|:---------:|
 | JSR311  | JAX-RS 1.0 | 2008年9月8日  | Jersey1.x |
@@ -132,11 +135,283 @@ JAX-RS2标准(即JSR339)中定义了目标、非目标和元素等内容。首�
 * Lock/Unlock：改写保护，支持文件的版本控制。
 针对在REST风格的Web服务中是否应该使用WebDAV，业内的声音并不一致，持反对意见的主要观点是WebDAV带来了非统一的接口，这违背了REST的初衷。】
 
+### 1.3.3 非JAX-RS2的目标
+那么哪些不是JAX-RS2的目标呢？
+1. 对J2SE 6.0之前版本的支持：JAX-RS2中大量使用了注解(annotation)，需要J2SE 6.0以及更新的版本，因此不提供对J2SE 6.0以下版本的支持。
+2. 对服务的描述、注册和探测：JAX-RS2没有定义也无须支持任何服务的描述(description)、服务的注册(registration)和服务的探测(discovery)。
+3. HTTP协议栈：JAX-RS2没有定义新的HTTP协议栈。承载JAX-RS2应用的容器提供对HTTP协议的支持。
+4. 数据类型/格式类：JAX-RS2没有定义处理实体内容的类，它将这一类型的类交由使用JAX-RS2的应用中的类去实现。
 
+### 1.3.4 解读JAX-RS元素
+最后，我们来看看JAX-RS2中定义了哪些元素。
+1. 资源类：使用JAX-RS注解来实现相关Web资源的Java类。如果使用MVC的三层结构来解读，那么资源类位于最前端，用于接收请求和返回响应。通常，但不是约定，我们使用resource作为报名，三层的包定义形如：resource-service-dao。
+2. 根资源类：使用@Path注解，提供资源类树的根资源及其子资源的访问。资源类分为根资源类和子资源类，由于Jersey默认提供WADL，每个应用公布的全部资源接口可以通过WADL页面查阅。
+3. 请求方法标识符：使用运行期注解@HttpMethod，用来标识处理资源的HTTP请求方法。该方法将使用资源类的相应方法处理，标准的方法包括DELETE、GET、HEAD、OPTIONS、POST、PUT。
+4. 资源方法：资源类中定义的方法使用了请求方法标识符，用来处理相关资源的请求。就是上面提到的资源类的相应方法。
+5. 子资源标识符：资源类中定义的方法，用来定位相关资源的子资源。
+6. 子资源方法：资源类中定义的方法，用来处理相关资源的子资源的请求。
+7. Provider：一种JAX-RS扩展接口的实现类，扩展了JAX-RS运行期的能力。
+8. Filter：一种用于过滤请求和响应的Provider。
+9. Entity Interceptor：一种用于处理拦截消息读写的Provider。
+10. Invocation：一种用于配置发布HTTP请求的客户端API对象。
+11. WebTarget：一种是用URI标识的Invocation容器对象。
+12. Link：一种携带元数据的URI，包括媒体类型、关系和标题等。
 
+## 1.4 Jersey项目概要
+Jersey是JAX-RS标准的参考实现，是Java领域中最纯正的REST服务开发框架。Jersey项目是GlassFish项目的一个子项目，专门用来实现JAX-RS(JSR311 & JSR339)标准，并提供了扩展特性。
 
+Jersey官网：```https://jersey.github.io/```
 
+## 1.5 快速实现Java REST服务
+### 1.5.1 第一个REST服务
+Jersey提供了Maven原型(archetype)来快速创建REST服务项目。
 
+1. 创建项目
 
+书上创建REST服务项目的命令：
+```
+mvn archetype:generate -DarchetypeArtifactId=jersey-quickstart-grizzly2 -DarchetypeGroupId=org.glassfish.jersey.archetypes -DinteractiveMode=false -DgroupId=my.restful -DartifactId=my-first-service -Dpackage=my.restful -DarchetypeVersion=2.22.1
+```
 
+jersey官网上创建REST服务项目的命令(20170601)：
+```
+mvn archetype:generate -DarchetypeGroupId=org.glassfish.jersey.archetypes -DarchetypeArtifactId=jersey-quickstart-grizzly2 -DarchetypeVersion=2.26-b04
+```
 
+我一开始直接用jersey官网上的命令，结果执行到下面的“mvn package”步骤时，单元测试失败。看了一下官网```http://mvnrepository.com/artifact/org.glassfish.jersey.archetypes/jersey-quickstart-grizzly2```，目前(20170601)最新的稳定版本是2.25.1，用2.25.1版本并用交互式的方式创建项目：
+```
+mvn archetype:generate -DarchetypeGroupId=org.glassfish.jersey.archetypes -DarchetypeArtifactId=jersey-quickstart-grizzly2 -DarchetypeVersion=2.25.1
+```
+
+```
+[INFO] ----------------------------------------------------------------------------
+[INFO] Using following parameters for creating project from Old (1.x) Archetype: jersey-quickstart-g
+rizzly2:2.25.1
+[INFO] ----------------------------------------------------------------------------
+[INFO] Parameter: basedir, Value: D:\22.EMS\Projects
+[INFO] Parameter: package, Value: my.restful
+[INFO] Parameter: groupId, Value: my.restful
+[INFO] Parameter: artifactId, Value: my-first-service
+[INFO] Parameter: packageName, Value: my.restful
+[INFO] Parameter: version, Value: 1.0-SNAPSHOT
+[INFO] project created from Old (1.x) Archetype in dir: D:\22.EMS\Projects\my-first-service
+[INFO] ------------------------------------------------------------------------
+```
+
+2. 运行服务
+执行如下命令构建和启动服务：
+```
+cd my-first-service
+mvn package
+mvn exec:java
+
+...
+Jun 01, 2017 1:51:15 PM org.glassfish.grizzly.http.server.NetworkListener start
+INFO: Started listener bound to [localhost:8080]
+Jun 01, 2017 1:51:15 PM org.glassfish.grizzly.http.server.HttpServer start
+INFO: [HttpServer] Started.
+Jersey app started with WADL available at http://localhost:8080/myapp/application.wadl
+Hit enter to stop it...
+```
+
+通过访问application.wadl，可以获取当前REST服务公布的接口：
+```xml
+<application xmlns="http://wadl.dev.java.net/2009/02">
+    <doc xmlns:jersey="http://jersey.java.net/" jersey:generatedBy="Jersey: 2.25.1 2017-01-19 16:23:50"/>
+    <doc xmlns:jersey="http://jersey.java.net/" jersey:hint="This is simplified WADL with user and core resources only. To get full WADL with extended resources use the query parameter detail. Link: http://localhost:8080/myapp/application.wadl?detail=true"/>
+    <grammars/>
+    <resources base="http://localhost:8080/myapp/">
+        <resource path="myresource">
+            <method id="getIt" name="GET">
+                <response>
+                    <representation mediaType="text/plain"/>
+                </response>
+            </method>
+        </resource>
+    </resources>
+</application>
+```
+这里定义了一个资源路径myresource，在该路径下，定义了一个GET方法getIt，表述类型为text/plain。
+
+3. 访问服务
+用Postman访问服务
+```
+http://localhost:8080/myapp/myresource
+```
+成功返回"Got it!"。
+
+### 1.5.2 第一个Servlet容器服务
+更多情况下，我们希望得到的是一个可以以war包形式部署到Servlet容器的轻量级Java EE项目。jersey-quickstart-webapp原型会为我们生成Servlet容器服务。
+
+1. 创建项目
+
+用2.25.1版本并用交互式的方式创建项目
+
+jersey官网上创建REST服务项目的命令(20170601)：
+```
+mvn archetype:generate -DarchetypeGroupId=org.glassfish.jersey.archetypes -DarchetypeArtifactId=jersey-quickstart-webapp -DarchetypeVersion=2.25.1
+```
+
+```
+[INFO] ----------------------------------------------------------------------------
+[INFO] Using following parameters for creating project from Old (1.x) Archetype: jersey-quickstart-w
+ebapp:2.25.1
+[INFO] ----------------------------------------------------------------------------
+[INFO] Parameter: basedir, Value: D:\22.EMS\Projects
+[INFO] Parameter: package, Value: my.restful
+[INFO] Parameter: groupId, Value: my.restful
+[INFO] Parameter: artifactId, Value: my-first-webapp
+[INFO] Parameter: packageName, Value: my.restful
+[INFO] Parameter: version, Value: 1.0-SNAPSHOT
+[INFO] project created from Old (1.x) Archetype in dir: D:\22.EMS\Projects\my-first-webapp
+[INFO] ------------------------------------------------------------------------
+```
+
+2. 运行服务
+由于这是一个Web项目，没有main函数，我们必须将其部署到Servlet容器(比如Tomcat、Jetty)中，才能将其运行。在开发阶段，我们无需真正将其部署，而是使用Maven插件这种更轻量级的方式启动服务。在pom.xml中，增加如下定义来添加插件，在build -> plugins元素下添加。
+
+```xml
+<plugin>
+    <groupId>org.eclipse.jetty</groupId>
+    <artifactId>jetty-maven-plugin</artifactId>
+    <version>9.4.5.v20170502</version>
+</plugin>
+```
+
+执行如下命令编译和启动服务：
+```
+cd my-first-webapp
+mvn jetty:run
+
+...
+[INFO] Configuring Jetty for project: my-first-webapp
+[INFO] webAppSourceDirectory not set. Trying src\main\webapp
+[INFO] Reload Mechanic: automatic
+[INFO] Classes = D:\22.EMS\Projects\my-first-webapp\target\classes
+[INFO] Logging initialized @59471ms to org.eclipse.jetty.util.log.Slf4jLog
+[INFO] Context path = /
+[INFO] Tmp directory = D:\22.EMS\Projects\my-first-webapp\target\tmp
+[INFO] Web defaults = org/eclipse/jetty/webapp/webdefault.xml
+[INFO] Web overrides =  none
+[INFO] web.xml file = file:///D:/22.EMS/Projects/my-first-webapp/src/main/webapp/WEB-INF/web.xml
+[INFO] Webapp directory = D:\22.EMS\Projects\my-first-webapp\src\main\webapp
+[INFO] jetty-9.4.5.v20170502
+[INFO] Scanning elapsed time=381ms
+[INFO] DefaultSessionIdManager workerName=node0
+[INFO] No SessionScavenger set, using defaults
+[INFO] Scavenging every 600000ms
+[INFO] Started o.e.j.m.p.JettyWebAppContext@1c7f96b1{/,file:///D:/22.EMS/Projects/my-first-webapp/sr
+c/main/webapp/,AVAILABLE}{file:///D:/22.EMS/Projects/my-first-webapp/src/main/webapp/}
+[INFO] Started ServerConnector@73e776b7{HTTP/1.1,[http/1.1]}{0.0.0.0:8080}
+[INFO] Started @61139ms
+[INFO] Started Jetty Server
+```
+
+如果我们要对示例项目进行断点调试，应在服务启动前设置监听端口等信息。这里以IntelliJ IDEA所使用的5050端口为例，点击View->Tool Windows->Maven Projects菜单，打开Maven Projects选项卡。右键点击my-first-webapp->Plugins->jetty->jetty:run打开右键菜单，选择Debug 'my-first-webapp'。
+
+3. 访问服务
+在浏览器中访问服务
+```
+http://localhost:8080/webapi/myresource
+```
+页面上显示"Got it!"。
+
+4. 扩展项目
+增加两个资源方法，分别用来新增和查询资源。
+```java
+package my.restful;
+
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.MediaType;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Root resource (exposed at "myresource" path)
+ */
+@Path("myresource")
+public class MyResource {
+
+    /**
+     * Method handling HTTP GET requests. The returned object will be sent
+     * to the client as "text/plain" media type.
+     *
+     * @return String that will be returned as a text/plain response.
+     */
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String getIt() {
+        return "Got it!";
+    }
+
+    private static ConcurrentHashMap<String, MyDomain> map=new ConcurrentHashMap<>();
+
+    @GET
+    @Path("{key}")
+    @Produces(MediaType.APPLICATION_XML)
+    public MyDomain getMy(@PathParam("key") final String key) {
+        final MyDomain myDomain = map.get(key);
+        if (myDomain == null) {
+            return new MyDomain();
+        }
+        return myDomain;
+    }
+
+    @POST
+    @Consumes(MediaType.APPLICATION_XML)
+    public void addMy(final MyDomain myDomain) {
+        map.put(myDomain.getName(), myDomain);
+    }
+}
+```
+
+MyDomain类
+```java
+package my.restful;
+
+import javax.xml.bind.annotation.XmlAttribute;
+import javax.xml.bind.annotation.XmlRootElement;
+
+@XmlRootElement
+public class MyDomain {
+    private String name;
+    private String value;
+
+    @XmlAttribute
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @XmlAttribute
+    public String getValue() {
+        return value;
+    }
+
+    public void setValue(String value) {
+        this.value = value;
+    }
+}
+```
+
+用Postman测试：
+1. 先增加一条记录
+```
+POST http://localhost:8080/webapi/myresource
+Headers Content-Type application/xml
+Body raw XML(application/xml)
+     <myDomain name="Allen" value="allen@gmail.com"/>
+```
+
+2. 查询新增记录
+```
+GET http://localhost:8080/webapi/myresource/Allen
+Headers Content-Type application/xml
+```
