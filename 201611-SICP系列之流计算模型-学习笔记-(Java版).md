@@ -67,7 +67,6 @@ public class PiEstimator
 **ProceduresTest.java**
 ```java
 import static fayelab.sicp.stream.t201706.Procedures.*;
-
 import static java.util.Arrays.asList;
 
 import junit.framework.TestCase;
@@ -176,28 +175,29 @@ public class Procedures
     {
         return new BiTuple<>(element1, element2);
     }
-}
-
-class BiTuple<E1, E2>
-{
-    private E1 element1;
-    private E2 element2;
     
-    public BiTuple(E1 element1, E2 element2)
+    static class BiTuple<E1, E2>
     {
-        this.element1 = element1;
-        this.element2 = element2;
-    }
-
-    public E1 getElement1()
-    {
-        return element1;
-    }
-
-    public E2 getElement2()
-    {
-        return element2;
+        private E1 element1;
+        private E2 element2;
+        
+        public BiTuple(E1 element1, E2 element2)
+        {
+            this.element1 = element1;
+            this.element2 = element2;
+        }
+    
+        public E1 getElement1()
+        {
+            return element1;
+        }
+    
+        public E2 getElement2()
+        {
+            return element2;
+        }
     }
 }
 ```
+
 
