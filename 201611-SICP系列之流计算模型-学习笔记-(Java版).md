@@ -2,6 +2,7 @@
 用Java语言写了如下程序：
 * PiEstimator：用Cesaro方法估算PI值。
 * Procedures：未用Stream实现的sumOddsSquare和oddFibs。
+* ProceduresWithJava8Stream：用Java 8 Stream实现的sumOddsSquare和oddFibs。
 
 # 2 PiEstimator
 ```java
