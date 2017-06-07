@@ -688,4 +688,636 @@ GET /books/01,2002-12,2014
 ```
 这行代码中的作用是查询2002年1月到2014年12月这个时间段(出版)的图书。这个例子中还是用了连字符(-)，有时候也可以使用下横线(_)来做逻辑上的辅助分隔。
 
-3) 分号(;)是用来
+3) 分号(;)是用来分隔无次序的作用域信息。通常这些信息是逻辑上并列存在的，比如并列的查询条件，示例如下所示。
+```
+GET /books/restful;program=java;type=web
+```
+这行代码中的作用是查询满足图书内容为restful的、使用的编程语言是Java的、讲述的类型是Web的图书列表。这样的逻辑没有顺序，互换顺序的查询条件不会影响资源的表述。
+
+基于上述理论，列出常用的资源地址设计示例如表2-2所示。
+
+表2-2 资源地址设计
+
+|      功能      |                       资源地址                             |
+|:---------------|:-----------------------------------------------------------|
+| 添加/创建      | POST /books  PUT /books/{id}                               |
+| 删除           | DELETE /books/{id}                                         |
+| 修改/更新      | PUT /books/{id}                                            |
+| 查询全部       | GET /books HTTP1.1                                         |
+| 主键查询       | GET /books/{id} HTTP1.1  GET /books?id=12345678            |
+| 分页作用域查询 | GET /books?start=0&size=10  GET /books/01,2002-12,2014  GET /books/restful;program=java;type=web  GET /books?limit=100&sort=bookname      |
+
+### 2.2.2 @QueryParam注解
+查询条件决定了方法的作用域，查询参数组成了查询条件。JAX-RS2定义了QueryParam注解来定义查询参数。
+
+表2-3 @QueryParam示例列表
+
+|    接口描述            |                资源地址                  |
+|:-----------------------|:-----------------------------------------|
+| 分页查询列表数据       | /query-resource/yijings?start=24&size=10 |
+| 排序并分页查询列表数据 | /query-resource/sorted-yijings?limit=5&sort=pronounce |
+| 查询单项数据           | /query-resource/yijing?id=8              |
+
+注解QueryParam可以和注解DefaultValue一起使用。注解DefaultValue的作用是预置一个默认值，当请求中不包含此参数时使用，示例如下。
+```java
+@DefaultValue(100) @QueryParam("size") final Integer pageSize
+```
+这句话的意思是当请求中不包含分页参数pageSize时，分页参数PageSize的默认值为100。
+
+###2.2.3 @PathParam注解
+JAX-RS2定义了@PathParam注解来定义路径参数——每个参数对应一个子资源。
+
+表2-4 @PathParam示例列表
+
+|    接口描述            |                资源地址                  |
+|:-----------------------|:-----------------------------------------|
+| 基本路径参数           | /path-resource/Eric |
+| 结合查询参数           | /path-resource/Eric?hometown=Buenos Aires |
+| 带有标点符号的资源路径 | /path-resource/199-1999  /path-resource/01,2012-12,2014 |
+| 子资源变长的资源路径   | /path-resource/Asia/China/northeast/liaoning/shenyang/huangu  /path-resource/q/restful;program=java;type=web  /path-resource/q2/restful;program=java;type=web |
+
+1. @Path注解
+
+JAX-RS2定义了@Path注解来定义资源路径。@Path接收一个value参数来解析原路径地址。该参数除了前面示例中的books这种静态定义的方式外，也可以使用动态变量的方式，其格式为：{参数名称：正则表达式}。这个接口的功能和查询参数实现的query-resource/yijings?start=24&size=10相似，也是用于分页查询，其资源地址形如：/path-resource/199-1999，参考示例如下：
+```java
+@GET
+@Path("{from:\\d+}-{to:\\d+}")
+public String getByCondition(@PathParam("from") final Integer from, @PathParam("to") final Integer to)
+```
+
+/path-resource/01,2012-12,2014对应的正则表达式为：
+```java
+@Path("{beginMonth:\\d+},{beginYear:\\d+}-{endMonth:\\d+},{endYear:\\d+}")
+```
+
+2. 正则表达式
+
+3. 路径配查询
+
+查询参数和路径参数在一个接口中配合使用，可以更便捷地完成资源定位。示例代码如下：
+```java
+@Path("{user: [a-zA-Z] [a-zA-Z_0-9]*}")
+@Produces(MediaType.TEXT_PLAIN)
+public String getUserInfo(@PathParam("user") final String user, @DefaultValue("Shen Yang") @QueryParam("hometown") final String hometown) {
+    return user + ":" + hometown;
+}
+```
+以资源地址：/path-resource/Eric?hometown= Buenos Aires为例，REST容器会将请求匹配到getUserInfo()方法，其中Eric是路径变量user的值，Buenos Aires作为查询变量hometown的值。
+
+4. 路径区间
+
+路径区间(PathSegment)是对资源地址更灵活的支持，使资源类的一个方法可以支持更广泛的资源地址的请求。我们从下面定义的资源地址列表来走近PathSegment。
+```
+/path-resource/Asia/China/northeast/liaoning/shenyang/huangu
+/path-resource/China/northeast/liaoning/shenyang/tiexi
+/path-resource/China/shenyang/huangu
+```
+
+如上所示的资源地址中含有固定子资源(shenyang)和动态子资源两部分。对于动态匹配变长的子资源资源地址，PathSegment类型的参数结合正则表达式将大显身手，示例代码如下。
+```java
+@GET
+@Path("{regin:.+}/shenyang/{district:\\w+}")
+public String getByAddress(@PathParam("region") final List<PathSegment> region, @PathParam("district") final String district) {
+    final StringBuilder result = new StringBuilder();
+    for (final PathSegment pathSegment : region) {
+        result.append(pathSegment.getPath()).append("-");
+    }
+    result.append("shenyang-" + district);
+...
+}
+```
+
+
+对于查询参数动态给定的场景，可以定义PathSegment作为参数类型，通过getMatrixParameters()方法获取MutivaluedMap类型的查询参数信息，即可将参数条件作为一个整体解析，示例代码如下。
+```java
+@Path("q/{condition}")
+public String getByCondition3(@PathParam("condition") final PathSegment condition) {
+...
+    final MutivaluedMap<String, String> matrixParameters = condition.getMatrixParameters();
+    final Iterator<Entry<String, List<String>>> iterator = matrixParameters.entrySet().iterator();
+    while (iterator.hasNext()) {
+        final Entry<String, List<String>> entry = iterator.next();
+        conds.append(entry.getKey()).append("=");
+        conds.append(entry.getValue()).append(" ");
+    }
+    return conds.toString();
+}
+```
+
+在这段代码中，getByCondition3()方法中只有一个PathSegment类型的参数condition，该参数包含了查询条件中携带的全部参数列表。举例来说，资源地址为/path-resource/q/restful;program=java;type=web的请求可以匹配到getByCondition3()方法，其中，MultivaluedMap类型的实例matrixParameters的值为[program=[java],type=[web]]。
+
+5. @MatrixParam注解
+上例中，通过编程方式，调用PathSegment类的getMatrixParameters()方法来获取查询参数信息。还有一种方式式通过@MatrixParam注解来逐一定义参数，即通过声明方式来获取，示例代码如下：
+```java
+@Path("q2/{condition}")
+public String getByCondition4(@PathParam("condition") final PathSegment condition, @MatrixParam("program") final String program, @MatrixParam("type") final String type) {
+    return condition.getPath() + " program=[" + program + "] type=[" + type + "]";
+}
+```
+
+在这段代码中，使用@MatrixParam注解分别定义了“program”和“type”两个参数。与上例相比，这段代码更能清晰地表达可接收的参数名称和类型，缺点是缺乏对请求资源地址更灵活的支持。
+
+### 2.2.4 @FormParam注解
+JAX-RS2定义了@FormParam注解来定义表单参数，相应的REST方法用以处理请求实体媒体类型为Content-Type:application/x-www-form-urlencoded的请求，示例代码如下。
+```java
+@Path("form-resource")
+public class FormResource {
+    @POST
+    public String newPassword(
+        @DefaultValue("feuyeux") @FormParam(FormResource.USER) final String user,
+        @Encoded @FormParam(FormResource.PW) final String password,
+        @Encoded @FormParam(FormResource.NPW) final String newPassword,)
+        @FormParam(FormResource.VNPW) final String verification) {
+        ...
+    }
+}
+
+@Test
+public void testPost2() {
+    final Form form = new Form();
+    form.param(FormResource.USER, "feuyeux");
+    form.param(FormResource.PW, "北京");
+    form.param(FormResource.NPW, "上海");
+    form.param(FormResource.VNPW, "上海");
+    final String result = target("form-resource").request().post(Entity.entity(form, MediaType.APPLICATION_FORM_URLENCODED_TYPE), String.class);
+    FormTest.LOGGER.debug(result);
+    Assert.assertEquals("encoded should let it to disable decoding", "feuyeux:%E5%8C%97%E4%BA%AC:%E4%B8%8A%E6%B5%B7:上海", result);
+}
+```
+
+JAX-RS2定义了@Encoded注解用以标识禁用自动解码。当对newPassword使用@Encoded注解，REST方法得到的参数值就不会被解码，如果将其直接返回，那么客户端得到的值就会是处于编码状态的字符串。
+
+### 2.2.5 @BeanParam注解
+JAX-RS2定义了@BeanParam注解用于自定义参数组合，使REST方法可以使用简洁的参数形式完成复杂的接口设计。示例如下。
+```java
+    @GET
+    @Path("{region:.+}/shenyang/{district:\\w+}")
+    @Produces(MediaType.TEXT_PLAIN)
+    public String getByAddress(@BeanParam Jaxrs2GuideParam param) {
+        return param.getRegionParam() + ":" + param.getDistrictParam() + ":" + param.getStationParam() + ":" + param.getVehicleParam();
+    }
+
+public class Jaxrs2GuideParam {
+    @HeaderParam("accept")
+    private String acceptParam;
+    @PathParam("region")
+    private String regionParam;
+    @PathParam("district")
+    private String districtParam;
+    @QueryParam("station")
+    private String stationParam;
+    @QueryParam("vechicle")
+    private String vehicleParam;
+}
+
+@Test
+public void testBeanParam() {
+    final String path = "bean-resource";
+    String result;
+
+    /*http://localhost:9998/ctx-resource/China/shenyang/tiexi?station=Workers+Village&vehicle=bus*/
+    final WebTarget queryTarget = target(path).path("China").path("northeast").path("shenyang").path("tiexi").queryParam("station", "Workers Village")
+            .queryParam("vehicle", "bus");
+    result = queryTarget.request().get().readEntity(String.class);
+    LOGGER.debug(result);
+    Assert.assertEquals("China/northeast:tiexi:Workers Village:bus", result);
+}
+```
+
+```
+http://localhost:9998/ctx-resource/China/shenyang/tiexi?station=Workers+Village@vehicle=bus
+```
+
+在这段代码中，getByAddress()方法只用了一个使用@BeanParam注解定义的Jaxrs2GuideParam类型的参数；Jaxrs2GuideParam定义了一系列REST方法会用到的参数类型，包括示例中使用的查询参数“station”和路径参数“region”等，从而使得getByAddress()方法可以匹配更为复杂的资源路径。可以看出这是一个较为复杂的查询请求。其中路径部分包括China/shenyagn/tiexi，查询条件包括station=Workers+Village和vehicle=bus。这些条件均在Jaxrs2GuideParam类中可以匹配。
+
+### 2.2.6 @CookieParam注解
+JAX-RS2定义了@CookieParam注解用以匹配Cookie中的键值对信息。示例如下。
+```java
+    @GET
+    public String getHeaderParams(@CookieParam("longitude") final String longitude, @CookieParam("latitude") final String latitude, @CookieParam("population") final double population, @CookieParam("area") final int area) {
+        return longitude + "," + latitude + " population=" + population + ",area=" + area;
+    }
+
+    @Test
+    public void testContexts() {
+        final String path = "kuky-resource";
+        String result;
+
+        /*http://localhost:9998/kuky-resource*/
+        final Builder request = target(path).request();
+        request.cookie("longitude", "123.38");
+        request.cookie("latitude", "41.8");
+        request.cookie("population", "822.8");
+        request.cookie("area", "12948");
+        result = request.get().readEntity(String.class);
+        CookieTest.LOGGER.debug(result);
+        Assert.assertEquals("123.38,41.8 population=822.8,area=12948", result);
+    }
+```
+
+在这段代码中，getHeaderParams方法包含4个使用@CookieParam注解定义的惨呼，用于匹配Cookie的字段。
+
+### 2.2.7 @Context注解
+JAX-RS2定义了@Context注解来解析上下文参数，JAX-RS2中有多种元素可以通过@Context注解作为上下文参数使用。示例代码如下：
+```java
+    public String getByAddress(
+            @Context final Application application,
+            @Context final Request request,
+            @Context final javax.ws.rs.ext.Providers provider,
+            @Context final UriInfo uriInfo,
+            @Context final HttpHeaders headers) {
+        ...
+    }
+```
+
+在这段代码中，分别定义了Application、Request、Providers、UriInfo和HttpHeaders等5种类型的上下文实例。从这些实例中可以获取请求过程中的重要参数信息，示例代码如下：
+```java
+final MultivaluedMap<String, String> pathMap = uriInfo.getPathParameters();
+final MultivaluedMap<String, String> queryMap = uriInfo.getQueryParameters();
+final List<PathSegment> segmentList = uriInfo.getPathSegments();
+final MultivaluedMap<String, String> headerMap = headers.getRequestHeaders();
+```
+
+在这段代码中，UriInfo类是路径信息的上下文，从中可以获取路径参数集合getPathParameters()和查询参数集合getQueryParameters()。类似地，我们可以从HttpHeaders类中获取头信息集合getRequestHeaders()。这些业务逻辑处理中常用的辅助信息的获取，要通过@Context注解定义方法的参数或者类的字段来实现。
+
+## 2.3 传输格式
+本节要考虑的就是如何设计表述，即传输过程中数据采用什么样的数据格式。通常，REST接口会以XML和JSON作为主要的传输格式。
+
+### 2.3.1 基本类型
+Java的基本类型又叫原生类型，包括4种整型(byte、short、int、long)、2种浮点类型(float、double)、Unicode编码的字符(char)和布尔类型(boolean)。
+
+Jersey支持全部的基本类型，还支持与之相关的引用类型。
+
+### 2.3.2 文件类型
+Jersey支持传输File类型的数据，以方便客户端直接传递File类实例给服务器端。文件类型的请求，默认使用的媒体类型是Content-Type:text/html。
+
+### 2.3.3 InputStream类型
+Jersey支持Java的两大读写模式，即字节流和字符流。这一节展示字节流作为REST方法参数。
+
+### 2.3.4 Reader类型
+这一节展示字符流作为REST方法参数。
+
+### 2.3.5 XML类型
+XML类型是使用最广泛的数据类型。Jersey对XML类型的数据处理，支持Java领域的两大标准，即JAXP(Java API for XML Processing, JSR-206)和JAXB(Java Architecture for XML Binding, JSR-222)。
+
+1. JAXP标准
+
+JAXP包含了DOM、SAX和StAX 3种解析XML的技术标准。
+* DOM是面向文档解析的技术，要求将XML数据全部加载到内存，映射为树和节点模型以实现解析。
+* SAX是事件驱动的流解析技术，通过监听注册事件，触发回调方法以实现解析。
+* StAX是拉式流解析技术，相对于SAX的事件驱动推送技术，拉式解析使得读取过程可以主动推进当前XML位置的指针而不是被动获得解析中的XML数据。
+
+对应的，JAXP定义了3种标准类型的输入接口Source(DOMSource，SAXSource，StreamSource)和输出接口Result(DOMResult，SAXResult，StreamResult)。Jersey可以使用JAXP的输入类型作为REST方法的参数。示例代码如下。
+
+```java
+    @POST
+    @Path("stream")
+    @Consumes(MediaType.APPLICATION_XML)
+    @Produces(MediaType.APPLICATION_XML)
+    public StreamSource getStreamSource(javax.xml.transform.stream.StreamSource streamSource) {
+        return streamSource;
+    }
+
+    @POST
+    @Path("sax")
+    @Consumes(MediaType.APPLICATION_XML)
+    @Produces(MediaType.APPLICATION_XML)
+    public SAXSource getSAXSource(javax.xml.transform.sax.SAXSource saxSource) {
+        return saxSource;
+    }
+
+    @POST
+    @Path("dom")
+    @Consumes(MediaType.APPLICATION_XML)
+    @Produces(MediaType.APPLICATION_XML)
+    public DOMSource getDOMSource(javax.xml.transform.dom.DOMSource domSource) {
+        return domSource;
+    }
+
+    @POST
+    @Path("doc")
+    @Consumes(MediaType.APPLICATION_XML)
+    @Produces(MediaType.APPLICATION_XML)
+    public Document getDocument(org.w3c.dom.Document document) {
+        return document;
+    }
+```
+
+在这段代码中，资源方法getStreamSource()使用StAX拉式流解析技术支持输入输出类型为StreamSource的请求。getSAXSource()方法使用SAX是事件驱动的流解析技术支持输入输出类型为SAXSource的请求。getDOMSource()方法和getDocument()方法使用DOM面向文档解析的技术，支持输入输出类型分别为DOMSource和Document的请求。
+
+2. JAXB标准
+
+JAXP的缺点是需要编码解析XML，这增加了开发成本，但对业务逻辑的实现并没有实质的贡献。JAXB只需要在POJO中定义相关的注解(早期人们使用XML配置文件来做这件事)，使其和XML的Schema对应，无须对XML进行程序式解析，弥补了JAXP的这一缺点。
+
+JAXB通过序列化和反序列化实现了XML数据和POJO对象的自动转换过程。在运行时，JAXB通过编组(marshall)过程将POJO序列化成XML格式的数据，通过解编(unmarshall)过程将XML格式的数据反序列化为Java对象。JAXB的注解位于javax.xml.bind.annotation包中。
+
+需要指出的是，从理论上讲，JAXB解析XML的性能不如JAXP，但使用JAXB的开发效率很高。
+
+Jersey支持使用JAXBElement作为REST方法参数的形式，也支持直接使用POJO作为REST方法参数的形式，后一种更为常用，示例代码如下。
+
+```java
+    @POST
+    @Path("jaxb")
+    @Consumes(MediaType.APPLICATION_XML)
+    @Produces(MediaType.APPLICATION_XML)
+    public Book getEntity(JAXBElement<Book> bookElement) {
+        Book book = bookElement.getValue();
+        LOGGER.debug(book.getBookName());
+        return book;
+    }
+
+    @POST
+    @Consumes({MediaType.APPLICATION_XML, MediaType.APPLICATION_JSON})
+    @Produces(MediaType.APPLICATION_XML)
+    public Book getEntity(Book book) {
+        LOGGER.debug(book.getBookName());
+        return book;
+    }
+```
+
+POJO类的字段是作为XML的属性组织起来的，详见如下book实体类的定义。
+```java
+@XmlRootElement
+public class Book implements Serializable {
+    @XmlAttribute(name = "bookId")
+    public Long getBookId() {
+        return bookId;
+    }
+
+    @XmlAttribute(name = "bookName")
+    public Long getBookName() {
+        return bookName;
+    }
+
+    @XmlAttribute(name = "publisher")
+    public Long getPublisher() {
+        return publisher;
+    }
+}
+```
+
+1) property和element
+
+本例的POJO类Book的字段都定义为XML的属性(property)来组织，POJO的字段也可以作为元素(element)组织。如何定义通常取决于对接系统的设计。需要注意的是，如果REST请求的传输数据量很大，并且无须和外系统对接的场景，建议使用属性来组织XML，这样可以极大地减少XML格式的数据包的大小。
+
+2) XML_SECURITY_DISABLE
+
+Jersey默认设置了XMLConstants.FEATURE_SECURE_PROCESSING(```http://javax.xml.XMLConstants/feature/secure-processing```)属性，当属性或者元素过多时，会报“well-formednesserror”这样的警告信息。如果业务逻辑确实需要设计一个繁琐的POJO，可以通过设置MessageProperties.XML_SECURE_DISABLE参数值为TRUE来屏蔽。
+
+### 2.3.6 JSON类型
+JSON类型已经成为Ajax技术中数据传输的实际标准。Jersey提供了4种处理JSON数据的媒体包。表2-6展示了4种技术对3种解析流派(基于POJO的JSON绑定、基于JAXB的JSON绑定以及低级的(逐字的)JSON解析和处理)的支持情况。MOXy和Jackson的处理方式相同，它们都不支持以JSON对象方式解析JSON数据，而是以绑定方式解析。Jettison支持以JSON对象方式解析数据，同时支持JAXB方式的绑定。JSON-P就只支持JSON对象方式解析这种方式了。
+
+表2-6 Jersey对JSON的处理方式列表
+
+|          解析方式\JSON支持包         | MOXy | JSON-P | Jackson | Jettison |
+|:------------------------------------:|:----:|:------:|:-------:|:--------:|
+| POJO-based JSON Binding              |  是  |   否   |   是    |    否    |
+| JAXB-based JSON Binding              |  是  |   否   |   是    |    是    |
+| Low-level JSON parsing & processing  |  否  |   是   |   否    |    是    |
+
+1. 使用MOXy处理JSON
+MOXy是EclipseLink项目的一个模块，其官方网站```http://www.eclipse.org/eclipselink/moxy.php```宣称EclipseLink的MOXy组件是使用JAXB和SDO作为XML绑定的技术基础。MOXy实现了JSR 222标准(JAXB2.2)和JSR 235标准(SDO2.1.1)，这使得使用MOXy的Java开发者能够高效地完成Java类和XML的绑定，所要花费的只是使用注解来定义它们之间的对应关系。同时MOXy是下了JSR-353标准(Java API for Processing JSON1.0)，以JAXB为基础来实现对JSR353的支持。
+
+2. 使用JSON-P处理JSON
+
+JSON-P的全称是Java API for JSON Processing(Java的JSON处理API)，而不是JSON with padding(JSONP)，两者只是名称相仿，用途大相径庭。JSON-P是JSR 353标准规范，用于统一Java处理JSON格式数据的API，其生产和消费的JSON数据以流的形式，类似StAX处理XML，并未JSON数据建立Java对象模型，类似DOM。而JSONP适用于异步请求中传递脚本的回调函数来解决跨域问题。
+
+3. 使用Jackson处理JSON
+
+Jackson是一种流行的JSON支持技术，其源代码托管于Github，地址是：```https://github.com/FasterXML/jackson```。Jackson提供了3种JSON解析方式。
+
+* 第一种是基于流式API的增量式解析/生成JSON的方式，读写JSON内容的过程是通过离散事件触发的，其底层基于StAX API读取JSON使用org.codehaus.jackson.JsonParser，写入JSON使用org.codehaus.jackson.JsonGenerator。
+* 第二种是基于树型结构的内存模型，提供一种不变式的JsonNode内存树模型，类似DOM树。
+* 第三种是基于数据绑定的方式，org.codehaus.jackson.map.ObjectMapper解析，使用JAXB的注解。
+
+下面讲述使用Jackson实现在REST应用中解析JSON的完整过程。
+
+1) 定义依赖
+
+使用Jackson方式处理JSON类型的数据，需要在项目的Maven配置中声明如下依赖。
+```xml
+<!-- media type -->
+<dependency>
+    <groupId>org.glassfish.jersey.media</groupId>
+    <artifactId>jersey-media-json-jackson</artifactId>
+</dependency>
+```
+
+2) 定义Application
+
+使用Jackson的应用，需要在其Application中注册JacksonFeature。同时，如果有必要根据不同的实体类做详细的解析，可以注册ContextResolver的实现类，示例代码如下。
+```java
+@ApplicationPath("/api/*")
+public class JsonResourceConfig extends ResourceConfig {
+    public JsonResourceConfig() {
+        register(BookResource.class);
+        register(JacksonFeature.class);
+        //关注点1：注册ContextProvider的实现类JsonContextProvider
+        register(JsonContextProvider.class);
+    }
+}
+```
+
+在这段代码中，注册了ContextResolver的实现类JsonContextProvider，用于提供JSON数据的上下文，见关注点1。有关ContextResovler详细信息参考3.2节。
+
+3) 定义POJO
+
+本例定义了3种不同方式的POJO，以演示Jackson处理JSON的多种方式。分别是JsonBook，JsonHybridBook和JsonNoJaxbBook。
+
+第一种方式是禁用JAXB注解的普通的POJO，实例类JsonBook如下。
+```java
+@XmlRootElement
+@XmlType(propOrder = {"bookId", "bookName", "chapters"})
+public class JsonBook {
+    private String[] chapters;
+    private String bookId;
+    private String bookName;
+
+    public JsonBook() {
+        bookId = "1";
+        bookName = "Java Restful Web Services实战";
+        chapters = new String[0];
+    }
+
+    ...
+}
+```
+
+第二种方式是将JAXB的注解和Jackson提供的注解混合使用的POJO，示例类JsonHybridBook如下。
+```java
+//关注点1：使用JAXB注解
+@XmlRootElement
+public class JsonHybridBook {
+    //关注点2：使用Jackson注解
+    @JsonProperty("bookId")
+    private String bookId;
+
+    @JsonProperty("bookName")
+    private String bookName;
+
+    public JsonHybridBook() {
+        bookId = "2";
+        bookName = "Java Restful Web Services实战";
+    }
+}
+```
+
+在这段代码中分别使用了JAXB的注解javax.xml.bind.annotation.XmlRootElement，见关注点1，和Jackson的注解org.codehaus.jackson.annotate.JsonProperty，见关注点2，定义XML根元素和XML属性。
+
+第三种方式是不实用任何注解的POJO，示例类JsonNoJaxbBook如下。
+```java
+public class JsonNoJaxbBook {
+    private String[] chapters;
+    private String bookId;
+    private String bookName;
+
+    public JsonNoJaxbBook() {
+        bookId = "3";
+        bookName = "Java Restful Web Services实战";
+        chapters = new String[0];
+    }
+
+    ...
+}
+```
+
+这样的3种POJO如何使用Jackson处理来处理呢？
+
+4) 定义资源类
+
+资源类BookResource用于演示Jackson对上述3种不同POJO的支持，示例代码如下。
+```java
+@Path("books")
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+public class BookResource {
+    @Path("/emptybook")
+    @GET
+//关注点1：支持第一种方式的POJO类型
+    public JsonBook getEmptyArrayBook() {
+        return new JsonBook();
+    }
+
+    @Path("/hybirdbook")
+    @GET
+//关注点2：支持第二种方式的POJO类型    
+    public JsonHybridBook getHybirdBook() {
+        return new JsonHybridBook();
+    }
+
+    @Path("/nojaxbbook")
+    @GET
+//关注点3：支持第三种方式的POJO类型  
+    public JsonNoJaxbBook getNoJaxbBook() {
+        return new JsonNoJaxbBook();
+    }
+
+    ...
+}
+```
+
+在这段代码中，资源类BookResource定义了路径不同的3个GET方法，返回类型分别对应上述的3种POJO，见关注点1到3。有了这样的资源类，就可以向其发送GET请求，并获取不同类型的JSON数据，以研究Jackson是如何支持者3种POJO的JSON转换。
+
+5) 上下文解析实现类
+
+JsonContextProvider是ContextResovler(上下文解析器)的实现类，其作用是根据上下文提供的POJO类型，粉笔提供两种解析方式。第一种是默认的方式，第二种是混合使用Jackson和Jaxb。两种解析方式的实例代码如下：
+```java
+@Provider
+public class JsonContextProvider implements ContextResolver<ObjectMapper> {
+    final ObjectMapper d;
+    final ObjectMapper c;
+
+    public JsonContextProvider() {
+        //关注点1：实例化ObjectMapper
+        d = createDefaultMapper();
+        c = createCombinedMapper();
+    }
+
+    private static ObjectMapper createCombinedMapper() {
+        return new ObjectMapper()
+                .configure(SerializationFeature.WRAP_ROOT_VALUE, true)
+                .configure(DeserializationFeature.UNWRAP_ROOT_VALUE, true)
+                .setAnnotationIntrospector(createIntrospector());
+    }
+
+    private static ObjectMapper createDefaultMapper() {
+        ObjectMapper result = new ObjectMapper();
+        result.enable(SerializationFeature.INDENT_OUTPUT);
+        return result;
+    }
+
+    private static AnnotationIntrospector createIntrospector() {
+        AnnotationIntrospector p = new JacksonAnnotationIntrospector();
+        AnnotationIntrospector s = new JaxbAnnotationIntrospector();
+        return AnnotationIntrospector.pair(p, s);
+    }
+
+    @Override
+    public ObjectMapper getContext(Class<?> type) {
+        //关注点2：判断POJO类型返回相应的ObjectMapper实例        
+        if (type == JsonHybridBook.class) {
+            return c;
+        } else {
+            return d;
+        }
+    }
+}
+```
+
+在这段代码中，JsonContextProvider定义并实例化了两种类型ObjectMapper，见关注点1；在实现接口方法getContext()中，通过判断当前POJO的类型，返回两种ObjectMapper实例之一，见关注点2。通过这样的实现，当流程获取JSON上下文时，即可使用Jackson依赖包完成对相关POJO的处理。
+
+6) 单元测试
+
+单元测试类BookResourceTest的目的是对支持上述3种POJO的资源地址发起请求并测试结果，实例如下。
+
+```java
+public class BookResourceTest extends JerseyTest {
+    private static final Logger LOGGER = Logger.getLogger(BookResourceTest.class);
+
+    @Override
+    protected ResourceConfig configure() {
+//关注点1：服务器端配置        
+        enable(TestProperties.LOG_TRAFFIC);
+        enable(TestProperties.DUMP_ENTITY);
+        ResourceConfig resourceConfig = new ResourceConfig(BookResource.class);
+//关注点2：注册JacksonFeature        
+        resourceConfig.register(JacksonFeature.class).register(JsonContextProvider.class);
+        return resourceConfig;
+    }
+
+    @Override
+    protected void configureClient(ClientConfig config) {
+//关注点3：注册JacksonFeature        
+        config.register(new JacksonFeature()).register(JsonContextProvider.class);
+    }
+
+    @Test
+//关注点4：测试出参为JsonBook类型的资源方法
+    public void testEmptyArray() {
+        JsonBook book = target("books").path("emptybook").request(MediaType.APPLICATION_JSON).get(JsonBook.class);
+        LOGGER.debug(book);
+    }
+
+    @Test
+//关注点5：测试出参为JsonHybridBook类型的资源方法
+    public void testHybrid() {
+        JsonHybridBook book = target("books").path("hybirdbook").request(MediaType.APPLICATION_JSON).get(JsonHybridBook.class);
+        LOGGER.debug(book);
+    }
+
+    @Test
+//关注点6：测试出参为JsonNoJaxbBook类型的资源方法    
+    public void testNoJaxb() {
+        JsonNoJaxbBook book = target("books").path("nojaxbbook").request(MediaType.APPLICATION_JSON).get(JsonNoJaxbBook.class);
+        LOGGER.debug(book);
+    }
+}
+```
+
+在这段代码中，首先要在服务器端注册支持Jackson功能，见关注点2；同时在客户端也要注册支持Jackson功能并注册JsonContextProvider，见关注点3；该测试类包含了用于测试3种类型POJO的测试用例，见关注点4到6；注意，configure()方法是覆盖测试服务器实例行为，configureClient()方法是覆盖测试客户端实例行为，见关注点1。
+
+4. 使用Jettison处理JSON
+
+Jettison是一种使用StAX来解析JSON的实现。项目地址是：```http://jettison.codehaus.org```。Jettison项目起初用于为CXF提供基于JSON的Web服务，在XStream的Java对象的序列化中也使用了Jettison。Jettison支持两种JSON映射到XML的方式。Jersey默认使用MAPPED方式，另一种叫做BadgerFish方式。
+
+## 2.4 连通性
