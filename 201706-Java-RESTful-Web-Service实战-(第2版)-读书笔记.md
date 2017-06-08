@@ -1316,6 +1316,305 @@ public class BookResourceTest extends JerseyTest {
 
 在这段代码中，首先要在服务器端注册支持Jackson功能，见关注点2；同时在客户端也要注册支持Jackson功能并注册JsonContextProvider，见关注点3；该测试类包含了用于测试3种类型POJO的测试用例，见关注点4到6；注意，configure()方法是覆盖测试服务器实例行为，configureClient()方法是覆盖测试客户端实例行为，见关注点1。
 
+我自己尝试了一下这个例子。
+
+1) 创建一个REST服务的代码框架
+
+```
+mvn archetype:generate -DarchetypeGroupId=org.glassfish.jersey.archetypes -DarchetypeArtifactId=jersey-quickstart-grizzly2 -DarchetypeVersion=2.25.1
+```
+
+```
+[INFO] ----------------------------------------------------------------------------
+[INFO] Using following parameters for creating project from Old (1.x) Archetype: jersey-quickstart-g
+rizzly2:2.25.1
+[INFO] ----------------------------------------------------------------------------
+[INFO] Parameter: basedir, Value: D:\22.EMS\Projects
+[INFO] Parameter: package, Value: my.restful
+[INFO] Parameter: groupId, Value: my.restful
+[INFO] Parameter: artifactId, Value: simple-service-jackson
+[INFO] Parameter: packageName, Value: my.restful
+[INFO] Parameter: version, Value: 1.0-SNAPSHOT
+[INFO] project created from Old (1.x) Archetype in dir: D:\22.EMS\Projects\simple-service-jackson
+[INFO] ------------------------------------------------------------------------
+```
+
+2) 定义依赖，修改pom.xml，在项目的Maven配置中声明如下依赖。
+
+```xml
+<dependency>
+    <groupId>org.glassfish.jersey.media</groupId>
+    <artifactId>jersey-media-json-jackson</artifactId>
+</dependency>
+```
+
+3) 定义Application
+
+JsonResourceConfig类，跟书上不太一样，只注册了JacksonFeature，没有注册ContextResolver的实现类，packages()从Main挪到了这里，集中一个地方进行初始化。
+```java
+package my.restful.resource;
+
+import org.glassfish.jersey.jackson.JacksonFeature;
+import org.glassfish.jersey.server.ResourceConfig;
+
+import javax.ws.rs.ApplicationPath;
+
+@ApplicationPath("/api/*")
+public class JsonResourceConfig extends ResourceConfig{
+    public JsonResourceConfig() {
+        packages("my.restful");
+        register(JacksonFeature.class);
+    }
+}
+```
+
+4) 定义POJO
+JsonBook类：
+```java
+package my.restful.jackson;
+
+import javax.xml.bind.annotation.XmlRootElement;
+import javax.xml.bind.annotation.XmlType;
+
+@XmlRootElement
+@XmlType(propOrder = {"bookId", "bookName", "chapters"})
+public class JsonBook {
+    private String[] chapters;
+    private String bookId;
+    private String bookName;
+
+    public JsonBook() {
+        bookId = "1";
+        bookName = "Java RESTful Web Services in Action 1";
+        chapters = new String[0];
+    }
+
+    public String[] getChapters() {
+        return chapters;
+    }
+
+    public void setChapters(String[] chapters) {
+        this.chapters = chapters;
+    }
+
+    public String getBookId() {
+        return bookId;
+    }
+
+    public void setBookId(String bookId) {
+        this.bookId = bookId;
+    }
+
+    public String getBookName() {
+        return bookName;
+    }
+
+    public void setBookName(String bookName) {
+        this.bookName = bookName;
+    }
+}
+
+```
+
+JsonHybridBook类：
+```java
+package my.restful.jackson;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import javax.xml.bind.annotation.XmlRootElement;
+
+@XmlRootElement
+public class JsonHybridBook {
+    @JsonProperty("bookId")
+    private String bookId;
+
+    @JsonProperty("bookName")
+    private String bookName;
+
+    public JsonHybridBook() {
+        bookId = "2";
+        bookName = "Java RESTful Web Services in Action 2";
+    }
+}
+```
+
+JsonNoJaxbBook类：
+```java
+public class JsonNoJaxbBook {
+    private String[] chapters;
+    private String bookId;
+    private String bookName;
+
+    public JsonNoJaxbBook() {
+        bookId = "3";
+        bookName = "Java RESTful Web Services in Action 3";
+        chapters = new String[0];
+    }
+
+    public String[] getChapters() {
+        return chapters;
+    }
+
+    public void setChapters(String[] chapters) {
+        this.chapters = chapters;
+    }
+
+    public String getBookId() {
+        return bookId;
+    }
+
+    public void setBookId(String bookId) {
+        this.bookId = bookId;
+    }
+
+    public String getBookName() {
+        return bookName;
+    }
+
+    public void setBookName(String bookName) {
+        this.bookName = bookName;
+    }
+}
+```
+
+5) 定义资源类
+
+BookResouce类：
+```java
+package my.restful.resource;
+
+import my.restful.jackson.JsonBook;
+import my.restful.jackson.JsonHybridBook;
+import my.restful.jackson.JsonNoJaxbBook;
+
+import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.MediaType;
+
+@Path("books")
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+public class BookResource {
+
+    @Path("/emptybook")
+    @GET
+    public JsonBook getEmptyBook() {
+        return new JsonBook();
+    }
+
+    @Path("/hybridbook")
+    @GET
+    public JsonHybridBook getHybridBook() {
+        return new JsonHybridBook();
+    }
+
+    @Path("/nojaxbbook")
+    @GET
+    public JsonNoJaxbBook getNoJaxbBook() {
+        return new JsonNoJaxbBook();
+    }
+}
+```
+
+6) 修改Main
+
+Main类，修改了BASE_URI，在startServer()中初始化JsonResourceConfig。
+```java
+package my.restful;
+
+import my.restful.resource.JsonResourceConfig;
+import org.glassfish.grizzly.http.server.HttpServer;
+import org.glassfish.jersey.grizzly2.httpserver.GrizzlyHttpServerFactory;
+
+import java.io.IOException;
+import java.net.URI;
+
+/**
+ * Main class.
+ *
+ */
+public class Main {
+    // Base URI the Grizzly HTTP server will listen on
+    public static final String BASE_URI = "http://localhost:8080/api/";
+
+    /**
+     * Starts Grizzly HTTP server exposing JAX-RS resources defined in this application.
+     * @return Grizzly HTTP server.
+     */
+    public static HttpServer startServer() {
+        // create a resource config that scans for JAX-RS resources and providers
+        // in my.restful package
+        final JsonResourceConfig jrc = new JsonResourceConfig();
+
+        // create and start a new instance of grizzly http server
+        // exposing the Jersey application at BASE_URI
+        return GrizzlyHttpServerFactory.createHttpServer(URI.create(BASE_URI), jrc);
+    }
+
+    /**
+     * Main method.
+     * @param args
+     * @throws IOException
+     */
+    public static void main(String[] args) throws IOException {
+        final HttpServer server = startServer();
+        System.out.println(String.format("Jersey app started with WADL available at "
+                + "%sapplication.wadl\nHit enter to stop it...", BASE_URI));
+        System.in.read();
+        server.stop();
+    }
+}
+
+```
+
+
+7) 运行服务 执行如下命令构建和启动服务：
+```
+cd simple-service-jackson
+mvn package
+mvn exec:java
+
+...
+Jun 08, 2017 10:40:48 AM org.glassfish.grizzly.http.server.NetworkListener start
+INFO: Started listener bound to [localhost:8080]
+Jun 08, 2017 10:40:48 AM org.glassfish.grizzly.http.server.HttpServer start
+INFO: [HttpServer] Started.
+Jersey app started with WADL available at http://localhost:8080/api/application.wadl
+Hit enter to stop it...
+```
+
+8) 集成测试
+
+用Postman访问服务
+http://localhost:8080/api/books/emptybook
+```json
+{
+  "bookId": "1",
+  "bookName": "Java RESTful Web Services in Action 1",
+  "chapters": []
+}
+```
+
+http://localhost:8080/api/books/hyridbook
+```json
+{
+  "bookId": "2",
+  "bookName": "Java RESTful Web Services in Action 2"
+}
+```
+
+http://localhost:8080/api/books/nojaxbbook
+```json
+{
+  "chapters": [],
+  "bookId": "3",
+  "bookName": "Java RESTful Web Services in Action 3"
+}
+```
+
 4. 使用Jettison处理JSON
 
 Jettison是一种使用StAX来解析JSON的实现。项目地址是：```http://jettison.codehaus.org```。Jettison项目起初用于为CXF提供基于JSON的Web服务，在XStream的Java对象的序列化中也使用了Jettison。Jettison支持两种JSON映射到XML的方式。Jersey默认使用MAPPED方式，另一种叫做BadgerFish方式。
