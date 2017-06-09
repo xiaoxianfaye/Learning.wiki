@@ -1942,6 +1942,239 @@ final Book result = request.post(Entity.entity(book, MediaType.APPLICATION_XML, 
 
 在这段代码中，getEntity()方法定义了@Consumes媒体类型为XML格式和JSON格式，见关注点1；那么，在客户端请求中，如果请求实体的数据类型定义时两者之一，该方法会被选择为处理请求的方法，否则查找是否有定义为相应数据类型的方法，如果没有抛出javax.ws.rs.NotSupportedException异常，则使用该方法处理请求，见关注点2。
 
+# 第3章 REST请求处理
+设计良好的REST API除了要符合关于统一接口和资源定位等要求，还要详细考虑通用的请求处理过程中每个步骤的特殊处理，并设计出符合业务规范的处理流程。
+
+## 3.1 Jersey的AOP机制
+AOP对增强REST服务的功能性、安全性和可扩展性等方面都具有深远意义，因此，完整的REST风格的框架都从容器级别支持AOP功能。Jersey自身支持AOP，可以不依赖于Spring等支持AOP的框架。
+
+【AOP(Aspect Oriented Programming，面向切面编程)的典型应用场景有权限管理、日志记录、统计记录、事务以及异常处理等。其实现原理是代理被调用的方法，在其被执行的方法前后，增加额外业务功能。AOP的实现机制是通过注解或者XML配置，一句这些配置，动态生成字节码(bytecode)，使被调用代码对应的字节码被环绕注入新的功能；或者使用Java的动态代理机制，完成对被调用方法的增强。】
+
+Jersey提供的REST过滤器和拦截器为开发者提供了很贴心的切面扩展点，开发者无须像在Spring中为了针对某个类的方法进行AOP扩展而写配置文件。在Jersey中只要实现相应扩展点的接口，即可实现REST请求流程中特定事件点的拦截、扩展，其他工作由底层的HK2帮我们做。典型的应用包括请求和响应的过滤和读写拦截。
+
+## 3.2 Providers详解
+在2.3节我们讲述了Jersey支持的各种传输格式。Jersey之所以可以支持那么多种表述的类型，即响应实体的传输格式，是因为其底层实体Providers具备的对不同格式的处理能力。Jersey内部提供了非常丰富的MessageBodyReader接口和MessageBodyWriter接口实现类，用于处理不同格式的表述，比如字节数组、XML、文件和流等。
+
+1. MessageBodyReader
+
+消息体读处理器接口MessageBodyReader<T>用于将传输流转换为Java类型的对象。MessageBodyReader接口定义了一个泛型，接口的实现类为这个泛型定义一个具体类型，该类型即是该实现类所支持的转换类型。实现类被业务系统启用有两种方式。一是使用注解@Provider定义实现类，业务系统在启动时自动探测并加载。另一种方式式通过编码注册到Application类或其子类中，业务系统在启动时，加载Application类或其子类时一并加载。
+
+MessageBodyReader<T>接口定义了两个方法。第一个方法isReadable()是用来判断实现类是否支持将当前请求的数据类型反序列化。第二个方法readFrom()是用于处理反序列化，是处理读取流并转换为Java类型对象的核心方法。
+
+2. MessageBodyReader
+
+消息体写处理器接口MessageBodyWriter<T>用于将Java类型的对象转换为流，它是序列化的过程和MessageBodyReader<T>接口实现的反序列化过程的逆过程。两个接口的设计原理是相同的。对应地，MessageBodyWriter<T>定义了两个方法isWriteable()和writeTo()。其实，解析一种传输类型的Provider类通常会同时实现MessageBodyReader和MessageBodyWriter这两个接口。
+
+3. MessageBodyWorkers
+
+实体读写接口的实现类非常多，编写选择哪个实现类作为当前请求的读写处理器的算法是非常繁重的工作，MessageBodyWorkers接口旨在抽象这一遴选工作，其实现类可以通过@Context依赖注入到使用MessageBodyWorkers的类中。MessageBodyFactory是MessageBodyWorkers接口的实现类。
+
+【实体读写接口定义在JAX-RS2的javax.ws.rs.ext包中，MessageBodyWorkers定义在Jersey核心包Jersey-Common的org.glassfish.jersey.message包中，前者是规范定义的接口，后者是参考实现定义的借口。不要混淆。】
+
+### 3.2.2 上下文Providers
+除了处理实体的Provider，处理上下文的Provider也非常重要。ContextResolver<T>接口适用于提供资源类和其他Provider上下文信息的即可欧。ContextResolver<T>定义了一个方法getContext()，输入参数是表述对象的类型，输出是上下文泛型。
+
+除了上述两种类型的Provider，JAX-RS2还定义了处理异常的Providr，请参考2.5.2。
+
+## 3.3 REST请求流程
+继续讲述两种在面向切面编程中非常重要的特殊Provider：过滤器和拦截器。在进入这两个主题之前，我们需要对REST请求处理的流程这条线有明确的认识，才会知道这些点都处于流程中的什么位置。只有这样才能清楚地实现对扩展点的开发和调试。
+
+请求流程中存在3种角色，分别是用户、REST客户端和REST服务器。请求始于请求的发送，止于调用Response类的readEntity()方法，获取响应实体。
+
+1) 用户提交请求数据，客户端接收请求，进入第一个扩展点：“客户端请求过滤器ClientRequestFilter实现类”的filter()方法。
+
+2) 请求过滤处理完毕后，流程进入第二个扩展点：“客户端写拦截器WriterInterceptor实现类”的aroundWriteTo()方法，实现对客户端序列化操作的拦截。
+
+3) “客户端消息体写处理器MessageBodyWriter”执行序列化，流程从客户端过渡到服务器端。
+
+4) 服务器接收请求，流程进入第三个扩展点：“服务器前置请求过滤器ContainerRequestFilter实现类”的filter()方法。
+
+5) 过滤处理完毕后，服务器根据请求匹配资源方法，如果匹配到相应的资源方法，流程进入第四个扩展点：“服务器后置请求过滤器ContainerRequestFilter实现类”的filter()方法。
+
+6) 后置请求过滤处理完毕后，流程进入第五个扩展点：“服务器读拦截器ReaderInterceptor实现类”的aroundReadFrom()方法，拦截服务器反序列化操作。
+
+7) “服务器消息体读处理器MessageBodyReader”完成对客户端数据流的反序列化。服务器执行匹配的资源方法。
+
+8) REST请求资源的处理完毕后，流程进入第六个扩展点：“服务器响应过滤器ContainerResponseFilter实现类”的filter()方法。
+
+9) 过滤处理完毕后，流程进入第七个扩展点：“服务器写拦截器WriterInterceptor实现类”的aroundWriteTo()方法，对服务器端序列化到客户端这个操作的拦截。
+
+10) “服务器消息写处理器MessageBodyWriter”执行序列化，流程返回到客户端一侧。
+
+11) 客户端接收响应，流程进入第八个扩展点：“客户端响应过滤器ClientResponseFilter实现类”的filter()方法。
+
+12) 过滤处理完毕后，客户端响应实例response返回到用户一侧，用户执行response.readEntity()流程进入第九个扩展点：“客户端读拦截器ReaderInterceptor实现类”的aroundReadFilter()方法，对客户端反序列化进行拦截。
+
+13) “客户端消息体读处理器MessageBodyReader”执行反序列化，将Java类型的对象最终作为readEntity()方法的返回值。到此，一次REST请求处理的完成流程完毕。这期间，如果出现异常或者资源不匹配等情况，会从出错点开始结束流程。
+
+## 3.4 REST过滤器
+从上一节的流程讲述中，我们了解JAX-RS2定义的4种过滤器扩展点(Extension Point)接口，供开发者实现业务逻辑，按请求处理流程的先后顺序为：客户端请求过滤器(ClientRequestFilter)->服务器请求过滤器(ContainerRequestFilter)->服务器响应过滤器(ContainerResponseFilter)->客户端响应过滤器(ClientResponseFilter)。
+
+### 3.4.1 ClientRequestFilter
+客户端请求过滤器(ClientRequestFilter)定义的过滤方法filter()包含一个输入参，是客户端请求的上下文类ClientRequestContext。从该上下文中可以获取请求信息，典型的示例包括获取请求方法context.getMethod()，获取请求资源地址context.getUri()和获取请求头信息context.getHeaders()等。过滤器的实现类中可以利用这些信息，覆写该方法以实现该类特有的过滤功能。
+
+### 3.4.2 ContainerRequestFilter
+针对过滤切面，服务器请求过滤器接口ContainerRequestFilter的实现类可以定义为预处理和后处理。默认情况下，采用后处理方式。即先执行容器接收操作请求，当服务器接收并处理请求后，流程才进入过滤器实现类的filter()方法。而预处理是在服务器处理接收到的请求之前就执行过滤。如果希望实现一个预处理的过滤器实现类，需要在类名上定义注解@PreMatching。
+
+服务器请求过滤器定义的过滤方法filter()包含一个输入参数，即容器请求上下文类ContainerRequestContext。
+
+### 3.4.3 ContainerResponseFilter
+服务器响应过滤器接口ContainerResponseFilter定义的过滤方法filter()包含两个输入参数，一个是容器请求上下文类ContainerRequestContext，另一个是容器响应上下文磊ContainerResponseContext。
+
+### 3.4.4 ClientResponseFilter
+客户端响应过滤器(ClientResponseFilter)定义的过滤方法filter()包含两个输入参数，一个是客户端请求的上下文类ClientRequestContext，另一个是客户端响应的上下文磊ClientResponseContext。
+
+## 3.5 REST拦截器
+拦截器和过滤器的相同点都是一种在请求——响应模型中，用做切面处理的Provider。两者的不同除了功能性上的差异(一个用于过滤消息，一个用于拦截处理)之外，形式上也不同。拦截器通常读写成对，而且没有服务器端和客户端的区分。
+
+1. ReaderInterceptor
+
+读拦截器接口ReaderInterceptor定义的拦截方法是aroundReadFrom()，该方法包含一个输入参数，即读拦截器的上下文接口ReaderInterceptorContext，从中可以获取头信息、输入流以及父接口InterceptorContext提供的媒体类型等上下文信息。
+
+2. WriterInterceptor
+
+写拦截器接口WriterInterceptor定义的拦截方法是aroundWriteTo()，该方法包含一个输入参数，写拦截器上下文接口WriterInterceptorContext，从中可以获取头信息、输出流以及父接口InterceptorContext提供的媒体类型等上下文信息。
+
+3. 编解码约束拦截器
+
+编解码约束拦截器类ContentEncoder是一个位于org.glassfish.jersey.spi包中的烂机器，SPI包下的工具是可插拔的。ContentEncoder拦截器用于约束序列化和反序列化的过程中，编解码的内容协商。
+
+## 3.6 绑定机制
+在了解了面向切面的Providers的功能后，需要掌握它们是如何加载的，以及其作用域。这些容器级别的Providers，通常使用编码的方式注册到Application中，但这不是唯一的办法。本节将详细讨论Providers的绑定机制。
+
+默认情况下，过滤器和拦截器都是全局绑定的。也就是说，如下之一的过滤器或拦截器是全局有效的。
+* 通过手动注册到Application或Configuration；
+* 注解为@Provider，被自动检测。
+
+下面介绍其他的绑定机制。
+
+### 3.6.1 名称绑定
+过滤器或拦截器可以使用特定的注解来指定其作用范围，这种特定的注解被称为名称绑定。
+
+1. 名称绑定注解
+
+使用@NamingBinding注解可以定义一个运行时的自定义注解，该注解用于定义类级别名称和类的方法名。代码示例如下。
+```java
+@NameBinding
+@Target({ElementType.TYPE, ElementType.METHOD})
+@Retention(value = RetentionPolicy.RUNTIME)
+public @interface AirLog {
+
+}
+```
+
+在这段代码中，自定义注解AirLog使用了@NamingBinding，在运行时该注解将被解析为一个名称绑定的注解。
+
+2. 绑定Provider
+
+在定义了@AirLog注解后，即可以在Provider中使用该注解。示例代码如下。
+```java
+//关注点1：使用自定义注解@AirLog
+@AirLog
+@Priority(Priorities.USER)
+public class AirNameBindingFilter implements ContainerRequestFilter, ContainerResponseFilter {
+    private static final Logger LOGGER = Logger.getLogger(AirNameBindingFilter.class);
+
+    public AirNameBindingFilter() {
+        LOGGER.info("Air-NameBinding-Filter initialized");
+    }
+
+    @Override
+//关注点2：filter实现访问日志
+    public void filter(final ContainerRequestContext containerRequest) throws IOException {
+        LOGGER.debug("Air-NameBinding-ContainerRequestFilter invoked:" + containerRequest.getMethod());
+        LOGGER.debug(containerRequest.getUriInfo().getRequestUri());
+    }
+
+    @Override
+//关注点3：filter实现访问日志    
+    public void filter(ContainerRequestContext containerRequest, ContainerResponseContext responseContext) throws IOException {
+        LOGGER.debug("Air-NameBinding-ContainerResponseFilter invoked:" + containerRequest.getMethod());
+        LOGGER.debug("status=" + responseContext.getStatus());
+    }
+}
+```
+
+在这段代码中，过滤器类AirNameBindingFitler使用了自定义注解@AirLog，这样AirNameBindingFilter类就实现了名称绑定，见关注点1。该类实现了容器的请求和响应过滤器接口，功能是记录访问日志，见关注点2。
+
+3. 绑定方法
+
+接下来，我们在资源方法级别使用自定义注解@AirLog，来实现在资源类的指定方法上启用AirNameBindingFilter过滤器。示例代码如下。
+```java
+@Path("books")
+public class BookResource {
+//关注点1：绑定方法    
+    @AirLog
+    @GET
+    @Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML})
+    public Books getBooks() {
+        ...
+        return books;
+    }
+    ...
+}
+```
+
+在这段代码中，资源类BookResource包含多个方法，我们只在getBooks()方法上使用了注解@AirLog，而其他方法并没有绑定，见关注点1。
+
+只有使用注解@AirLog定义的方法，才会在请求流程中启用响应的Provider。
+
+### 3.6.2 动态绑定
+名称绑定需要通过自定义的注解名称来绑定Provider和扩展点方法或者类，相比而言，动态绑定无须新增注解，而是使用编码的方式，实现动态特征接口javax.ws.rs.container.DynamicFeature，定义扩展点方法的名称、请求方法类型等匹配信息。在运行期，一旦Provider匹配当前处理类或方法，面向切面的Provider方法即被触发。
+
+1. 定义绑定Provider
+
+AirDynamicFeature类实现了DynamicFeature接口，示例代码如下：
+```java
+public class AirDynamicFeature implements DynamicFeature {
+
+    @Override
+    public void configure(final ResourceInfo resourceInfo, final FeatureContext context) {
+        boolean classMatched = BookResource.class.isAssignableFrom(resourceInfo.getResourceClass());
+        boolean methodNameMatched = resourceInfo.getResourceMethod().getName().contains("getBookBy");
+        boolean methodTypeMatched = resourceInfo.getResourceMethod().isAnnotationPresent(POST.class);
+//关注点1：匹配成功才注册AirDynamicBindingFilter     
+        if (classMatched && (methodNameMatched || methodTypeMatched)) {
+            context.register(AirDynamicBindingFilter.class);
+        }
+    }
+}
+
+public class AirDynamicBindingFilter implements ContainerRequestFilter {
+    ...
+
+    @Override
+    public void filter(final ContainerRequestContext requestContext) throws IOException {
+        AirDynamicBindingFilter.LOGGER.debug("Air-Dynamic-Binding-Filter invoked");
+    }
+
+    ...
+}
+```
+
+在这段代码中，在AirDynamicFeature的配置方法中，启用了如下匹配规则：
+
+1) 类匹配：对BookResource类及其子类的匹配。
+
+2) 方法名称匹配：方法名包含getBookBy的匹配。
+
+3) 请求方法类型匹配：与POST方法的匹配。
+
+只有当匹配成功时，才会注册AirDynamicBindingFilter。对于Provider的实现类，并没有特殊的要求。
+
+## 3.7 优先级
+不同扩展点的Provider在请求处理流程中的顺序在3.3节已经阐述，对于同一个扩展点的国歌Provider的执行的先后顺序是靠优先级排序的。优先级的定义使用注解@Priority，优先级的值是一个整型值，常量定义在javax.ws.rs.Priorities类中。对于ContainerRequest、PreMatchContainerRequest、ClientRequest和读写拦截器该数值采用升序策略，即数值越小优先级越高；对于ContainterResponse和ClientResponse该数值采用降序策略，即数越大优先级越高。示例代码如下所示：
+
+```java
+@Priority(Priorites.USER)
+public class AirNameBindingFilter {}
+@Priority(Priorites.USER + 1)
+public class AirNameBindingFilter2 {}
+```
+
+在这段代码中，AirNameBindingFilter2的Priority数值大于AirNameBindingFilter。在请求过程中，AirNameBindingFilter优先执行；在响应过程中，AirNameBindingFilter2被优先执行。
+
+# 第4章 REST服务于异步
 
 
 
