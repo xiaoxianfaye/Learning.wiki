@@ -1872,3 +1872,78 @@ public class EntityNotFoundMapper implements ExceptionMapper<Jaxrs2GuideNotFound
 
 ## 2.6 内容协商
 
+一个资源可以有不同格式的表述，表述(即响应实体)的内容是人类可识别的信息，服务器很难使用一种表述来适应所有用户。conneg(HTTP Content Negotiation，内容协商)是指在服务器提供的多种表述中，为特定的请求选择最好的一种表述的处理过程。那么什么是最好，又怎样做到最好呢？服务器和客户端/浏览器之间的往复通信来协商用于交换数据的内容格式等信息，达成一致即为最好。内容协商定义在RFC2616的第12节。
+
+客户端/浏览器通过使用HTTP Accept、Accept-Charset、Accept-Language和Accept-Encoding头来定义接收头的信息，将其所期待的格式或MIME类型告知服务器，服务器根据协商算法，返回客户端/浏览器可接受的数据信息。内容协商不只是数据格式协商，还包括语言、编码、字符集等信息。Accept用于数据类型协商；Accept-Language用于语言协商；Accept-Charset用于字符集协商；Accept-Encoding用于压缩算法协商。
+
+JAX-RS2对内容协商的支持，是通过@Produces实现的，其他协商没有从架构上提供支持，可以通过编码从请求头中获取信息并处理。
+
+### 2.6.1 @Produces注解
+注解@Produces用于定义方法的响应实体的书类型，可以定义一个或多个，同时可以为每种类型定义质量因素(qualityfactor)。质量因素是取值范围从0到1的小数值。如果不定义质量因素，那么该类型的质量因素默认为1。示例代码如下。
+
+```java
+@Path("conneg-resource")
+public class ConnegResource {
+    @GET
+    @Path("{id}")
+//关注点1：媒体类型为XML    
+    @Produces(MediaType.APPLICATION_XML)
+    public Book getJaxbBook(@PathParam("id") final Long bookId) {
+        return new Book(bookId);
+    }
+
+
+    @GET
+    @Path("{id}")
+//关注点1：媒体类型为JSON    
+    @Produces(MediaType.APPLICATION_JSON)
+    public Book getJsonBook(@PathParam("id") final Long bookId) {
+        return new Book(bookId);
+    }
+
+    ...
+}    
+```
+
+在这段代码中，getJaxbBook()和getJsonBook()是同等质量因素、资源地址相同的两个GET方法，一个定义响应实体格式为XML，一个定义响应实体格式为JSON，见关注点1和2。那么对同一个资源的访问，JAX-RS2改如何选择处理方法呢？如果请求中明确定义可接受的数据类型为两者之一，处理方法应该是定义相应数据类型的方法。如果两者都定义了，处理方法应该是质量因素高的方法。如果两者都定义，而且数据类型的质量因素是相等的或者没有定义Accept，XML的方法会被优先选择。
+
+现在我们清楚了两个同等方法的场景，再来看一个方法中多种数据类型的场景。示例代码如下：
+
+```java
+@GET
+@Produces({"application/json; qs=.9", "application/xml; qs=.5"})
+@Path("book/{id}")
+public Book getBook(@PathParam("id") final Long bookId) {
+    return new Book(bookId);
+}
+```
+
+在这段代码中，getBook()定义了XMl和JSON两种表述类型，XML的质量因素是0.5(0可以省略)，JSON的是0.9。
+
+因此，可以推断，如果客户端请求中，明确接收的数据类型是两者之一，响应实体使用指定类型。如果没有定义或者两者都定义且JSON的质量因素大于或者等于XML，则返回JSON类型。还有一种用例是，两者都定义但JSON的质量因素小于XML，该如何处理请求方法呢？答案是：内容协商的结果按照客户端的喜好选择响应实体的数据类型，即选择XML格式。
+
+### 2.6.2 @Consumes注解
+注解@Consumes用于定义方法的请求实体的数据类型，和@Produces不同的是，@Consumes的数据类型的定义只用于JAX-RS2匹配请求处理的方法，不做内容协商使用。如果匹配不到，服务器会返回HTTP状态码415(Unsupported Media Type)。示例代码如下。
+
+```java
+@POST
+//关注点1：@Consumes注解定义了XML和JSON两种格式
+@Consumes({MediaType.APPLICATION_XML, MediaType.APPLICATION_JSON})
+@Produces(MediaType.APPLICATION_XML)
+public Book getEntity(Book book) {
+    LOGGER.debug(book.getBookName());
+    return book;
+}
+
+final Builder request = target(path).request();
+//关注点2
+final Book result = request.post(Entity.entity(book, MediaType.APPLICATION_XML, Book.class));
+```
+
+在这段代码中，getEntity()方法定义了@Consumes媒体类型为XML格式和JSON格式，见关注点1；那么，在客户端请求中，如果请求实体的数据类型定义时两者之一，该方法会被选择为处理请求的方法，否则查找是否有定义为相应数据类型的方法，如果没有抛出javax.ws.rs.NotSupportedException异常，则使用该方法处理请求，见关注点2。
+
+
+
+
+
+
