@@ -3,8 +3,12 @@
 1. PiEstimator：用Cesaro方法估算PI值。
 2. Procedures (sumOddsSquare & oddFibs)：未用Stream实现的sumOddsSquare和oddFibs。
 3. ProceduresWithJava8Stream (sumOddsSquare & oddFibs)：用Java 8 Stream实现的sumOddsSquare和oddFibs。
+4. ProceduresWithStream (sumOddsSquare & oddFibs)：用自定义Stream实现的sumOddsSquare和oddFibs。
 
 # 1 PiEstimator
+用Cesaro方法估算PI值。
+
+**PiEstimator.java**
 ```java
 import java.util.function.BooleanSupplier;
 import java.util.stream.DoubleStream;
@@ -64,6 +68,8 @@ public class PiEstimator
 ```
 
 # 2 Procedures (sumOddsSquare & oddFibs)
+未用Stream实现的sumOddsSquare和oddFibs。
+
 **ProceduresTest.java**
 ```java
 import static java.util.Arrays.asList;
@@ -202,6 +208,8 @@ public class Procedures
 ```
 
 # 3 ProceduresWithJava8Stream (sumOddsSquare & oddFibs)
+用Java 8 Stream实现的sumOddsSquare和oddFibs。
+
 **ProceduresWithJava8StreamTest.java**
 ```java
 import static java.util.Arrays.asList;
@@ -357,4 +365,27 @@ public class ProceduresWithJava8Stream
         }
     }
 }
+```
+
+# 4 ProceduresWithStream (sumOddsSquare & oddFibs)
+用自定义Stream实现的sumOddsSquare和oddFibs。
+
+**StreamOpTest.java**
+```java
+
+```
+
+**StreamOp.java**
+```java
+
+```
+
+**ProceduresWithStreamTest.java**
+```java
+
+```
+
+**ProceduresWithStream.java**
+```java
+
 ```
