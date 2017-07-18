@@ -1,10 +1,10 @@
-# 1 Outline
+# 0 Outline
 用Java语言写了如下程序：
-* PiEstimator：用Cesaro方法估算PI值。
-* Procedures：未用Stream实现的sumOddsSquare和oddFibs。
-* ProceduresWithJava8Stream：用Java 8 Stream实现的sumOddsSquare和oddFibs。
+1. PiEstimator：用Cesaro方法估算PI值。
+2. Procedures (sumOddsSquare & oddFibs)：未用Stream实现的sumOddsSquare和oddFibs。
+3. ProceduresWithJava8Stream (sumOddsSquare & oddFibs)：用Java 8 Stream实现的sumOddsSquare和oddFibs。
 
-# 2 PiEstimator
+# 1 PiEstimator
 ```java
 import java.util.function.BooleanSupplier;
 import java.util.stream.DoubleStream;
@@ -22,8 +22,8 @@ public class PiEstimator
     private static double monteCarlo(int count, BooleanSupplier cesaro)
     {
         long trueCount = IntStream.range(1, count + 1)
-                                  .mapToObj((c) -> cesaro.getAsBoolean())
-                                  .filter((b) -> b)
+                                  .mapToObj(c -> cesaro.getAsBoolean())
+                                  .filter(b -> b)
                                   .count();
         return 1.0 * trueCount / count;
     }
@@ -52,7 +52,7 @@ public class PiEstimator
     
     private static DoubleStream estimate(int...counts)
     {
-        return IntStream.of(counts).mapToDouble((count) -> estimate(count));
+        return IntStream.of(counts).mapToDouble(count -> estimate(count));
     }
     
     public static void main(String[] args)
@@ -63,13 +63,14 @@ public class PiEstimator
 }
 ```
 
-# 3 Procedures
+# 2 Procedures (sumOddsSquare & oddFibs)
 **ProceduresTest.java**
 ```java
-import static fayelab.sicp.stream.t201706.Procedures.*;
 import static java.util.Arrays.asList;
 
 import junit.framework.TestCase;
+
+import static fayelab.sicp.stream.t201706.Procedures.*;
 
 public class ProceduresTest extends TestCase
 {
@@ -171,28 +172,28 @@ public class Procedures
         return s;
     }
 
-    public static <E1, E2> BiTuple<E1, E2> biTuple(E1 element1, E2 element2)
+    public static <T1, T2> BiTuple<T1, T2> biTuple(T1 element1, T2 element2)
     {
         return new BiTuple<>(element1, element2);
     }
     
-    static class BiTuple<E1, E2>
+    static class BiTuple<T1, T2>
     {
-        private E1 element1;
-        private E2 element2;
+        private T1 element1;
+        private T2 element2;
         
-        public BiTuple(E1 element1, E2 element2)
+        public BiTuple(T1 element1, T2 element2)
         {
             this.element1 = element1;
             this.element2 = element2;
         }
     
-        public E1 getElement1()
+        public T1 getElement1()
         {
             return element1;
         }
     
-        public E2 getElement2()
+        public T2 getElement2()
         {
             return element2;
         }
@@ -200,4 +201,160 @@ public class Procedures
 }
 ```
 
+# 3 ProceduresWithJava8Stream (sumOddsSquare & oddFibs)
+**ProceduresWithJava8StreamTest.java**
+```java
+import static java.util.Arrays.asList;
+import static java.util.stream.Collectors.toList;
 
+import junit.framework.TestCase;
+
+import static fayelab.sicp.stream.t201706.ProceduresWithJava8Stream.*;
+
+public class ProceduresWithJava8StreamTest extends TestCase
+{
+    public void test_enumTree()
+    {
+        assertEquals(asList(1, 2, 7, 19, 12, 14), 
+                     enumTree(biTuple(biTuple(1, biTuple(2, 7)), 
+                                      biTuple(19, biTuple(12, 14))))
+                     .collect(toList()));
+        
+        assertEquals(asList(1, 2, 3, 7, 19, 12, 13, 14), 
+                     enumTree(biTuple(biTuple(1, biTuple(biTuple(2, 3), 7)), 
+                                      biTuple(19, biTuple(12, biTuple(13, 14)))))
+                     .collect(toList()));
+    }
+    
+    public void test_enumInterval()
+    {
+        assertEquals(asList(2, 3, 4, 5), enumInterval(2, 5).collect(toList()));
+    }
+    
+    public void test_sumOddsSquare()
+    {
+        BiTuple<?, ?> biTree = biTuple(biTuple(1, biTuple(2, 7)), biTuple(19, biTuple(12, 14)));
+        assertEquals(411, sumOddsSquare(biTree));
+    }
+    
+    public void test_oddFibs()
+    {
+        assertEquals(asList(1, 2, 4, 5), oddFibs(6));
+    }
+}
+```
+
+**ProceduresWithJava8Stream.java**
+```java
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+import static java.util.Arrays.asList;
+
+public class ProceduresWithJava8Stream
+{
+    @SuppressWarnings("unchecked")
+    static <T> Stream<T> enumTree(Object obj)
+    {
+        if(obj instanceof BiTuple)
+        {
+            BiTuple<?, ?> biTuple = (BiTuple<?, ?>)obj;
+            return Stream.concat(enumTree(biTuple.getElement1()), enumTree(biTuple.getElement2()));
+        }
+        
+        return Stream.of((T)obj);
+    }
+
+    static Stream<Integer> enumInterval(int low, int high)
+    {
+        return IntStream.rangeClosed(low, high).boxed();
+    }
+    
+    public static int sumOddsSquare(BiTuple<?, ?> biTree)
+    {
+        Stream<Integer> s = enumTree(biTree);
+        return s.filter(x -> isOdd(x))
+                .map(x -> square(x))
+                .reduce((x, y) -> x + y)
+                .get();
+    }
+    
+    public static List<Integer> oddFibs(int n)
+    {
+        List<Integer> result = new ArrayList<>();
+        
+        enumInterval(0, n).map(idx -> asList(idx, fib(idx)))
+                          .filter(idxAndFib -> isOdd(idxAndFib.get(1)))
+                          .collect(() -> result, 
+                                   (acc, idxAndFib) -> acc.add(idxAndFib.get(0)),
+                                   (acc1, acc2) -> acc1.addAll(acc2));
+
+        return result;
+    }
+    
+    private static boolean isOdd(int n)
+    {
+        return n % 2 == 1;
+    }
+    
+    private static int square(int n)
+    {
+        return n * n;
+    }
+    
+    private static int fib(int n)
+    {
+        int a = 0;
+        int b = 1;
+        int s = 0;
+        
+        if(n == 0)
+        {
+            return a;
+        }
+        
+        if(n == 1)
+        {
+            return b;
+        }
+        
+        for(int i = 0; i <= n - 2; i++)
+        {
+            s = a + b;
+            a = b;
+            b = s;
+        }
+        
+        return s;
+    }
+
+    public static <T1, T2> BiTuple<T1, T2> biTuple(T1 element1, T2 element2)
+    {
+        return new BiTuple<>(element1, element2);
+    }
+
+    static class BiTuple<T1, T2>
+    {
+        private T1 element1;
+        private T2 element2;
+        
+        public BiTuple(T1 element1, T2 element2)
+        {
+            this.element1 = element1;
+            this.element2 = element2;
+        }
+    
+        public T1 getElement1()
+        {
+            return element1;
+        }
+    
+        public T2 getElement2()
+        {
+            return element2;
+        }
+    }
+}
+```
