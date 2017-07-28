@@ -14,9 +14,12 @@
     * 用Java 8 Stream实现：java8stream.Procedures
     * 用自定义Stream(List)实现：liststream.Procedures
 5. Eight Queens Problem：
-    * Backtracking Search(未用Stream，求出一个解即可)：nostream.Queens.btQueensForOneSolution()
-    * Backtracking Search(未用Stream，求出所有解)：nostream.Queens.btQueensForAllSolutions()
-    
+    * Backtracking Search (未用Stream)
+        * 求出一个解：nostream.Queens.btQueensForOneSolution()
+        * 求出所有解：nostream.Queens.btQueensForAllSolutions()
+    * Recursive Strategy
+        * 用Java 8 Stream实现：java8stream.ReQueens
+        * 用自定义Stream(List)实现：liststream.ReQueens
 
 # 1 用Cesaro方法估算PI值
 
@@ -898,3 +901,356 @@ public class Procedures
     }
 ```
 
+# 5 Eight Queens Problem
+## 5.1 Backtracking Search
+Back tracking算法。未用Stream。采用修改引用的方式。
+### 5.1.1 One Solution
+求出一个解。
+
+**nostream.BtQueensTest**
+```java
+public class BtQueensTest extends TestCase
+{
+    public void test_solveOne()
+    {
+        assertEquals(asList(asList(1, 2), asList(2, 4), asList(3, 1), asList(4, 3)), solveOne(4).get());
+        
+        assertEquals(Optional.empty(), solveOne(3));
+        
+        assertEquals(asList(asList(1, 1), asList(2, 5), asList(3, 8), asList(4, 6),
+                            asList(5, 3), asList(6, 7), asList(7, 2), asList(8, 4)),
+                     solveOne(8).get());
+    }
+}
+```
+
+**nostream.BtQueens**
+```java
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static java.util.Arrays.*;
+
+public class BtQueens
+{
+    public static Optional<List<List<Integer>>> solveOne(int n)
+    {
+        List<List<Integer>> solution = emptyBoard();
+        solveOne(n, 1, 1, solution);
+        return solution.isEmpty() ? Optional.empty() : Optional.of(solution);
+    }
+
+    private static void solveOne(int size, int curRow, int curCol, List<List<Integer>> curPoses)
+    {
+        if(curRow > size)
+        {
+            return;
+        }
+        
+        if(curCol > size)
+        {
+            if(curPoses.isEmpty())
+            {
+                return;
+            }
+            
+            List<Integer> lastPos = curPoses.remove(curPoses.size() - 1);
+            solveOne(size, lastPos.get(0), lastPos.get(1) + 1, curPoses);
+            return;
+        }
+        
+        adjoinPos(curRow, curCol, curPoses);
+        if(isSafe(curPoses))
+        {
+            solveOne(size, curRow + 1, 1, curPoses);
+            return;
+        }
+        
+        curPoses.remove(curPoses.size() - 1);
+        solveOne(size, curRow, curCol + 1, curPoses);
+    }
+    
+    private static List<List<Integer>> emptyBoard()
+    {
+        return new ArrayList<>();
+    }
+
+    private static void adjoinPos(int curRow, int curCol, List<List<Integer>> curPoses)
+    {
+        curPoses.add(asList(curRow, curCol));
+    }
+    
+    private static boolean isSafe(List<List<Integer>> poses)
+    {
+        List<Integer> newPos = poses.get(poses.size() - 1);
+        List<List<Integer>> restPoses = poses.subList(0, poses.size() - 1);
+        return isNotSameCol(newPos, restPoses) && isNotDiagonal(newPos, restPoses);
+    }
+
+    private static boolean isNotSameCol(List<Integer> newPos, List<List<Integer>> restPoses)
+    {
+        return restPoses.stream()
+                        .noneMatch(restPos -> newPos.get(1) == restPos.get(1));
+    }
+
+    private static boolean isNotDiagonal(List<Integer> newPos, List<List<Integer>> restPoses)
+    {
+        return restPoses.stream()
+                        .noneMatch(restPos -> Math.abs(newPos.get(0) - restPos.get(0)) 
+                                                == Math.abs(newPos.get(1) - restPos.get(1)));
+    }
+}
+```
+
+### 5.1.2 All Solutions
+求出所有解。
+
+**nostream.BtQueensTest**
+```java
+    public void test_solveAll()
+    {
+        assertEquals(asList(asList(asList(1, 2), asList(2, 4), asList(3, 1), asList(4, 3)),
+                            asList(asList(1, 3), asList(2, 1), asList(3, 4), asList(4, 2))), solveAll(4).get());
+        
+        assertEquals(Optional.empty(), solveAll(3));
+        
+        assertEquals(92, solveAll(8).get().size());
+    }
+```
+
+**nostream.BtQueens**
+```java
+    public static Optional<List<List<List<Integer>>>> solveAll(int n)
+    {
+        List<List<List<Integer>>> solutions = new ArrayList<>();
+        solveAll(n, 1, 1, emptyBoard(), solutions);
+        return solutions.isEmpty() ? Optional.empty() : Optional.of(solutions);
+    }
+
+    private static void solveAll(int size, int curRow, int curCol, 
+            List<List<Integer>> curPoses, List<List<List<Integer>>> solutions)
+    {
+        if(curRow > size)
+        {
+            solutions.add(new ArrayList<>(curPoses));
+            List<Integer> lastPos = curPoses.remove(curPoses.size() - 1);
+            solveAll(size, lastPos.get(0), lastPos.get(1) + 1, curPoses, solutions);
+            return;
+        }
+        
+        if(curCol > size)
+        {
+            if(curPoses.isEmpty())
+            {
+                return;
+            }
+            
+            List<Integer> lastPos = curPoses.remove(curPoses.size() - 1);
+            solveAll(size, lastPos.get(0), lastPos.get(1) + 1, curPoses, solutions);
+            return;
+        }
+        
+        adjoinPos(curRow, curCol, curPoses);
+        if(isSafe(curPoses))
+        {
+            solveAll(size, curRow + 1, 1, curPoses, solutions);
+            return;
+        }
+        
+        curPoses.remove(curPoses.size() - 1);
+        solveAll(size, curRow, curCol + 1, curPoses, solutions);
+    }
+}
+```
+
+## 5.2 Recursive Strategy
+递归算法。不能采用修改引用的方式，只能采用返回新值的方式。另外，flatMap()中调换restPoses和col的遍历顺序，在Erlang中是可以的，但在Java中因为Map Function类型的关系，没法调换。
+
+### 5.2.1 用Java 8 Stream实现
+**java8stream.ReQueensTest**
+```java
+import java.util.Optional;
+
+import junit.framework.TestCase;
+
+import static java.util.Arrays.asList;
+import static fayelab.sicp.stream.java8stream.ReQueens.*;
+
+public class ReQueensTest extends TestCase
+{
+    public void test_solveAll()
+    {
+        assertEquals(asList(asList(asList(1, 2), asList(2, 4), asList(3, 1), asList(4, 3)),
+                            asList(asList(1, 3), asList(2, 1), asList(3, 4), asList(4, 2))), solveAll(4).get());
+        
+        assertEquals(Optional.empty(), solveAll(3));
+        
+        assertEquals(92, solveAll(8).get().size());
+    }
+}
+```
+
+**java8stream.ReQueens**
+```java
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+import static java.util.Arrays.asList;
+import static java.util.stream.Collectors.toList;
+
+public class ReQueens
+{
+    public static Optional<List<List<List<Integer>>>> solveAll(int n)
+    {
+        List<List<List<Integer>>> solutions = fillRows(n, n).collect(toList());
+        return solutions.isEmpty() ? Optional.empty() : Optional.of(solutions);
+    }
+    
+    private static Stream<List<List<Integer>>> fillRows(int size, int row)
+    {
+        if(row == 0)
+        {
+            return Stream.of(emptyBoard());
+        }
+                
+        return fillRows(size, row - 1)
+                .flatMap(restPoses -> enumInterval(1, size).map(col -> adjoinPos(row, col, restPoses)))
+                .filter(poses -> isSafe(poses));
+    }
+    
+    private static Stream<Integer> enumInterval(int low, int high)
+    {
+        return IntStream.rangeClosed(low, high).boxed();
+    }
+
+    private static List<List<Integer>> emptyBoard()
+    {
+        return new ArrayList<>();
+    }
+
+    private static List<List<Integer>> adjoinPos(int curRow, int curCol, List<List<Integer>> curPoses)
+    {
+        List<List<Integer>> result = new ArrayList<>();
+        result.addAll(curPoses);
+        result.add(asList(curRow, curCol));
+        return result;
+    }
+    
+    private static boolean isSafe(List<List<Integer>> poses)
+    {
+        List<Integer> newPos = poses.get(poses.size() - 1);
+        List<List<Integer>> restPoses = poses.subList(0, poses.size() - 1);
+        return isNotSameCol(newPos, restPoses) && isNotDiagonal(newPos, restPoses);
+    }
+
+    private static boolean isNotSameCol(List<Integer> newPos, List<List<Integer>> restPoses)
+    {
+        return restPoses.stream()
+                        .noneMatch(restPos -> newPos.get(1) == restPos.get(1));
+    }
+
+    private static boolean isNotDiagonal(List<Integer> newPos, List<List<Integer>> restPoses)
+    {
+        return restPoses.stream()
+                        .noneMatch(restPos -> Math.abs(newPos.get(0) - restPos.get(0)) 
+                                                == Math.abs(newPos.get(1) - restPos.get(1)));
+    }
+}
+```
+
+### 5.2.1 用自定义Stream(List)实现
+在运行ReQueensTest时，如果是计算八皇后，需要设置JVM运行参数“VM arguments”为“-Xms512m -Xmx1024m -Xss64m”，否则会抛出StackOverflowError。
+
+**liststream.ReQueensTest**
+```java
+import java.util.Optional;
+
+import junit.framework.TestCase;
+
+import static java.util.Arrays.asList;
+import static fayelab.sicp.stream.liststream.ReQueens.*;
+
+public class ReQueensTest extends TestCase
+{
+    public void test_solveAll()
+    {
+        assertEquals(asList(asList(asList(1, 2), asList(2, 4), asList(3, 1), asList(4, 3)),
+                            asList(asList(1, 3), asList(2, 1), asList(3, 4), asList(4, 2))), solveAll(4).get());
+        
+        assertEquals(Optional.empty(), solveAll(3));
+        
+        assertEquals(92, solveAll(8).get().size());
+    }
+}
+```
+
+**liststream.ReQueens**
+```java
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static java.util.Arrays.asList;
+import static fayelab.sicp.stream.liststream.StreamOp.*;
+
+public class ReQueens
+{
+    public static Optional<List<List<List<Integer>>>> solveAll(int n)
+    {
+        List<List<List<Integer>>> solutions = fillRows(n, n);
+        return solutions.isEmpty() ? Optional.empty() : Optional.of(solutions);
+    }
+    
+    private static List<List<List<Integer>>> fillRows(int size, int row)
+    {
+        if(row == 0)
+        {
+            List<List<List<Integer>>> emptyList = new ArrayList<>();
+            emptyList.add(emptyBoard());
+            return emptyList;
+        }
+        
+        return filterStream((List<List<Integer>> poses) -> isSafe(poses), 
+                            flatmap(restPoses -> mapStream(col -> adjoinPos(row, col, restPoses), 
+                                                           enumInterval(1, size)), 
+                                    fillRows(size, row - 1)));
+    }
+
+    private static List<List<Integer>> emptyBoard()
+    {
+        return new ArrayList<>();
+    }
+
+    private static List<List<Integer>> adjoinPos(int curRow, int curCol, List<List<Integer>> curPoses)
+    {
+        List<List<Integer>> result = new ArrayList<>();
+        result.addAll(curPoses);
+        result.add(asList(curRow, curCol));
+        return result;
+    }
+    
+    private static boolean isSafe(List<List<Integer>> poses)
+    {
+        List<Integer> newPos = poses.get(poses.size() - 1);
+        List<List<Integer>> restPoses = poses.subList(0, poses.size() - 1);
+        return isNotSameCol(newPos, restPoses) && isNotDiagonal(newPos, restPoses);
+    }
+
+    private static boolean isNotSameCol(List<Integer> newPos, List<List<Integer>> restPoses)
+    {
+        return restPoses.stream()
+                        .noneMatch(restPos -> newPos.get(1) == restPos.get(1));
+    }
+
+    private static boolean isNotDiagonal(List<Integer> newPos, List<List<Integer>> restPoses)
+    {
+        return restPoses.stream()
+                        .noneMatch(restPos -> Math.abs(newPos.get(0) - restPos.get(0)) 
+                                                == Math.abs(newPos.get(1) - restPos.get(1)));
+    }
+}
+```
