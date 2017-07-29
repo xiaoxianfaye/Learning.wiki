@@ -1065,9 +1065,19 @@ public class BtQueens
 ```
 
 ## 5.2 Recursive Strategy
-递归算法。不能采用修改引用的方式，只能采用返回新值的方式。另外，flatMap()中调换restPoses和col的遍历顺序，在Erlang中是可以的，但在Java中因为Map Function类型的关系，没法调换。
+递归算法。
+
+不能采用修改引用的方式，只能采用返回新值的方式。
+
+写了两种遍历顺序：“先restPoses再col”和“先col再restPoses”。在第二种遍历顺序中，针对每一列(col)都要做一次fill_Rows(Size, Row-1)。在第一种遍历顺序中，每一行(row)只需要做一次fill_Rows(Size, Row-1)。第二种遍历顺序的计算量远大于第一种，从单元测试的运行时间上也可以看到差别。除此以外，solutions中solution的顺序也稍有区别，单元测试中四皇后的计算结果可以看到区别。
 
 ### 5.2.1 用Java 8 Stream实现
+在运行ReQueensTest时，如果是计算八皇后，需要设置JVM运行参数“VM arguments”为“-Xms512m -Xmx1024m -Xss64m”，否则会抛出StackOverflowError。
+
+单元测试运行耗时：
+* 先restPoses再col(solveAll)：0.015s
+* 先col再restPoses(solveAll2)：11.049s
+
 **java8stream.ReQueensTest**
 ```java
 import java.util.Optional;
@@ -1087,6 +1097,16 @@ public class ReQueensTest extends TestCase
         assertEquals(Optional.empty(), solveAll(3));
         
         assertEquals(92, solveAll(8).get().size());
+    }
+
+    public void test_solveAll2()
+    {
+        assertEquals(asList(asList(asList(1, 3), asList(2, 1), asList(3, 4), asList(4, 2)),
+                            asList(asList(1, 2), asList(2, 4), asList(3, 1), asList(4, 3))), solveAll2(4).get());
+        
+        assertEquals(Optional.empty(), solveAll2(3));
+        
+        assertEquals(92, solveAll2(8).get().size());
     }
 }
 ```
@@ -1120,6 +1140,23 @@ public class ReQueens
         return fillRows(size, row - 1)
                 .flatMap(restPoses -> enumInterval(1, size).map(col -> adjoinPos(row, col, restPoses)))
                 .filter(poses -> isSafe(poses));
+    }
+
+    public static Optional<List<List<List<Integer>>>> solveAll2(int n)
+    {
+        List<List<List<Integer>>> solutions = fillRows2(n, n).collect(toList());
+        return solutions.isEmpty() ? Optional.empty() : Optional.of(solutions);
+    }
+    
+    private static Stream<List<List<Integer>>> fillRows2(int size, int row)
+    {
+        if(row == 0)
+        {
+            return Stream.of(emptyBoard());
+        }
+                
+        return enumInterval(1, size).flatMap(col -> fillRows2(size, row - 1).map(restPoses -> adjoinPos(row, col, restPoses)))
+                                    .filter(poses -> isSafe(poses));
     }
     
     private static Stream<Integer> enumInterval(int low, int high)
@@ -1165,6 +1202,10 @@ public class ReQueens
 ### 5.2.1 用自定义Stream(List)实现
 在运行ReQueensTest时，如果是计算八皇后，需要设置JVM运行参数“VM arguments”为“-Xms512m -Xmx1024m -Xss64m”，否则会抛出StackOverflowError。
 
+单元测试运行耗时：
+* 先restPoses再col(solveAll)：0.064s
+* 先col再restPoses(solveAll2)：33.912s
+
 **liststream.ReQueensTest**
 ```java
 import java.util.Optional;
@@ -1184,6 +1225,16 @@ public class ReQueensTest extends TestCase
         assertEquals(Optional.empty(), solveAll(3));
         
         assertEquals(92, solveAll(8).get().size());
+    }
+
+    public void test_solveAll2()
+    {
+        assertEquals(asList(asList(asList(1, 3), asList(2, 1), asList(3, 4), asList(4, 2)),
+                            asList(asList(1, 2), asList(2, 4), asList(3, 1), asList(4, 3))), solveAll2(4).get());
+        
+        assertEquals(Optional.empty(), solveAll2(3));
+        
+        assertEquals(92, solveAll2(8).get().size());
     }
 }
 ```
@@ -1218,6 +1269,26 @@ public class ReQueens
                             flatmap(restPoses -> mapStream(col -> adjoinPos(row, col, restPoses), 
                                                            enumInterval(1, size)), 
                                     fillRows(size, row - 1)));
+    }
+
+    public static Optional<List<List<List<Integer>>>> solveAll2(int n)
+    {
+        List<List<List<Integer>>> solutions = fillRows2(n, n);
+        return solutions.isEmpty() ? Optional.empty() : Optional.of(solutions);
+    }
+    
+    private static List<List<List<Integer>>> fillRows2(int size, int row)
+    {
+        if(row == 0)
+        {
+            List<List<List<Integer>>> emptyList = new ArrayList<>();
+            emptyList.add(emptyBoard());
+            return emptyList;
+        }
+        
+        return filterStream((List<List<Integer>> poses) -> isSafe(poses), 
+                            flatmap(col -> mapStream(restPoses -> adjoinPos(row, col, restPoses), fillRows2(size, row - 1)),
+                                    enumInterval(1, size)));
     }
 
     private static List<List<Integer>> emptyBoard()
