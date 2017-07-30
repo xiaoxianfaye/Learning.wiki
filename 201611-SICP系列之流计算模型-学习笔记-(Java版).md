@@ -5,14 +5,17 @@
     * 未用Stream实现：nostream.Procedures
     * 用Java 8 Stream实现：java8stream.Procedures
     * 用自定义Stream(List)实现：liststream.Procedures
+    * 用自定义Stream(Delay)实现：delaystream.Procedures
 3. primeSumPairs：
     * 未用Stream实现：nostream.Procedures
     * 用Java 8 Stream实现：java8stream.Procedures
     * 用自定义Stream(List)实现：liststream.Procedures
+    * 用自定义Stream(Delay)实现：delaystream.Procedures
 4. triples:
     * 未用Stream实现：nostream.Procedures
     * 用Java 8 Stream实现：java8stream.Procedures
     * 用自定义Stream(List)实现：liststream.Procedures
+    * 用自定义Stream(Delay)实现：delaystream.Procedures
 5. Eight Queens Problem：
     * Backtracking Search (未用Stream)
         * 求出一个解：nostream.Queens.btQueensForOneSolution()
@@ -20,7 +23,14 @@
     * Recursive Strategy
         * 用Java 8 Stream实现：java8stream.ReQueens
         * 用自定义Stream(List)实现：liststream.ReQueens
-
+        * 用自定义Stream(Delay)实现：delaystream.ReQueens
+6. Second Prime：
+    * 用自定义Stream(Delay)实现：delaystream.Procedures
+7. No Sevens & Sieve of Eratosthenes：
+    * 用自定义Stream(Delay)实现：delaystream.Procedures
+8. Defining Streams Implicitly
+    * 用自定义Stream(Delay)实现：delaystream.Procedures
+    
 # 1 用Cesaro方法估算PI值
 
 **pi.PiEstimator**
@@ -390,6 +400,7 @@ public class StreamOpTest extends TestCase
     public void test_consStream()
     {
         assertEquals(asList(1, 2, 3), consStream(1, asList(2, 3)));
+        assertEquals(asList(1), consStream(1, asList()));
     }
     
     public void test_theEmptyStream()
@@ -416,22 +427,29 @@ public class StreamOpTest extends TestCase
     {
         assertEquals(asList(2, 4), mapStream(x -> 2 * x, asList(1, 2)));
         assertEquals(asList("1", "2"), mapStream(x -> String.valueOf(x), asList(1, 2)));
+        assertEquals(asList(), mapStream(x -> x, asList()));
     }
     
     public void test_filterStream()
     {
         assertEquals(asList(2, 4), filterStream(x -> x % 2 == 0, asList(1, 2, 3, 4)));
+        assertEquals(asList(), filterStream(x -> true, asList()));
     }
     
     public void test_accStream()
     {
         assertEquals(new Integer(10), accStream((x, y) -> x + y, 0, asList(1, 2, 3, 4)));
         assertEquals("123", accStream((x, y) -> String.join("", String.valueOf(x), String.valueOf(y)), "", asList(1, 2, 3)));
+        assertEquals(new Integer(0), accStream((Integer x, Integer y) -> x + y, 0, asList()));
+        assertEquals(new Integer(1), accStream((x, y) -> x + y, 0, asList(1)));
     }
     
     public void test_appendStream()
     {
         assertEquals(asList(1, 2, 3, 4), appendStream(asList(1, 2), asList(3, 4)));
+        assertEquals(asList(3, 4), appendStream(asList(), asList(3, 4)));
+        assertEquals(asList(1, 2), appendStream(asList(1, 2), asList()));
+        assertEquals(asList(), appendStream(asList(), asList()));
     }
     
     public void test_enumTree()
@@ -448,12 +466,14 @@ public class StreamOpTest extends TestCase
     public void test_enumInterval()
     {
         assertEquals(asList(1, 2, 3, 4), enumInterval(1, 4));
-        assertEquals(theEmptyStream(), enumInterval(3, 1));
+        assertEquals(asList(), enumInterval(3, 1));
     }
     
     public void test_flatten()
     {
         assertEquals(asList(1, 2, 3, 4, 5), flatten(asList(asList(1, 2), asList(3, 4), asList(5))));
+        assertEquals(asList(1, 2), flatten(asList(asList(1, 2))));
+        assertEquals(asList(), flatten(asList()));
     }
     
     public void test_flatmap()
@@ -709,6 +729,368 @@ public class Procedures
 }
 ```
 
+## 2.4 用自定义Stream(Delay)实现
+依然用List数据结构定义Stream，但不同于前面的List，这里的List只有两个元素。第一个元素是流的头元素，可通过head()访问。第二个元素是一个Supplier函数接口，调用tail()则调用Supplier.get()方法，返回接下来的流。因为头元素和Supplier函数接口类型不同，所以只能用长度为2的List<Object>数据结构定义Stream。
+
+为了方便测试，在StreamOp中增加了listToStream和collectStream两个辅助方法。
+
+**delaystream.StreamOpTest**
+```java
+import junit.framework.TestCase;
+
+import static java.util.Arrays.asList;
+import static fayelab.sicp.stream.delaystream.StreamOp.*;
+
+public class StreamOpTest extends TestCase
+{
+    public void test_stream_constructors_and_selectors()
+    {
+        assertEquals(asList(1, 2, 3), collectStream(consStream(1, () -> listToStream(2, 3))));
+        assertEquals(asList(1), collectStream(consStream(1, () -> listToStream())));
+        assertEquals(asList(), collectStream(theEmptyStream()));
+    }
+
+    public void test_mapStream()
+    {
+        assertEquals(asList(2, 4), collectStream(mapStream((Integer x) -> x * 2, listToStream(1, 2))));
+        assertEquals(asList("1", "2"), collectStream(mapStream(x -> String.valueOf(x), listToStream(1, 2))));
+        assertEquals(asList(), collectStream(mapStream(x -> x, listToStream())));
+    }
+    
+    public void test_filterStream()
+    {
+        assertEquals(asList(2, 4), collectStream(filterStream((Integer x) -> x % 2 == 0, listToStream(1, 2, 3, 4))));
+        assertEquals(asList(), collectStream(filterStream(x -> true, listToStream())));
+    }
+    
+    public void test_accStream()
+    {
+        assertEquals(new Integer(10), accStream((Integer x, Integer y) -> x + y, 0, listToStream(1, 2, 3, 4)));
+        assertEquals("123", accStream((x, y) -> String.join("", String.valueOf(x), String.valueOf(y)), "", listToStream(1, 2, 3)));
+        assertEquals(new Integer(0), accStream((Integer x, Integer y) -> x + y, 0, listToStream()));
+        assertEquals(new Integer(1), accStream((Integer x, Integer y) -> x + y, 0, listToStream(1)));
+    }
+    
+    public void test_appendStream()
+    {
+        assertEquals(asList(1, 2, 3, 4), collectStream(appendStream(listToStream(1, 2), listToStream(3, 4))));
+        assertEquals(asList(3, 4), collectStream(appendStream(listToStream(), listToStream(3, 4))));
+        assertEquals(asList(1, 2), collectStream(appendStream(listToStream(1, 2), listToStream())));
+        assertEquals(asList(), collectStream(appendStream(listToStream(), listToStream())));
+    }
+
+    public void test_enumTree()
+    {
+        assertEquals(asList(1, 2, 7, 19, 12, 14), 
+                     collectStream(enumTree(biTuple(biTuple(1, biTuple(2, 7)), 
+                                            biTuple(19, biTuple(12, 14))))));
+        
+        assertEquals(asList(1, 2, 3, 7, 19, 12, 13, 14), 
+                     collectStream(enumTree(biTuple(biTuple(1, biTuple(biTuple(2, 3), 7)), 
+                                            biTuple(19, biTuple(12, biTuple(13, 14)))))));
+    }
+    
+    public void test_enumInterval()
+    {
+        assertEquals(asList(1, 2, 3, 4), collectStream(enumInterval(1, 4)));
+        assertEquals(asList(), collectStream(enumInterval(3, 1)));
+    }
+    
+    public void test_flatten()
+    {
+        assertEquals(asList(1, 2, 3, 4, 5), collectStream(flatten(listToStream(listToStream(1, 2), 
+                                                                               listToStream(3, 4), 
+                                                                               listToStream(5)))));
+        assertEquals(asList(1, 2), collectStream(flatten(listToStream(listToStream(1, 2)))));
+        assertEquals(asList(), collectStream(flatten(listToStream())));
+    }
+    
+    public void test_flatmap()
+    {
+        assertEquals(asList(1, 2, 3, 2, 4, 6), collectStream(flatmap((Integer x) -> listToStream(x, x * 2, x * 3), listToStream(1, 2))));
+    }
+}
+```
+
+**delaystream.StreamOp**
+```java
+import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+
+import java.util.ArrayList;
+
+import static java.util.Arrays.asList;
+
+public class StreamOp
+{
+    //Constructors
+    public static <T> List<Object> consStream(T head, Supplier<List<Object>> tail)
+    {
+        return asList(head, tail);
+    }
+    
+    public static List<Object> theEmptyStream()
+    {
+        return asList();
+    }
+    
+    //Selectors
+    @SuppressWarnings("unchecked")
+    public static <T> T head(List<Object> s)
+    {
+        return (T)s.get(0);
+    }
+    
+    @SuppressWarnings("unchecked")
+    public static List<Object> tail(List<Object> s)
+    {
+        return ((Supplier<List<Object>>)s.get(1)).get();
+    }
+    
+    public static boolean isEmptyStream(List<Object> s)
+    {
+        return s.isEmpty();
+    }
+    
+    public static <T, R> List<Object> mapStream(Function<T, R> proc, List<Object> s)
+    {
+        if(isEmptyStream(s))
+        {
+            return theEmptyStream();
+        }
+        
+        return consStream(proc.apply(head(s)), () -> mapStream(proc, tail(s)));
+    }
+    
+    public static <T> List<Object> filterStream(Predicate<T> pred, List<Object> s)
+    {
+        if(isEmptyStream(s))
+        {
+            return theEmptyStream();
+        }
+        
+        if(pred.test(head(s)))
+        {
+            return consStream(head(s), () -> filterStream(pred, tail(s)));
+        }
+        
+        return filterStream(pred, tail(s));
+    }
+    
+    public static <T, R> R accStream(BiFunction<T, R, R> proc, R acc, List<Object> s)
+    {
+        if(isEmptyStream(s))
+        {
+            return acc;
+        }
+        
+        return proc.apply(head(s), accStream(proc, acc, tail(s)));
+    }
+    
+    public static List<Object> appendStream(List<Object> s1, List<Object> s2)
+    {
+        if(isEmptyStream(s1))
+        {
+            return s2;
+        }
+        
+        return consStream(head(s1), () -> appendStream(tail(s1), s2));
+    }
+    
+    public static List<Object> enumTree(Object obj)
+    {
+        if(obj instanceof BiTuple)
+        {
+            BiTuple<?, ?> biTuple = (BiTuple<?, ?>)obj;
+            return appendStream(enumTree(biTuple.getElement1()), enumTree(biTuple.getElement2()));
+        }
+        
+        return consStream(obj, () -> theEmptyStream());
+    }
+    
+    public static List<Object> enumInterval(int low, int high)
+    {
+        if(low > high)
+        {
+            return theEmptyStream();
+        }
+        
+        return consStream(low, () -> enumInterval(low + 1, high));
+    }
+    
+    public static List<Object> flatten(List<Object> sos)
+    {
+        return accStream((List<Object> s1, List<Object> s2) -> appendStream(s1, s2), theEmptyStream(), sos);
+    }
+    
+    public static <T> List<Object> flatmap(Function<T, List<Object>> proc, List<Object> s)
+    {
+        return flatten(mapStream(proc, s));
+    }
+    
+    //Auxiliary methods
+    @SafeVarargs
+    static <T> List<Object> listToStream(T...elements)
+    {
+        return listToStream(new ArrayList<>(asList(elements)));
+    }
+    
+    private static <T> List<Object> listToStream(List<T> list)
+    {
+        if(list.isEmpty())
+        {
+            return theEmptyStream();
+        }
+        
+        T head = list.remove(0);
+        return consStream(head, () -> listToStream(list));
+    }
+    
+    static <T> List<T> collectStream(List<Object> s)
+    {
+        List<T> result = new ArrayList<>();
+        
+        if(isEmptyStream(s))
+        {
+            return result;
+        }
+        
+        result.add(head(s));
+        result.addAll(collectStream(tail(s)));
+        
+        return result;
+    }
+    
+    public static <T1, T2> BiTuple<T1, T2> biTuple(T1 element1, T2 element2)
+    {
+        return new BiTuple<>(element1, element2);
+    }
+
+    static class BiTuple<T1, T2>
+    {
+        private T1 element1;
+        private T2 element2;
+        
+        public BiTuple(T1 element1, T2 element2)
+        {
+            this.element1 = element1;
+            this.element2 = element2;
+        }
+    
+        public T1 getElement1()
+        {
+            return element1;
+        }
+    
+        public T2 getElement2()
+        {
+            return element2;
+        }
+    }
+}
+```
+
+**delaystream.ProceduresTest**
+```java
+import junit.framework.TestCase;
+
+import static java.util.Arrays.asList;
+import static fayelab.sicp.stream.delaystream.StreamOp.*;
+import static fayelab.sicp.stream.delaystream.Procedures.*;
+
+public class ProceduresTest extends TestCase
+{
+    public void test_sumOddsSquare()
+    {
+        BiTuple<?, ?> biTree = biTuple(biTuple(1, biTuple(2, 7)), biTuple(19, biTuple(12, 14)));
+        assertEquals(411, sumOddsSquare(biTree));
+    }
+    
+    public void test_oddFibs()
+    {
+        assertEquals(asList(1, 2, 4, 5), oddFibs(6));
+    }
+}
+```
+
+**delaystream.Procedures**
+```java
+import static java.util.Arrays.asList;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static fayelab.sicp.stream.delaystream.StreamOp.*;
+
+public class Procedures
+{
+    public static <T1, T2> int sumOddsSquare(BiTuple<T1, T2> biTree)
+    {
+        return accStream((Integer x, Integer y) -> x + y,
+                         0,
+                         mapStream((Integer x) -> square(x),
+                                   filterStream((Integer x) -> isOdd(x),
+                                                enumTree(biTree))));
+    }
+    
+    public static List<Integer> oddFibs(int n)
+    {
+        return accStream((List<Integer> idxAndFib, List<Integer> acc) -> glue(idxAndFib.get(0), acc), 
+                         new ArrayList<>(),
+                         filterStream((List<Integer> idxAndFib) -> isOdd(idxAndFib.get(1)),
+                                      mapStream((Integer idx) -> asList(idx, fib(idx)),
+                                                enumInterval(0, n))));
+    }
+    
+    private static boolean isOdd(int n)
+    {
+        return n % 2 == 1;
+    }
+    
+    private static int square(int n)
+    {
+        return n * n;
+    }
+    
+    private static int fib(int n)
+    {
+        int a = 0;
+        int b = 1;
+        int s = 0;
+        
+        if(n == 0)
+        {
+            return a;
+        }
+        
+        if(n == 1)
+        {
+            return b;
+        }
+        
+        for(int i = 0; i <= n - 2; i++)
+        {
+            s = a + b;
+            a = b;
+            b = s;
+        }
+        
+        return s;
+    }
+    
+    private static <T> List<T> glue(T newHead, List<T> list)
+    {
+        List<T> result = new ArrayList<>();
+        result.add(newHead);
+        result.addAll(list);
+        return result;
+    }
+}
+```
+
 # 3 primeSumPairs
 ## 3.1 未用Stream实现
 **nostream.ProceduresTest**
@@ -716,7 +1098,7 @@ public class Procedures
     public void test_primeSumPairs()
     {
         assertEquals(asList(asList(2, 1), asList(3, 2), asList(4, 1), asList(4, 3), asList(5, 2)), 
-                primeSumPairs(5));
+                     primeSumPairs(5));
     }
 ```
 
@@ -821,6 +1203,48 @@ public class Procedures
     }
 ```
 
+## 3.4 用自定义Stream(Delay)实现
+**delaystream.StreamOpTest**
+```java
+    public void test_noneMatch()
+    {
+        assertTrue(noneMatch((Integer x) -> x % 2 == 0, listToStream(1, 3, 5)));
+    }
+```
+
+**delaystream.StreamOp**
+```java
+    public static <T> boolean noneMatch(Predicate<T> pred, List<Object> s)
+    {
+        return filterStream(pred, s).size() == 0;
+    }
+```
+
+**delaystream.ProceduresTest**
+```java
+    public void test_primeSumPairs()
+    {
+        assertEquals(asList(asList(2, 1), asList(3, 2), asList(4, 1), asList(4, 3), asList(5, 2)), 
+                     primeSumPairs(5));
+    }
+```
+
+**delaystream.Procedures**
+```java
+    public static List<List<Integer>> primeSumPairs(int n)
+    {
+        return collectStream(filterStream((List<Integer> pair) -> isPrime(pair.get(0) + pair.get(1)),
+                                          flatmap((Integer i) -> mapStream(j -> asList(i, j),
+                                                                           enumInterval(1, i - 1)),
+                                                  enumInterval(2, n))));
+    }
+
+    private static boolean isPrime(int n)
+    {
+        return noneMatch((Integer i) -> n % i == 0, enumInterval(2, n - 1));
+    }
+```
+
 # 4 triples
 ## 4.1 未用Stream实现
 **nostream.ProceduresTest**
@@ -898,6 +1322,30 @@ public class Procedures
         return flatmap(i -> flatmap(j -> mapStream(k -> asList(i, j, k), enumInterval(1, j - 1)), 
                                     enumInterval(2, i - 1)), 
                        enumInterval(3, n));
+    }
+```
+
+## 4.4 用自定义Stream(Delay)实现
+**delaystream.ProceduresTest**
+```java
+    public void test_triples()
+    {
+        assertEquals(asList(asList(3, 2, 1),
+                            asList(4, 2, 1), asList(4, 3, 1), asList(4, 3, 2),
+                            asList(5, 2, 1), asList(5, 3, 1), asList(5, 3, 2), 
+                            asList(5, 4, 1), asList(5, 4, 2), asList(5, 4, 3)),
+                     triples(5));
+    }
+```
+
+**delaystream.Procedures**
+```java
+    public static List<List<Integer>> triples(int n)
+    {
+        return collectStream(flatmap((Integer i) -> flatmap((Integer j) -> mapStream(k -> asList(i, j, k), 
+                                                                                     enumInterval(1, j - 1)), 
+                                                            enumInterval(2, i - 1)), 
+                                     enumInterval(3, n)));
     }
 ```
 
@@ -1199,7 +1647,7 @@ public class ReQueens
 }
 ```
 
-### 5.2.1 用自定义Stream(List)实现
+### 5.2.2 用自定义Stream(List)实现
 在运行ReQueensTest时，如果是计算八皇后，需要设置JVM运行参数“VM arguments”为“-Xms512m -Xmx1024m -Xss64m”，否则会抛出StackOverflowError。
 
 单元测试运行耗时：
@@ -1324,4 +1772,363 @@ public class ReQueens
                                                 == Math.abs(newPos.get(1) - restPos.get(1)));
     }
 }
+```
+
+### 5.2.3 用自定义Stream(Delay)实现
+在运行ReQueensTest时，如果是计算八皇后，需要设置JVM运行参数“VM arguments”为“-Xms512m -Xmx1024m -Xss64m”，否则会抛出StackOverflowError。
+
+单元测试运行耗时：
+* 先restPoses再col(solveAll)：0.028s
+* 先col再restPoses(solveAll2)：java.lang.OutOfMemoryError: GC overhead limit exceeded
+
+**delaystream.ReQueensTest**
+```java
+import java.util.Optional;
+
+import junit.framework.TestCase;
+
+import static java.util.Arrays.asList;
+import static fayelab.sicp.stream.delaystream.ReQueens.*;
+
+public class ReQueensTest extends TestCase
+{
+    public void test_solveAll()
+    {
+        assertEquals(asList(asList(asList(1, 2), asList(2, 4), asList(3, 1), asList(4, 3)),
+                            asList(asList(1, 3), asList(2, 1), asList(3, 4), asList(4, 2))), solveAll(4).get());
+        
+        assertEquals(Optional.empty(), solveAll(3));
+        
+        assertEquals(92, solveAll(8).get().size());
+    }
+    
+    public void test_solveAll2()
+    {
+        assertEquals(asList(asList(asList(1, 3), asList(2, 1), asList(3, 4), asList(4, 2)),
+                            asList(asList(1, 2), asList(2, 4), asList(3, 1), asList(4, 3))), solveAll2(4).get());
+        
+        assertEquals(Optional.empty(), solveAll2(3));
+        
+        assertEquals(92, solveAll2(8).get().size());
+    }
+}
+```
+
+**delaystream.ReQueens**
+```java
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static java.util.Arrays.asList;
+import static fayelab.sicp.stream.delaystream.StreamOp.*;
+
+public class ReQueens
+{
+    public static Optional<List<List<List<Integer>>>> solveAll(int n)
+    {
+        List<List<List<Integer>>> solutions = collectStream(fillRows(n, n));
+        return solutions.isEmpty() ? Optional.empty() : Optional.of(solutions);
+    }
+    
+    private static List<Object> fillRows(int size, int row)
+    {
+        if(row == 0)
+        {
+            return consStream(emptyBoard(), () -> theEmptyStream());
+        }
+        
+        return filterStream((List<List<Integer>> poses) -> isSafe(poses), 
+                            flatmap((List<List<Integer>> restPoses) -> mapStream((Integer col) -> adjoinPos(row, col, restPoses), 
+                                                                                 enumInterval(1, size)), 
+                                    fillRows(size, row - 1)));
+    }
+    
+    public static Optional<List<List<List<Integer>>>> solveAll2(int n)
+    {
+        List<List<List<Integer>>> solutions = collectStream(fillRows2(n, n));
+        return solutions.isEmpty() ? Optional.empty() : Optional.of(solutions);
+    }
+    
+    private static List<Object> fillRows2(int size, int row)
+    {
+        if(row == 0)
+        {
+            return consStream(emptyBoard(), () -> theEmptyStream());
+        }
+        
+        return filterStream((List<List<Integer>> poses) -> isSafe(poses), 
+                            flatmap((Integer col) -> mapStream((List<List<Integer>> restPoses) -> adjoinPos(row, col, restPoses), 
+                                                                fillRows2(size, row - 1)),
+                                    enumInterval(1, size)));
+    }
+
+    private static List<List<Integer>> emptyBoard()
+    {
+        return new ArrayList<>();
+    }
+
+    private static List<List<Integer>> adjoinPos(int curRow, int curCol, List<List<Integer>> curPoses)
+    {
+        List<List<Integer>> result = new ArrayList<>();
+        result.addAll(curPoses);
+        result.add(asList(curRow, curCol));
+        return result;
+    }
+    
+    private static boolean isSafe(List<List<Integer>> poses)
+    {
+        List<Integer> newPos = poses.get(poses.size() - 1);
+        List<List<Integer>> restPoses = poses.subList(0, poses.size() - 1);
+        return isNotSameCol(newPos, restPoses) && isNotDiagonal(newPos, restPoses);
+    }
+
+    private static boolean isNotSameCol(List<Integer> newPos, List<List<Integer>> restPoses)
+    {
+        return restPoses.stream()
+                        .noneMatch(restPos -> newPos.get(1) == restPos.get(1));
+    }
+
+    private static boolean isNotDiagonal(List<Integer> newPos, List<List<Integer>> restPoses)
+    {
+        return restPoses.stream()
+                        .noneMatch(restPos -> Math.abs(newPos.get(0) - restPos.get(0)) 
+                                                == Math.abs(newPos.get(1) - restPos.get(1)));
+    }
+}
+```
+
+# 6 Second Prime
+用自定义Stream(Delay)实现。
+
+**delaystream.ProceduresTest**
+在运行ProceduresTest时，需要设置JVM运行参数“VM arguments”为“-Xms512m -Xmx1024m -Xss64m”，否则会抛出StackOverflowError。
+
+```java
+    public void test_secondPrime()
+    {
+        assertEquals(10009, secondPrime());
+    }
+```
+
+**delaystream.Procedures**
+```java
+    public static int secondPrime()
+    {
+        return head(tail(filterStream((Integer x) -> isPrime(x), enumInterval(10000, 1000000))));
+    }
+```
+
+# 7 No Sevens & Sieve of Eratosthenes
+用自定义Stream(Delay)实现。
+
+在StreamOp中增加了nthStream、printStream、integersFrom、collectStreamLimit等辅助方法。
+
+**delaystream.StreamOpTest**
+```java
+    public void test_nthStream()
+    {
+        List<Object> s = listToStream(0, 1);
+        assertEquals(new Integer(0), nthStream(0, s));
+        assertEquals(new Integer(1), nthStream(1, s));
+        
+        try
+        {
+            nthStream(2, s);
+            assertTrue(false);
+        }
+        catch(RuntimeException e)
+        {
+            assertEquals("This index does not exist.", e.getMessage());
+        }
+    }
+    
+//    public void test_printStream()
+//    {
+//        printStream(listToStream(0, 1));
+//    }
+    
+    public void test_integersFrom()
+    {
+        List<Object> s = integersFrom(2);
+        assertEquals(new Integer(2), nthStream(0, s));
+        assertEquals(new Integer(3), nthStream(1, s));
+        
+        List<Object> s2 = integersFrom(0);
+        assertEquals(asList(0, 1, 2), collectStreamLimit(3, s2));
+    }
+```
+
+**delaystream.StreamOp**
+```java
+    static <T> List<T> collectStream(List<Object> s)
+    {
+        List<T> result = new ArrayList<>();
+        
+        if(isEmptyStream(s))
+        {
+            return result;
+        }
+        
+        result.add(head(s));
+        result.addAll(collectStream(tail(s)));
+        
+        return result;
+    }
+    
+    static <T> List<T> collectStreamLimit(int num, List<Object> s)
+    {
+        List<T> result = new ArrayList<>();
+        if(isEmptyStream(s))
+        {
+            return result;
+        }
+        
+        collectStreamLimit(num, s, result);
+        return result;        
+    }
+    
+    private static <T> void collectStreamLimit(int num, List<Object> s, List<T> result)
+    {
+        if(num == 0)
+        {
+            return;
+        }
+        
+        result.add(head(s));
+        collectStreamLimit(num - 1, tail(s), result);
+    }
+```
+
+**delaystream.ProceduresTest**
+```java
+    public void test_noSevens()
+    {
+        List<Object> s = noSevens();
+        assertEquals(new Integer(1), nthStream(0, s));
+        assertEquals(new Integer(8), nthStream(6, s));
+        assertEquals(new Integer(16), nthStream(13, s));
+        
+        assertEquals(asList(1, 2, 3, 4, 5, 6, 8), collectStreamLimit(7, noSevens()));
+    }
+
+    public void test_primes()
+    {
+        assertEquals(asList(2, 3, 5, 7, 11, 13, 17, 19, 23, 29),  collectStreamLimit(10, primes()));
+    }
+```
+
+**delaystream.Procedures**
+```java
+    public static List<Object> noSevens()
+    {
+        return filterStream((Integer x) -> x % 7 != 0, integersFrom(1));
+    }
+
+    public static List<Object> primes()
+    {
+        return sieve(integersFrom(2));
+    }
+    
+    private static List<Object> sieve(List<Object> s)
+    {
+        return consStream(head(s), () -> sieve(filterStream((Integer n) -> n % (Integer)head(s) != 0, tail(s))));
+    }
+```
+
+# 8 Defining Streams Implicitly
+用自定义Stream(Delay)实现。
+
+在StreamOp中增加了addStream、scale等方法。隐式定义了ones、integers、fibs等流。
+
+**delaystream.StreamOpTest**
+```java
+    public void test_add()
+    {
+        assertEquals(asList(4, 6), collectStream(addStream(enumInterval(1, 2), enumInterval(3, 4))));
+        assertEquals(asList(), collectStream(addStream(theEmptyStream(), theEmptyStream())));
+        assertEquals(asList(1, 2), collectStream(addStream(enumInterval(1, 2), theEmptyStream())));
+        assertEquals(asList(3, 4), collectStream(addStream(theEmptyStream(), enumInterval(3, 4))));
+        assertEquals(asList(4, 4), collectStream(addStream(enumInterval(1, 1), enumInterval(3, 4))));
+        assertEquals(asList(4, 2), collectStream(addStream(enumInterval(1, 2), enumInterval(3, 3))));
+        
+        assertEquals(asList(3, 5, 7, 9), collectStreamLimit(4, addStream(integersFrom(1), integersFrom(2))));
+    }
+    
+    public void test_scale()
+    {
+        assertEquals(asList(2, 4), collectStream(scale(2, enumInterval(1, 2))));
+        assertEquals(asList(), collectStream(scale(2, theEmptyStream())));
+        
+        assertEquals(asList(2, 4, 6, 8), collectStreamLimit(4, scale(2, integersFrom(1))));
+    }
+
+    public void test_ones()
+    {
+        assertEquals(asList(1, 1, 1, 1), collectStreamLimit(4, ones())); 
+    }
+    
+    public void test_integers()
+    {
+        assertEquals(asList(1, 2, 3, 4), collectStreamLimit(4, integers())); 
+    }
+
+    public void test_fibs()
+    {
+        assertEquals(asList(0, 1, 1, 2, 3, 5), collectStreamLimit(6, fibs(0, 1)));
+        assertEquals(asList(0, 1, 1, 2, 3, 5), collectStreamLimit(6, fibs()));
+    }
+```
+
+**delaystream.StreamOp**
+```java
+    public static List<Object> addStream(List<Object> s1, List<Object> s2)
+    {
+        if(isEmptyStream(s1) & isEmptyStream(s2))
+        {
+            return theEmptyStream();
+        }
+        
+        if(isEmptyStream(s1))
+        {
+            return s2;
+        }
+        
+        if(isEmptyStream(s2))
+        {
+            return s1;
+        }
+        
+        return consStream((Integer)head(s1) + (Integer)head(s2), () -> addStream(tail(s1), tail(s2)));
+    }
+    
+    public static List<Object> scale(int c, List<Object> s)
+    {
+        if(isEmptyStream(s))
+        {
+            return theEmptyStream();
+        }
+        
+        return consStream(c * (Integer)head(s), () -> scale(c, tail(s)));
+    }
+
+    public static List<Object> ones()
+    {
+        return consStream(1, () -> ones());
+    }
+    
+    public static List<Object> integers()
+    {
+        return consStream(1, () -> addStream(integers(), ones()));
+    }
+
+    public static List<Object> fibs(int n1, int n2)
+    {
+        return consStream(n1, () -> fibs(n2, n1 + n2));
+    }
+    
+    public static List<Object> fibs()
+    {
+        return consStream(0, () -> consStream(1, () -> addStream(fibs(), tail(fibs()))));
+    }
 ```
