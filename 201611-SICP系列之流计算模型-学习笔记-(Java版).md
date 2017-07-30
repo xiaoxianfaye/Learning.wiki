@@ -24,12 +24,12 @@
         * 用Java 8 Stream实现：java8stream.ReQueens
         * 用自定义Stream(List)实现：liststream.ReQueens
         * 用自定义Stream(Delay)实现：delaystream.ReQueens
-6. Second Prime：
-    * 用自定义Stream(Delay)实现：delaystream.Procedures
-7. No Sevens & Sieve of Eratosthenes：
-    * 用自定义Stream(Delay)实现：delaystream.Procedures
-8. Defining Streams Implicitly
-    * 用自定义Stream(Delay)实现：delaystream.Procedures
+6. Second Prime：用自定义Stream(Delay)实现，delaystream.Procedures
+7. No Sevens & Sieve of Eratosthenes：用自定义Stream(Delay)实现，delaystream.Procedures
+8. Defining Streams Implicitly：用自定义Stream(Delay)实现，delaystream.StreamOp
+9. Integrator：用自定义Stream(Delay)实现
+    * 生成式定义：delaystream.Procedures
+    * 隐式定义：delaystream.Procedures
     
 # 1 用Cesaro方法估算PI值
 
@@ -2039,7 +2039,7 @@ public class ReQueens
 # 8 Defining Streams Implicitly
 用自定义Stream(Delay)实现。
 
-在StreamOp中增加了addStream、scale等方法。隐式定义了ones、integers、fibs等流。
+在StreamOp中增加了addStream、scale等方法，隐式定义了ones、integers、fibs等流。
 
 **delaystream.StreamOpTest**
 ```java
@@ -2132,3 +2132,161 @@ public class ReQueens
         return consStream(0, () -> consStream(1, () -> addStream(fibs(), tail(fibs()))));
     }
 ```
+
+# 9 Integrator
+用自定义Stream(Delay)实现。
+
+因为涉及积分运算，在StreamOp中增加了浮点数相关的doubleOnes、doubles、doublesFrom、addDoubleStream、doubleScale等方法。
+
+## 9.1 生成式定义
+**delaystream.StreamOpTest**
+```java
+    public void test_doubleOnes()
+    {
+        assertEquals(asList(1., 1., 1., 1.), collectStreamLimit(4, doubleOnes())); 
+    }
+    
+    public void test_doubles()
+    {
+        assertEquals(asList(1., 2., 3., 4.), collectStreamLimit(4, doubles())); 
+        assertEquals(asList(1., 2.), collectStreamLimit(2, doubles(1., 2.))); 
+        assertEquals(asList(3., 4.), collectStreamLimit(2, doubles(3., 5.)));
+    }
+    
+    public void test_doublesFrom()
+    {
+        List<Object> s = doublesFrom(2.);
+        assertEquals(new Double(2.), nthStream(0, s));
+        assertEquals(new Double(3.), nthStream(1, s));
+        
+        List<Object> s2 = doublesFrom(0.);
+        assertEquals(asList(0., 1., 2.), collectStreamLimit(3, s2));
+    }
+    
+    public void test_addDoubleStream()
+    {
+        assertEquals(asList(4., 6.), collectStream(addDoubleStream(doubles(1., 2.), doubles(3., 4.))));
+        assertEquals(asList(), collectStream(addDoubleStream(theEmptyStream(), theEmptyStream())));
+        assertEquals(asList(1., 2.), collectStream(addDoubleStream(doubles(1., 2.), theEmptyStream())));
+        assertEquals(asList(3., 4.), collectStream(addDoubleStream(theEmptyStream(), doubles(3., 4.))));
+        assertEquals(asList(4., 4.), collectStream(addDoubleStream(doubles(1., 1.), doubles(3., 4.))));
+        assertEquals(asList(4., 2.), collectStream(addDoubleStream(doubles(1., 2.), doubles(3., 3.))));
+        
+        assertEquals(asList(3., 5., 7., 9.), collectStreamLimit(4, addDoubleStream(doublesFrom(1.), doublesFrom(2.))));
+    }
+    
+    public void test_doubleScale()
+    {
+        assertEquals(asList(2, 4), collectStream(scale(2, enumInterval(1, 2))));
+        assertEquals(asList(), collectStream(scale(2, theEmptyStream())));
+        
+        assertEquals(asList(2, 4, 6, 8), collectStreamLimit(4, scale(2, integersFrom(1))));
+    }
+```
+
+**delaystream.StreamOp**
+```java
+    public static List<Object> doubleOnes()
+    {
+        return consStream(1., () -> doubleOnes());
+    }
+    
+    public static List<Object> doubles()
+    {
+        return consStream(1., () -> addDoubleStream(doubles(), doubleOnes()));
+    }
+    
+    public static List<Object> doubles(double low, double high)
+    {
+        if(low > high)
+        {
+            return theEmptyStream();
+        }
+        
+        return consStream(low, () -> doubles(low + 1., high));
+    }
+    
+    public static List<Object> doublesFrom(double d)
+    {
+        return consStream(d, () -> doublesFrom(d + 1.));
+    }
+    
+    public static List<Object> addDoubleStream(List<Object> s1, List<Object> s2)
+    {
+        if(isEmptyStream(s1) & isEmptyStream(s2))
+        {
+            return theEmptyStream();
+        }
+        
+        if(isEmptyStream(s1))
+        {
+            return s2;
+        }
+        
+        if(isEmptyStream(s2))
+        {
+            return s1;
+        }
+        
+        return consStream((Double)head(s1) + (Double)head(s2), () -> addDoubleStream(tail(s1), tail(s2)));
+    }
+    
+    public static List<Object> doubleScale(double c, List<Object> s)
+    {
+        if(isEmptyStream(s))
+        {
+            return theEmptyStream();
+        }
+        
+        return consStream(c * (Double)head(s), () -> doubleScale(c, tail(s)));
+    }
+```
+
+**delaystream.ProceduresTest**
+```java
+    public void test_integral()
+    {
+        assertEquals(asList(0., 1., 2., 3., 4.), collectStreamLimit(5, integral(doubleOnes(), 0., 1.)));
+    }
+    
+    public void test_funmaps()
+    {
+        assertEquals(asList(0., 1., 2., 3., 4.), collectStreamLimit(5, funmaps(x -> x, 0., 1.)));
+    }
+
+    public void test_funmaps_integral()
+    {
+        List<Object> idFs = funmaps(x -> x, 1., 0.001);
+        List<Object> s1 = integral(idFs, 0., 0.001);
+        Double actual = (Double)nthStream(1001, s1);
+        System.out.println(actual);
+        assertTrue(Math.abs(1.5 - actual) < 0.1);
+        
+        List<Object> sqFs = funmaps(x -> x * x, 1., 0.001);
+        List<Object> s2 = integral(sqFs, 0., 0.001);
+        Double actual2 = (Double)nthStream(1001, s2);
+        System.out.println(actual2);
+        assertTrue(Math.abs(2.33 - actual2) < 0.1);
+        
+        List<Object> sqFs2 = funmaps(x -> x * x, 0., 0.001);
+        List<Object> s3 = integral(sqFs2, 0., 0.001);
+        Double actual3 = (Double)nthStream(1001, s3);
+        System.out.println(actual3);
+        assertTrue(Math.abs(0.33 - actual3) < 0.1);
+    }
+```
+
+**delaystream.Procedures**
+```java
+    public static List<Object> integral(List<Object> s, double init, double dt)
+    {
+        return consStream(init, () -> addDoubleStream(doubleScale(dt, s), integral(s, init, dt)));
+    }
+    
+    public static List<Object> funmaps(Function<Double, Double> func, double init, double dt)
+    {
+        return consStream(func.apply(init), () -> funmaps(func, init + dt, dt));
+    }
+```
+
+## 9.2 隐式定义
