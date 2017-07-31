@@ -27,9 +27,16 @@
 6. Second Prime：用自定义Stream(Delay)实现，delaystream.Procedures
 7. No Sevens & Sieve of Eratosthenes：用自定义Stream(Delay)实现，delaystream.Procedures
 8. Defining Streams Implicitly：用自定义Stream(Delay)实现，delaystream.StreamOp
-9. Integrator：用自定义Stream(Delay)实现
-    * 生成式定义：delaystream.Procedures
-    * 隐式定义：delaystream.Procedures
+9. Integrator：用自定义Stream(Delay)实现，delaystream.Procedures
+    * 生成式定义
+    * 隐式定义
+    * Delay Integrator
+10. Sqrt：用自定义Stream(Delay)实现，delaystream.Procedures
+11. Stream of Pairs：用自定义Stream(Delay)实现，delaystream.Procedures
+    * Stream of pairs constructed from an infinite stream
+    * Stream of pairs constructed from two infinite streams
+    * All the pairs：non-recursive & recursive
+    * Up pairs: recursive
     
 # 1 用Cesaro方法估算PI值
 
@@ -2258,9 +2265,9 @@ public class ReQueens
     {
         List<Object> idFs = funmaps(x -> x, 1., 0.001);
         List<Object> s1 = integral(idFs, 0., 0.001);
-        Double actual = (Double)nthStream(1001, s1);
-        System.out.println(actual);
-        assertTrue(Math.abs(1.5 - actual) < 0.1);
+        Double actual1 = (Double)nthStream(1001, s1);
+        System.out.println(actual1);
+        assertTrue(Math.abs(1.5 - actual1) < 0.1);
         
         List<Object> sqFs = funmaps(x -> x * x, 1., 0.001);
         List<Object> s2 = integral(sqFs, 0., 0.001);
@@ -2290,3 +2297,318 @@ public class ReQueens
 ```
 
 ## 9.2 隐式定义
+**delaystream.ProceduresTest**
+```java
+    public void test_integrator()
+    {
+        List<Object> s1 = integrator(x -> x, 1, 0.01);
+        Double actual1 = (Double)nthStream(101, s1);
+        System.out.println(actual1);
+        assertTrue(Math.abs(1.5 - actual1) < 0.1);
+        
+        List<Object> s2 = integrator(x -> x * x, 1, 0.01);
+        Double actual2 = (Double)nthStream(101, s2);
+        System.out.println(actual2);
+        assertTrue(Math.abs(2.33 - actual2) < 0.1);
+        
+        List<Object> s3 = integrator(x -> x * x, 0, 0.01);
+        Double actual3 = (Double)nthStream(101, s3);
+        System.out.println(actual3);
+        assertTrue(Math.abs(0.33 - actual3) < 0.1);
+    }
+```
+
+**delaystream.Procedures**
+```java
+    public static List<Object> integrator(Function<Double, Double> func, double init, double dt)
+    {
+        List<Object> ones = doubleOnes();
+        List<Object> s = mapStream(func, integral(ones, init, dt));
+        return integral(s, 0, dt);
+    }
+```
+
+## 9.3 Delay Integrator
+步长0.001、0.01都会导致java.lang.OutOfMemoryError: GC overhead limit exceeded。所以步长定义为0.1。
+
+**delaystream.ProceduresTest**
+```java
+//    public void test_integralWithDelay()
+//    {
+//        List<Object> s = ys();
+//        Double actual = (Double)nthStream(11, s);
+//        System.out.println(actual);
+//    }
+```
+
+**delaystream.Procedures**
+```java
+    public static List<Object> integralWithDelay(Supplier<List<Object>> delayS, double init, double dt)
+    {
+        return consStream(init, () -> {
+                                          List<Object> s = delayS.get();
+                                          return addDoubleStream(doubleScale(dt, s), integral(s, init, dt));
+                                      });
+    }
+    
+    public static List<Object> ys()
+    {
+        return integralWithDelay(() -> dys(), 1., 0.1);
+    }
+    
+    public static List<Object> dys()
+    {
+        return mapStream((Double x) -> x * x, ys());
+    }
+```
+
+# 10 Sqrt
+用自定义Stream(Delay)实现。
+
+**delaystream.ProceduresTest**
+```java
+    public void test_sqrt()
+    {
+        assertTrue(Math.abs(1.414 - sqrt(2, 0.001)) < 0.001);
+        assertTrue(Math.abs(3. - sqrt(9, 0.001)) < 0.001);
+    }
+```
+
+**delaystream.Procedures**
+```java
+    public static double sqrt(double d, double tolerance)
+    {
+        return streamLimit(sqrtStream(d), tolerance);
+    }
+
+    private static List<Object> sqrtStream(double d)
+    {
+        return consStream(1.0, () -> mapStream((Double ele) -> (ele + d / ele) / 2., sqrtStream(d)));
+    }
+    
+    private static double streamLimit(List<Object> s, double tolerance)
+    {
+        return streamLimit(head(s), tail(s), tolerance);
+    }
+
+    private static double streamLimit(double prev, List<Object> s, double tolerance)
+    {
+        double next = head(s);
+        if(Math.abs(next - prev) < tolerance)
+        {
+            return next;
+        }
+        return streamLimit(next, tail(s), tolerance);
+    }
+```
+
+# 11 Stream of Pairs
+用自定义Stream(Delay)实现。
+
+## 11.1 Stream of pairs constructed from an infinite stream
+需要改进flatten的写法以处理无限流，并增加printStreamLimit()方法。
+
+StreamOpTest测试代码不需要修改。
+
+**delaystream.StreamOp**
+```java
+//    public static List<Object> flatten(List<Object> sos)
+//    {
+//        return accStream((List<Object> s1, List<Object> s2) -> appendStream(s1, s2), theEmptyStream(), sos);
+//    }
+    
+    public static List<Object> flatten(List<Object> sos)
+    {
+        if(isEmptyStream(sos))
+        {
+            return theEmptyStream();
+        }
+        
+        return flatten(head(sos), tail(sos));
+    }
+    
+    private static List<Object> flatten(List<Object> headS, List<Object> sos)
+    {
+        if(isEmptyStream(headS))
+        {
+            return flatten(sos);
+        }
+        
+        return consStream(head(headS), () -> flatten(tail(headS), sos));
+    }
+
+    public static void printStreamLimit(int num, List<Object> s)
+    {
+        if(isEmptyStream(s))
+        {
+            System.out.println("Done.\n");
+            return;
+        }
+        
+        if(num == 0)
+        {
+            System.out.println("ok.\n");
+            return;
+        }
+        
+        System.out.println(head(s).toString());
+        printStreamLimit(num - 1,tail(s));
+    }
+```
+
+**delaystream.ProceduresTest**
+```java
+    public void test_pair()
+    {
+        assertEquals(asList(asList(1, 1),
+                            asList(1, 2), asList(2, 2),
+                            asList(1, 3), asList(2, 3), asList(3, 3)),
+                     collectStreamLimit(6, pair(integersFrom(1))));
+        
+        printStreamLimit(10, pair(integersFrom(1)));
+    }
+```
+
+**delaystream.Procedures**
+```java
+    public static List<Object> pair(List<Object> s)
+    {
+        return flatmap((Integer j) -> mapStream((Integer i) -> asList(i, j), enumInterval(1, j)), s);
+    }
+```
+
+## 11.2 Stream of pairs constructed from two infinite streams
+**delaystream.ProceduresTest**
+```java
+    public void test_pair2()
+    {
+        assertEquals(asList(asList(1, 1),
+                            asList(1, 2), asList(2, 2),
+                            asList(1, 3), asList(2, 3), asList(3, 3),
+                            asList(1, 4), asList(2, 4), asList(3, 4), asList(4, 4)),
+                     collectStreamLimit(10, pair(integersFrom(1), integersFrom(1))));
+    }
+```
+
+**delaystream.Procedures**
+```java
+    public static List<Object> pair(List<Object> s, List<Object> t)
+    {
+        return pair(s, t, ele -> theEmptyStream());
+    }
+
+    private static <E> List<Object> pair(List<Object> s, List<Object> t, Function<E, List<Object>> func)
+    {
+        return appendStream(func.apply(head(t)), 
+                            consStream(asList(head(s), head(t)), 
+                                       () -> pair(tail(s), tail(t), accFunc(func, head(s)))));
+    }
+
+    private static <E> Function<E, List<Object>> accFunc(Function<E, List<Object>> func, E headS)
+    {
+        return ele -> appendStream(func.apply(ele), consStream(asList(headS, ele), () -> theEmptyStream()));
+    }
+```
+
+## 11.3 All the pairs
+### 11.3.1 non-recursive
+**delaystream.ProceduresTest**
+```java
+    public void test_allPairs()
+    {
+        assertEquals(asList(asList(1, 1),
+                            asList(1, 2),
+                            asList(2, 1),
+                            asList(2, 2),
+                            asList(1, 3), asList(2, 3),
+                            asList(3, 1), asList(3, 2),
+                            asList(3, 3),
+                            asList(1, 4), asList(2, 4), asList(3, 4),
+                            asList(4, 1), asList(4, 2), asList(4, 3),
+                            asList(4, 4)), 
+                     collectStreamLimit(16, allPairs(integersFrom(1), integersFrom(1))));
+    }    
+```
+
+**delaystream.Procedures**
+```java
+public static List<Object> allPairs(List<Object> s, List<Object> t)
+    {
+        return allPairs(s, t, eleS -> theEmptyStream(), eleT -> theEmptyStream());
+    }
+    
+    private static <ES, ET> List<Object> allPairs(List<Object> s, List<Object> t, 
+            Function<ET, List<Object>> sFunc, Function<ES, List<Object>> tFunc)
+    {
+        return appendStream(sFunc.apply(head(t)), 
+                            appendStream(tFunc.apply(head(s)),
+                                         consStream(asList(head(s), head(t)),
+                                                    () -> allPairs(tail(s), tail(t), 
+                                                                   accFirstFunc(sFunc, head(s)), 
+                                                                   accSecondFunc(tFunc, head(t))))));
+    }
+
+    private static <ES, ET> Function<ET, List<Object>> accFirstFunc(Function<ET, List<Object>> sFunc, ES headS)
+    {
+        return eleT -> appendStream(sFunc.apply(eleT), consStream(asList(headS, eleT), () -> theEmptyStream()));
+    }
+    
+    private static <ES, ET> Function<ES, List<Object>> accSecondFunc(Function<ES, List<Object>> tFunc, ET headT)
+    {
+        return eleS -> appendStream(tFunc.apply(eleS), consStream(asList(eleS, headT), () -> theEmptyStream()));
+    }    
+```
+
+### 11.3.2 recursive
+**delaystream.ProceduresTest**
+```java
+    public void test_reAllPairs()
+    {
+        assertEquals(asList(asList(1, 1), asList(1, 2), asList(2, 1), asList(1, 3),
+                            asList(2, 2), asList(1, 4), asList(3, 1), asList(1, 5)), 
+                     collectStreamLimit(8, reAllPairs(integersFrom(1), integersFrom(1))));
+    }
+```
+
+**delaystream.Procedures**
+```java
+    public static List<Object> reAllPairs(List<Object> s, List<Object> t)
+    {
+        return consStream(asList(head(s), head(t)), 
+                          () -> interleave(mapStream(eleT -> asList(head(s), eleT), tail(t)),
+                                           reAllPairs(tail(s), t)));
+    }
+
+    private static List<Object> interleave(List<Object> s1, List<Object> s2)
+    {
+        if(isEmptyStream(s1))
+        {
+            return s2;
+        }
+        
+        return consStream(head(s1), () -> interleave(s2, tail(s1)));
+    }
+```
+
+## 11.4 Up pairs
+recursive
+
+**delaystream.ProceduresTest**
+```java
+    public void test_upPairs()
+    {
+        assertEquals(asList(asList(1, 1), asList(1, 2), asList(2, 2), asList(1, 3), 
+                            asList(2, 3), asList(1, 4), asList(3, 3), asList(1, 5)), 
+                     collectStreamLimit(8, upPairs(integersFrom(1), integersFrom(1))));
+    }
+```
+
+**delaystream.Procedures**
+```java
+    public static List<Object> upPairs(List<Object> s, List<Object> t)
+    {
+        return consStream(asList(head(s), head(t)),
+                          () -> interleave(mapStream(eleT -> asList(head(s), eleT), tail(t)),
+                                           upPairs(tail(s), tail(t))));
+    }
+```
