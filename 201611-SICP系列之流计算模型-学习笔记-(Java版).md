@@ -2750,4 +2750,4 @@ public class PiEstimator
 ```
 
 # 13 用Stream Class替换List<Object>表示流
-代码不列在这里了，详见fayelab.sicp.stream.delaystreamclass。
+代码不列在这里了，详见fayelab.sicp.stream.delaystreamclass。跟List<Object>相比，用Stream Class可以定义流元素类型的泛型或具体类型，还是清晰一些。
