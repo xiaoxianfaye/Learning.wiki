@@ -38,6 +38,7 @@
     * All the pairs：non-recursive & recursive
     * Up pairs: recursive
 12. 用Cesaro方法估算PI值：用自定义Stream(Delay)实现，pi.PiEstimatorWithDelayStream
+13. 用Stream Class替换List<Object>表示流
     
 # 1 用Cesaro方法估算PI值
 
@@ -533,7 +534,7 @@ public class StreamOp
         return s.isEmpty();
     }
     
-    //Stream Operations    
+    //Stream Operations
     public static <T, R> List<R> mapStream(Function<T, R> proc, List<T> s)
     {
         if(isEmptyStream(s))
@@ -1182,7 +1183,7 @@ public class Procedures
 ```java
     public static <T> boolean noneMatch(Predicate<T> pred, List<T> s)
     {
-        return filterStream(pred, s).size() == 0;
+        return isEmptyStream(filterStream(pred, s));
     }
 ```
 
@@ -2022,7 +2023,7 @@ public class ReQueens
 
     public void test_primes()
     {
-        assertEquals(asList(2, 3, 5, 7, 11, 13, 17, 19, 23, 29),  collectStreamLimit(10, primes()));
+        assertEquals(asList(2, 3, 5, 7, 11, 13, 17, 19, 23, 29), collectStreamLimit(10, primes()));
     }
 ```
 
@@ -2409,6 +2410,8 @@ public class ReQueens
 ## 11.1 Stream of pairs constructed from an infinite stream
 需要改进flatten的写法以处理无限流，并增加printStreamLimit()方法。
 
+改进前的现象是，抛出StrackOverflowError。
+
 StreamOpTest测试代码不需要修改。
 
 **delaystream.StreamOp**
@@ -2488,6 +2491,12 @@ StreamOpTest测试代码不需要修改。
                             asList(1, 3), asList(2, 3), asList(3, 3),
                             asList(1, 4), asList(2, 4), asList(3, 4), asList(4, 4)),
                      collectStreamLimit(10, pair(integersFrom(1), integersFrom(1))));
+        
+        assertEquals(asList(asList(1, 1.),
+                            asList(1, 2.), asList(2, 2.),
+                            asList(1, 3.), asList(2, 3.), asList(3, 3.),
+                            asList(1, 4.), asList(2, 4.), asList(3, 4.), asList(4, 4.)),
+                     collectStreamLimit(10, pair(integersFrom(1), doublesFrom(1.))));
     }
 ```
 
@@ -2498,14 +2507,14 @@ StreamOpTest测试代码不需要修改。
         return pair(s, t, ele -> theEmptyStream());
     }
 
-    private static <E> List<Object> pair(List<Object> s, List<Object> t, Function<E, List<Object>> func)
+    private static <T> List<Object> pair(List<Object> s, List<Object> t, Function<T, List<Object>> func)
     {
         return appendStream(func.apply(head(t)), 
                             consStream(asList(head(s), head(t)), 
                                        () -> pair(tail(s), tail(t), accFunc(func, head(s)))));
     }
 
-    private static <E> Function<E, List<Object>> accFunc(Function<E, List<Object>> func, E headS)
+    private static <S, T> Function<T, List<Object>> accFunc(Function<T, List<Object>> func, S headS)
     {
         return ele -> appendStream(func.apply(ele), consStream(asList(headS, ele), () -> theEmptyStream()));
     }
@@ -2528,18 +2537,30 @@ StreamOpTest测试代码不需要修改。
                             asList(4, 1), asList(4, 2), asList(4, 3),
                             asList(4, 4)), 
                      collectStreamLimit(16, allPairs(integersFrom(1), integersFrom(1))));
-    }    
+        
+        assertEquals(asList(asList(1, 1.),
+                            asList(1, 2.),
+                            asList(2, 1.),
+                            asList(2, 2.),
+                            asList(1, 3.), asList(2, 3.),
+                            asList(3, 1.), asList(3, 2.),
+                            asList(3, 3.),
+                            asList(1, 4.), asList(2, 4.), asList(3, 4.),
+                            asList(4, 1.), asList(4, 2.), asList(4, 3.),
+                            asList(4, 4.)), 
+                     collectStreamLimit(16, allPairs(integersFrom(1), doublesFrom(1.))));
+    }   
 ```
 
 **delaystream.Procedures**
 ```java
-public static List<Object> allPairs(List<Object> s, List<Object> t)
+    public static List<Object> allPairs(List<Object> s, List<Object> t)
     {
         return allPairs(s, t, eleS -> theEmptyStream(), eleT -> theEmptyStream());
     }
     
-    private static <ES, ET> List<Object> allPairs(List<Object> s, List<Object> t, 
-            Function<ET, List<Object>> sFunc, Function<ES, List<Object>> tFunc)
+    private static <S, T> List<Object> allPairs(List<Object> s, List<Object> t, 
+            Function<T, List<Object>> sFunc, Function<S, List<Object>> tFunc)
     {
         return appendStream(sFunc.apply(head(t)), 
                             appendStream(tFunc.apply(head(s)),
@@ -2549,15 +2570,15 @@ public static List<Object> allPairs(List<Object> s, List<Object> t)
                                                                    accSecondFunc(tFunc, head(t))))));
     }
 
-    private static <ES, ET> Function<ET, List<Object>> accFirstFunc(Function<ET, List<Object>> sFunc, ES headS)
+    private static <S, T> Function<T, List<Object>> accFirstFunc(Function<T, List<Object>> sFunc, S headS)
     {
         return eleT -> appendStream(sFunc.apply(eleT), consStream(asList(headS, eleT), () -> theEmptyStream()));
     }
     
-    private static <ES, ET> Function<ES, List<Object>> accSecondFunc(Function<ES, List<Object>> tFunc, ET headT)
+    private static <S, T> Function<S, List<Object>> accSecondFunc(Function<S, List<Object>> tFunc, T headT)
     {
         return eleS -> appendStream(tFunc.apply(eleS), consStream(asList(eleS, headT), () -> theEmptyStream()));
-    }    
+    }
 ```
 
 ### 11.3.2 recursive
@@ -2568,6 +2589,10 @@ public static List<Object> allPairs(List<Object> s, List<Object> t)
         assertEquals(asList(asList(1, 1), asList(1, 2), asList(2, 1), asList(1, 3),
                             asList(2, 2), asList(1, 4), asList(3, 1), asList(1, 5)), 
                      collectStreamLimit(8, reAllPairs(integersFrom(1), integersFrom(1))));
+        
+        assertEquals(asList(asList(1, 1.), asList(1, 2.), asList(2, 1.), asList(1, 3.),
+                            asList(2, 2.), asList(1, 4.), asList(3, 1.), asList(1, 5.)), 
+                     collectStreamLimit(8, reAllPairs(integersFrom(1), doublesFrom(1.))));
     }
 ```
 
@@ -2601,6 +2626,10 @@ recursive
         assertEquals(asList(asList(1, 1), asList(1, 2), asList(2, 2), asList(1, 3), 
                             asList(2, 3), asList(1, 4), asList(3, 3), asList(1, 5)), 
                      collectStreamLimit(8, upPairs(integersFrom(1), integersFrom(1))));
+        
+        assertEquals(asList(asList(1, 1.), asList(1, 2.), asList(2, 2.), asList(1, 3.), 
+                            asList(2, 3.), asList(1, 4.), asList(3, 3.), asList(1, 5.)), 
+                     collectStreamLimit(8, upPairs(integersFrom(1), doublesFrom(1.))));
     }
 ```
 
@@ -2624,10 +2653,10 @@ import static fayelab.sicp.stream.delaystream.StreamOp.*;
 import java.util.List;
 import java.util.function.BiFunction;
 
-public class PiEstimatorWithDelayStream
+public class PiEstimator
 {
     private static final int MAX_RANDOM_NUMER = 100000;
-        
+
     private static List<Object> randomStream()
     {
         return consStream(randomNumber(), () -> randomStream());
@@ -2710,12 +2739,15 @@ public class PiEstimatorWithDelayStream
     
     public static void main(String[] args)
     {
-        System.out.println("****** " + PiEstimatorWithDelayStream.estimate(0.0001));
+        System.out.println("****** " + PiEstimator.estimate(0.0001));
         
-//        List<Object> pis = PiEstimatorWithDelayStream.piStream();
+//        List<Object> pis = PiEstimator.piStream();
 //        System.out.println("****** 100th " + nthStream(100, pis));
 //        System.out.println("****** 1000th  " + nthStream(1000, pis));
 //        System.out.println("****** 10000th " + nthStream(10000, pis));
     }
 }
 ```
+
+# 13 用Stream Class替换List<Object>表示流
+代码不列在这里了，详见fayelab.sicp.stream.delaystreamclass。
