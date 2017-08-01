@@ -57,10 +57,10 @@ public class PiEstimator
         return Math.sqrt(6 / monteCarlo(count, cesaro()));
     }
 
-    private static double monteCarlo(int count, BooleanSupplier cesaro)
+    private static double monteCarlo(int count, BooleanSupplier func)
     {
         long trueCount = IntStream.range(1, count + 1)
-                                  .mapToObj(c -> cesaro.getAsBoolean())
+                                  .mapToObj(c -> func.getAsBoolean())
                                   .filter(b -> b)
                                   .count();
         return 1.0 * trueCount / count;
@@ -266,6 +266,7 @@ public class ProceduresTest extends TestCase
     public void test_enumInterval()
     {
         assertEquals(asList(2, 3, 4, 5), enumInterval(2, 5).collect(toList()));
+        assertEquals(asList(), enumInterval(3, 1).collect(toList()));
     }
     
     public void test_sumOddsSquare()
