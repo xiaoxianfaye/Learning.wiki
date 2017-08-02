@@ -323,10 +323,9 @@ public class Procedures
     {
         List<Integer> result = new ArrayList<>();
         
-        enumInterval(0, n).map(idx -> asList(idx, fib(idx)))
-                          .filter(idxAndFib -> isOdd(idxAndFib.get(1)))
-                          .collect(() -> result, 
-                                   (acc, idxAndFib) -> acc.add(idxAndFib.get(0)),
+        enumInterval(0, n).filter(idx -> isOdd(fib(idx)))
+                          .collect(() -> result,
+                                   (acc, idx) -> acc.add(idx),
                                    (acc1, acc2) -> acc1.addAll(acc2));
 
         return result;
@@ -489,6 +488,7 @@ public class StreamOpTest extends TestCase
     public void test_flatmap()
     {
         assertEquals(asList(1, 2, 3, 2, 4, 6), flatmap(x -> asList(x, x * 2, x * 3), asList(1, 2)));
+        assertEquals(asList(), flatmap(x -> asList(x), asList()));
     }
 }
 ```
@@ -686,11 +686,10 @@ public class Procedures
     
     public static List<Integer> oddFibs(int n)
     {
-        return accStream((idxAndFib, acc) -> glue(idxAndFib.get(0), acc), 
+        return accStream((idx, acc) -> glue(idx, acc), 
                          new ArrayList<>(),
-                         filterStream(idxAndFib -> isOdd(idxAndFib.get(1)),
-                                      mapStream((Integer idx) -> asList(idx, fib(idx)),
-                                                enumInterval(0, n))));
+                         filterStream(idx -> isOdd(fib(idx)),
+                                      enumInterval(0, n)));
     }
 
     private static boolean isOdd(int n)
@@ -818,6 +817,7 @@ public class StreamOpTest extends TestCase
     public void test_flatmap()
     {
         assertEquals(asList(1, 2, 3, 2, 4, 6), collectStream(flatmap((Integer x) -> listToStream(x, x * 2, x * 3), listToStream(1, 2))));
+        assertEquals(asList(), collectStream(flatmap(x -> asList(x), asList())));
     }
 }
 ```
@@ -1048,11 +1048,10 @@ public class Procedures
     
     public static List<Integer> oddFibs(int n)
     {
-        return accStream((List<Integer> idxAndFib, List<Integer> acc) -> glue(idxAndFib.get(0), acc), 
+        return accStream((idx, acc) -> glue(idx, acc), 
                          new ArrayList<>(),
-                         filterStream((List<Integer> idxAndFib) -> isOdd(idxAndFib.get(1)),
-                                      mapStream((Integer idx) -> asList(idx, fib(idx)),
-                                                enumInterval(0, n))));
+                         filterStream((Integer idx) -> isOdd(fib(idx)),
+                                      enumInterval(0, n)));
     }
     
     private static boolean isOdd(int n)
@@ -1177,6 +1176,8 @@ public class Procedures
     public void test_noneMatch()
     {
         assertTrue(noneMatch(x -> x % 2 == 0, asList(1, 3, 5)));
+        assertTrue(noneMatch(x -> true, asList()));
+        assertTrue(noneMatch(x -> false, asList()));
     }
 ```
 
@@ -1184,7 +1185,17 @@ public class Procedures
 ```java
     public static <T> boolean noneMatch(Predicate<T> pred, List<T> s)
     {
-        return isEmptyStream(filterStream(pred, s));
+        if(isEmptyStream(s))
+        {
+            return true;
+        }
+        
+        if(pred.test(head(s)))
+        {
+            return false;
+        }
+        
+        return noneMatch(pred, tail(s));
     }
 ```
 
@@ -1219,6 +1230,8 @@ public class Procedures
     public void test_noneMatch()
     {
         assertTrue(noneMatch((Integer x) -> x % 2 == 0, listToStream(1, 3, 5)));
+        assertTrue(noneMatch(x -> true, listToStream()));
+        assertTrue(noneMatch(x -> false, listToStream()));
     }
 ```
 
@@ -1226,7 +1239,17 @@ public class Procedures
 ```java
     public static <T> boolean noneMatch(Predicate<T> pred, List<Object> s)
     {
-        return filterStream(pred, s).size() == 0;
+        if(isEmptyStream(s))
+        {
+            return true;
+        }
+        
+        if(pred.test(head(s)))
+        {
+            return false;
+        }
+        
+        return noneMatch(pred, tail(s));
     }
 ```
 
