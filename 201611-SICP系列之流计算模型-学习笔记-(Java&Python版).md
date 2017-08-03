@@ -39,6 +39,9 @@
     * Up pairs: recursive
 12. 用Cesaro方法估算PI值：用自定义Stream(Delay)实现，pi.PiEstimatorWithDelayStream
 13. 用Stream Class替换List<Object>表示流
+
+用Python语言写了上述所有程序，除了Stream Class。因为Python是弱类型的，所以List<Object>和Stream Class区别不大。
+14. Python版本
     
 # 1 用Cesaro方法估算PI值
 
@@ -1794,15 +1797,14 @@ public class ReQueens
 
     private static boolean isNotSameCol(List<Integer> newPos, List<List<Integer>> restPoses)
     {
-        return restPoses.stream()
-                        .noneMatch(restPos -> newPos.get(1) == restPos.get(1));
+        return noneMatch(restPos -> newPos.get(1) == restPos.get(1), restPoses);
     }
 
     private static boolean isNotDiagonal(List<Integer> newPos, List<List<Integer>> restPoses)
     {
-        return restPoses.stream()
-                        .noneMatch(restPos -> Math.abs(newPos.get(0) - restPos.get(0)) 
-                                                == Math.abs(newPos.get(1) - restPos.get(1)));
+        return noneMatch(restPos -> Math.abs(newPos.get(0) - restPos.get(0)) 
+                                        == Math.abs(newPos.get(1) - restPos.get(1)),
+                         restPoses);
     }
 }
 ```
@@ -1989,41 +1991,29 @@ public class ReQueens
         
         List<Object> s2 = integersFrom(0);
         assertEquals(asList(0, 1, 2), collectStreamLimit(3, s2));
+        assertEquals(asList(), collectStreamLimit(-1, s2));
+        
+        assertEquals(asList(), collectStreamLimit(-1, theEmptyStream()));
     }
 ```
 
 **delaystream.StreamOp**
 ```java
-    static <T> List<T> collectStream(List<Object> s)
-    {
-        List<T> result = new ArrayList<>();
-        
-        if(isEmptyStream(s))
-        {
-            return result;
-        }
-        
-        result.add(head(s));
-        result.addAll(collectStream(tail(s)));
-        
-        return result;
-    }
-    
     static <T> List<T> collectStreamLimit(int num, List<Object> s)
     {
         List<T> result = new ArrayList<>();
-        if(isEmptyStream(s))
-        {
-            return result;
-        }
-        
         collectStreamLimit(num, s, result);
         return result;        
     }
     
     private static <T> void collectStreamLimit(int num, List<Object> s, List<T> result)
     {
-        if(num == 0)
+        if(isEmptyStream(s))
+        {
+            return;
+        }
+        
+        if(num <= 0)
         {
             return;
         }
@@ -2076,7 +2066,7 @@ public class ReQueens
 
 **delaystream.StreamOpTest**
 ```java
-    public void test_add()
+    public void test_addStream()
     {
         assertEquals(asList(4, 6), collectStream(addStream(enumInterval(1, 2), enumInterval(3, 4))));
         assertEquals(asList(), collectStream(addStream(theEmptyStream(), theEmptyStream())));
@@ -2109,6 +2099,8 @@ public class ReQueens
     public void test_fibs()
     {
         assertEquals(asList(0, 1, 1, 2, 3, 5), collectStreamLimit(6, fibs(0, 1)));
+        assertEquals(asList(1, 2, 3, 5, 8, 13), collectStreamLimit(6, fibs(1, 2)));
+       
         assertEquals(asList(0, 1, 1, 2, 3, 5), collectStreamLimit(6, fibs()));
     }
 ```
@@ -2775,3 +2767,6 @@ public class PiEstimator
 
 # 13 用Stream Class替换List<Object>表示流
 代码不列在这里了，详见fayelab.sicp.stream.delaystreamclass。跟List<Object>相比，用Stream Class可以定义流元素类型的泛型或具体类型，还是清晰一些。
+
+# 14 Python版本
+详见Python目录。
