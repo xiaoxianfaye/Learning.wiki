@@ -64,7 +64,7 @@ TODO 待整理补充
 ### 2.1.1 The heliocentric thoery
 先来讲讲“computer science”。“SCIENCE(科学)”这个词，大家肯定会认为这是一个褒义词，崇尚“科学”，但“科学”的历程远远没有想象中那么美好。
 
-[The heliocentric theory](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design/Images/the_heliocentric_theory.jpg)
+![The heliocentric theory](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design/Images/the_heliocentric_theory.jpg)
 
 ## 2.2 Introduction to TLA+
 
