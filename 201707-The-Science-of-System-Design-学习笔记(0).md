@@ -36,7 +36,7 @@ http://lamport.azurewebsites.net/tla/toolbox.html
 
 下面两个链接是对Leslie Lamport的两个简短采访：
 
-http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html
+http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html (Faye：貌似打不开了，可以在优酷上搜索Leslie Lamport)
 
 https://channel9.msdn.com/Series/Microsoft-Research-Luminaries/Leslie-Lamport-ACM-2014-A-M-Turing-Award-Winner
 
