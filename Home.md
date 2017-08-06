@@ -1,10 +1,17 @@
 Welcome to the Faye's Learning World!
 
 # Code Complete
-## 201707 The Science of of System Design
+## 201707 The Science of of System Design (using TLA+, PlusCal and TLC)
 
 # SICP Series
-## 201611 SICP系列之流计算模型
+## 201510 Lecture 1 Introduction
+* 201510 SICP系列 第1讲 Introduction 学习笔记
+## 201511 Lecture 2 High-Order Procedures, Compound Data And Picture Language
+## 201512 Lecture 3 Symbolic Differentiation and Generic Operators
+## 201601 Lecture 4 Pattern-Matching and Rule-Based Substitution
+## 201602 Lecture 5 Assignment, State, and Side-effects Computational Objects
+## 201605 Lecture 6 Stream (1)
+## 201611 Lecture 7 Stream (Full)
 * [201611 SICP系列之流计算模型学习笔记(一)](https://github.com/xiaoxianfaye/Learning/wiki/201611-SICP%E7%B3%BB%E5%88%97%E4%B9%8B%E6%B5%81%E8%AE%A1%E7%AE%97%E6%A8%A1%E5%9E%8B-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(%E4%B8%80))
 * [201611 SICP系列之流计算模型学习笔记(二)](https://github.com/xiaoxianfaye/Learning/wiki/201611-SICP%E7%B3%BB%E5%88%97%E4%B9%8B%E6%B5%81%E8%AE%A1%E7%AE%97%E6%A8%A1%E5%9E%8B-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(%E4%BA%8C))
 * [201611 SICP系列之流计算模型学习笔记(三)](https://github.com/xiaoxianfaye/Learning/wiki/201611-SICP%E7%B3%BB%E5%88%97%E4%B9%8B%E6%B5%81%E8%AE%A1%E7%AE%97%E6%A8%A1%E5%9E%8B-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(%E4%B8%89))
