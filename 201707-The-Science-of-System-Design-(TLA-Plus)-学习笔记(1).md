@@ -30,16 +30,13 @@ Happy Learning!
 
 安装JDK1.8.0以上版本和TLA Toolbox1.5.3版本，Toolbox的安装方法见如下链接：
 
-[TLA Toolbox](http://lamport.azurewebsites.net/tla/toolbox.html)
+[http://lamport.azurewebsites.net/tla/toolbox.html](http://lamport.azurewebsites.net/tla/toolbox.html)
 
 安装完毕后，确认安装目录中有toolbox.exe文件(Windows系统)，点击确认能正常运行。 
 
 下面两个链接是对Leslie Lamport的两个简短采访：
-
-[Leslie Lamport interview 1](http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html)
-(Faye：貌似打不开了，可以在优酷上搜索Leslie Lamport)
-
-[Leslie Lamport interview 2](https://channel9.msdn.com/Series/Microsoft-Research-Luminaries/Leslie-Lamport-ACM-2014-A-M-Turing-Award-Winner)
+* [http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html](http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html)  (Faye：貌似打不开了，可以在优酷上搜索Leslie Lamport)
+* [https://channel9.msdn.com/Series/Microsoft-Research-Luminaries/Leslie-Lamport-ACM-2014-A-M-Turing-Award-Winner](https://channel9.msdn.com/Series/Microsoft-Research-Luminaries/Leslie-Lamport-ACM-2014-A-M-Turing-Award-Winner)
 
 其中谈到了他的工作对计算机科学的影响，他当前的兴趣所在(如何让人更好地思考)以及他对数学的热爱。
 
@@ -83,17 +80,17 @@ TODO 待整理补充
 
 这个课程的核心TLA+是Leslie Lamport发明的。Leslie Lamport目前是微软首席研究员，2013年获得图灵奖。云计算、云平台最核心的部分都是基于他的两篇论文，一篇是关于事件时间顺序，一篇是Paxos算法(容错、数据一致性)。Lamport是一位应用数学家，但他的研究领域则是在计算机科学领域。他有一个特点，不像其他学者，他的研究课题都来自于软件工业里的实际问题。一个实际的问题，经过他的思考，把问题的细节剥掉，把最本质的地方拿出来，来做研究。他自己也说，我并不是说对这个问题能给出多么好的解决方案，而是说我能识别出最好的问题。这得益于他的清晰思考，他一直把他的这种能力归结于自己能够长时间地深入地做清晰思考。这也是为什么他的文章即使过了四十年、五十年，完全不过时的原因。他能够剥掉问题纷繁的细节得到最本质的东西呈现出来。
 
-[Leslie Lamport writings](http://lamport.azurewebsites.net/pubs/pubs.html)
+[http://lamport.azurewebsites.net/pubs/pubs.html](http://lamport.azurewebsites.net/pubs/pubs.html)
 
 ![Leslie Lamport writings](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/leslie_lamport_writings.jpg)
 
 这个网站列出了Leslie Lamport的所有论文(180+)。他的论文每一篇都是精品。他的写作有一个特点，他的文章高中生就能看懂，但博士生也能从中受益，非常清晰流畅，可以作为写作范本。而且随着你的成长，可以重复去看，随着你经验的丰富，看出来的东西越来越多。
 
 孙鸣老师推荐阅读其中的两篇论文：
-* Computation and State Machines, Leslie Lamport, 2008.4
-[Computation and State Machines](http://lamport.azurewebsites.net/pubs/state-machine.pdf)
-* The Temporal Logic of Action
-[The Temporal Logic of Action](http://lamport.azurewebsites.net/pubs/lamport-actions.pdf)
+* Computation and State Machines, Leslie Lamport, 2008.4  
+[http://lamport.azurewebsites.net/pubs/state-machine.pdf](http://lamport.azurewebsites.net/pubs/state-machine.pdf)
+* The Temporal Logic of Action  
+[http://lamport.azurewebsites.net/pubs/lamport-actions.pdf](http://lamport.azurewebsites.net/pubs/lamport-actions.pdf)
 
 我们这个课程的内容就是从这些论文里提炼出来的。
 
