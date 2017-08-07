@@ -64,7 +64,23 @@ TODO 待整理补充
 ### 2.1.1 The heliocentric thoery
 先来讲讲“computer science”。“SCIENCE(科学)”这个词，大家肯定会认为这是一个褒义词，崇尚“科学”，但“科学”的历程远远没有想象中那么美好。
 
-![The heliocentric theory](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design/Images/the_heliocentric_theory.jpg)
+![The heliocentric theory](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/the_heliocentric_theory.jpg)
+
+每一次科学的进步，都可能有人会付出惨痛的代价，并以此为驱动。因为每一次科学的进步会引起当前社会里权利、利益财富的再分配。一方面，当权者或者利益运维者会阻碍科学的发展，让大家了解真相的话，就没有办法垄断他们已有的利益。另一方面，就我们个体而言，对科学的接受也是一个比较痛苦的过程。几万年以来，大部分情况下，人类跟动物是没有区别的，生活资源比较匮乏，到处充满了危险。能在衣食无忧的情况下有时间做理性思考也就是最近几百年的事情，最近一个世纪是比较密集的。我们的大脑对于整个科学的接受存在一个冲突。人的大脑分为两部分，一部分是动物大脑，之前人类在野外生存的时候，物质匮乏充满危险，接受科学知识需要深入、理性的思考，必须把逻辑关系想清楚了才知道这是合理的，但这种思考是非常消耗能量的。你正在思考的时候，动物大脑会提出反对，太耗能量了停止思考吧，要把能量保存下来，以适应野外生存。另一部分是理性大脑，理性大脑在思考的时候，会被动物大脑打断。所以说，对于个体来讲，接受科学是非常困难的，这是人类大脑结构的进化跟不上目前科学的发展造成的结果。
+
+但是，人类大脑还有一个比较独特的地方：我们有元认知能力，我们知道我们在想什么。大部分情况下，元认知能力都是被压抑的，没有得到充分利用。我们在思考一个问题的时候，我们的动物大脑说：“停下来，不要想了，因为食物匮乏，这会消耗太多能量。”，这时我们的元认知会告诉我们：“旁边的冰箱里有食物，不用怕。”。通过元认知能力的调动，经过几万年进化的动物大脑会被压制。如果我们有意识地做这些训练，元认知能力会被慢慢唤醒，可以长时间理性思考，理性思考会带来非常深远的成就感和愉悦感。
+
+布鲁诺因为日心说被烧死。当时的宗教并不是不知道地球不是中心，只是如果承认的话，他们的权威就会被打破，所以会阻碍日心说的流行。
+
+我们的工作也是一样的。我们在设计系统的时候，有机械动作和清晰思考。清晰思考可能被压抑住了，要通过训练把清晰思考调动起来，我们思考清楚了，我们设计的系统自然就好理解多了。
+
+### 2.1.2 Leslie Lamport
+
+![Leslie Lamport](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/leslie_lamport.jpg)
+
+![Leslie Lamport wikipedia](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/leslie_lamport_wikipedia.jpg)
+
+
 
 ## 2.2 Introduction to TLA+
 
