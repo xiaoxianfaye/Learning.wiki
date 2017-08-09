@@ -1,7 +1,7 @@
 # The Science of System Design 
 ## using TLA+, PlusCal and TLC
 
-# 1 Overview
+# 1 Preface
 ## 1.1 Introduction
 老师在课程简介中写到：
 
@@ -55,11 +55,11 @@ TODO 待整理补充
 
 根据授课内容，整理出本次课程的学习笔记。
 
-# 2 Content
+# 2 Course Overview
 ## 2.1 computer "SCIENCE"
 天生对数学有一种恐惧，觉得数学难、没用、距离实际工作比较远？Lamport在很多场合采访中经常吐槽数学的教育，尤其在计算机科学领域，认为计算机科学领域的数学教育做得太糟糕了，如果做得好一点，整个计算机系统的可理解性会更高。
 
-### 2.1.1 The heliocentric thoery
+## 2.2 The heliocentric thoery
 先来讲讲“computer science”。“SCIENCE(科学)”这个词，大家肯定会认为这是一个褒义词，崇尚“科学”，但“科学”的历程远远没有想象中那么美好。
 
 ![The heliocentric theory](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/the_heliocentric_theory.jpg)
@@ -72,7 +72,7 @@ TODO 待整理补充
 
 我们的工作也是一样的。我们在设计系统的时候，有机械动作和清晰思考。清晰思考可能被压抑住了，要通过训练把清晰思考调动起来，我们思考清楚了，我们设计的系统自然就好理解多了。
 
-### 2.1.2 Leslie Lamport
+## 2.3 Leslie Lamport
 
 ![Leslie Lamport](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/leslie_lamport.jpg)
 
@@ -87,14 +87,14 @@ TODO 待整理补充
 这个网站列出了Leslie Lamport的所有论文(180+)。他的论文每一篇都是精品。他的写作有一个特点，他的文章高中生就能看懂，但博士生也能从中受益，非常清晰流畅，可以作为写作范本。而且随着你的成长，可以重复去看，随着你经验的丰富，看出来的东西越来越多。
 
 孙鸣老师推荐阅读其中的两篇论文：
-* Computation and State Machines, Leslie Lamport, 2008.4  
+* Computation and State Machines  
 [http://lamport.azurewebsites.net/pubs/state-machine.pdf](http://lamport.azurewebsites.net/pubs/state-machine.pdf)
 * The Temporal Logic of Action  
 [http://lamport.azurewebsites.net/pubs/lamport-actions.pdf](http://lamport.azurewebsites.net/pubs/lamport-actions.pdf)
 
 我们这个课程的内容就是从这些论文里提炼出来的。
 
-## 2.2 CORRECTNESS
+## 2.4 CORRECTNESS
 我们的课程内容是关于“正确性”的。
 
 软件行业发展迅猛，各种各样的技术、语言和方法蓬勃发展，还有各种系统设计。也有很多会议分享，有可伸缩性、容错、性能、高可用性等，但你会发现很少有分享“正确性”的。在写设计文档时，文档模板中有很多项目，我们会写去掉状态(无状态)可提升伸缩性，数据复制策略可保证可用性，用错误重试策略做不同的可用性的组合，把某个点消除掉提升并发性性能，在资源单点用无锁的方法提升性能，会有很多这样的设计在文档里。唯独“正确性”这一节怎么写呢？
@@ -110,30 +110,44 @@ TODO 待整理补充
 * Test
 * ... ... 
 
-Design Review，设计完了之后，找同行来看一下是否有问题。Code Review，实现出来之后，找同行来看一下是否有问题，代码是最精确的。强调简单设计，因为设计简单的话，容易看出来错误。复杂性有两种：固有复杂性和偶然复杂性，固有复杂性是问题本身内在的，偶然复杂性是开发工具、开发方法和设计方法引入的。通过简单的设计尽量减少偶然复杂性，减少问题。再来说测试，可以把系统当成一个黑箱，跑多个测试用例都没问题，其实它很像一个贝叶斯模型，
+Design Review，设计完了之后，找同行来看一下是否有问题。Code Review，实现出来之后，找同行来看一下是否有问题，代码是最精确的。强调简单设计，因为设计简单的话，容易看出来错误。复杂性有两种：固有复杂性和偶然复杂性，固有复杂性是问题本身内在的，偶然复杂性是开发工具、开发方法和设计方法引入的。通过简单的设计尽量减少偶然复杂性，减少问题。再来说测试，可以把系统当成一个黑箱，它很像一个贝叶斯模型。假设系统中有很多点是独立分布的，测试点测试通过越多，正确率越高。单纯从黑箱来看，测试其实这样一件事情。
 
---------------------------------
-正确性的根本在于
+但从设计软件系统来讲，它的正确性并不是一个概率问题。越是重要的系统，我们越是希望它百分之百正确，否则一旦出问题代价非常高。而光靠测试是达不到这个效果的。最终还是要在设计系统的时候，知道它是正确的，那么如何知道它是否正确呢？
 
-测试。贝叶斯模型。点是独立分布的，测试点越多，正确率越高。
+简单设计亦是如此。怎么知道“简单”不会引入错误？举个例子，把某个条件简化一下，这样简单，但简化完之后会有什么后果呢？首先应该有一个正确性的保证，然后才能做简单设计。假设我们知道如何做正确的设计或者知道如何把握设计的正确性，只有在这个前提下，我们才能说可以做一些简化后，还是正确的并且简单。盲目简化，特别是对于并发系统，是一场灾难。
 
-希望系统百分之百正确，而不是一个概率。
+**Foundation of Software Engineering**  
+现在的软件工程看起来很热闹，各种方法和语言层出不穷，但软件工程的基础是正确性。正确性方面一个微小的进步就可以为整个软件开发带来巨大的推进。可以看到，在软件正确性方面的理论层面的一点进步，就会出来很多图灵奖得主。
 
-希望设计简单，怎么知道简单设计不会引入错误？首先应该有一个正确性的保证，才能做简单设计。
+这次不讲设计方法，而是讲如何做正确性的设计。或者说，如何用科学的方法表达出你希望系统做什么东西。需求文档和UseCases都是不正式的，因为没有办法证明系统是否按期望运行，没法检查。
+
+On the Proof of Correctness of a Calendar Program  
+[http://lamport.azurewebsites.net/pubs/calendar.pdf](http://lamport.azurewebsites.net/pubs/calendar.pdf)
+
+![Paper calendar fragment about correctness](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/paper_calendar_fragment_about_correctness.jpg)
+
+这篇论文是Lamport在1979年写的，证明一个日历程序的正确性。很多编程语言编程方法被鼓吹得怎么好怎么好，感觉好像这些方法能够自动产生好的程序。其实不然。有一个算法设计，如何对它进行推导推理，证明它是正确的？这些方法是做不到的。“结构化编程”也不会让欧几里得发现他的算法。Lamport并不是否认这些方法，软件工程有很多维度，软件正确性或者说如何表达软件系统想干什么跟如何更加清晰地组织代码、更加高效地组织团队是正交的，是两件事情，不能混为一谈。好的设计方法、好的语言是不是能提高正确性呢？其实两者并没有本质的联系。
+
+(Faye：我在这篇论文里并未找到这段话？)
+
+## 2.5 The Art of Debugging
+前面讲到
 
 
 
 
-==============================================
-## 2.2 Introduction to TLA+
 
-## 2.3 Essence of Concurrency
 
-## 2.4 PlusCal
+----------------------------------------------------
+# 2 Introduction to TLA+
 
-# 3 Summary
+# 3 Essence of Concurrency
 
-# 4 Readings
+# 4 PlusCal
+
+# 5 Summary
+
+# 6 Readings
 
 
 
