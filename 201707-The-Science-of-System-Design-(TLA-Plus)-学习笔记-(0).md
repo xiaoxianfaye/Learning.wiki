@@ -1,8 +1,8 @@
 # The Science of System Design 
 ## using TLA+, PlusCal and TLC
 
-# 1 Preface
-## 1.1 Introduction
+# 0 Preface
+## 0.1 Introduction
 老师在课程简介中写到：
 
 我们都知道，随着系统复杂性的升高，人在设计、编码和运维方面发生错误的概率也会随之升高。这些隐藏在系统核心中的错误会伤害系统的可用性，造成极大的经济损失，并增加系统的开发、维护成本。尽管我们花费大量努力避免那些不必要的复杂性，但是系统的固有复杂性可能依然很高。并且，我们还必须要在交付新特性、发布新服务时，对系统核心的正确性抱有极大的信心。
@@ -26,7 +26,7 @@ PlusCal(可以看作是TLA+的语法糖，供患有数学恐惧症的程序员�
 
 Happy Learning!
 
-## 1.2 Preparation
+## 0.2 Preparation
 
 安装JDK1.8.0以上版本和TLA Toolbox1.5.3版本，Toolbox的安装方法见如下链接：
 
@@ -40,7 +40,7 @@ Happy Learning!
 
 其中谈到了他的工作对计算机科学的影响，他当前的兴趣所在(如何让人更好地思考)以及他对数学的热爱。
 
-## 1.3 Outline
+## 0.3 Outline
 
 本次课程的授课时间从2017年7月20日到7月23日，共三天半。在这次课程中，
 
@@ -55,8 +55,9 @@ TODO 待整理补充
 
 根据授课内容，整理出本次课程的学习笔记。
 
-# 2 Backgroud Knowledge & Course Overview
-这部分内容比较多，单独整理为[201707 The Science of System Design (TLA Plus) 学习笔记 (1) Background Knowledge and Course Overview](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Background-Knowledge-and-Course-Overview)。
+# 1 Backgroud Knowledge & Course Overview
+这部分内容比较多，单独整理为  
+[201707 The Science of System Design (TLA Plus) 学习笔记 (1) Background Knowledge and Course Overview](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Background-Knowledge-and-Course-Overview)。
 
 ----------------------------------------------------
 # 2 Introduction to TLA+

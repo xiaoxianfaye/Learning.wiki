@@ -1,8 +1,8 @@
-# 2 Backgroud Knowledge & Course Overview
-## 2.1 computer "SCIENCE"
+# 1 Backgroud Knowledge & Course Overview
+## 1.1 computer "SCIENCE"
 天生对数学有一种恐惧，觉得数学难、没用、距离实际工作比较远？Lamport在很多场合采访中经常吐槽数学的教育，尤其在计算机科学领域，认为计算机科学领域的数学教育做得太糟糕了，如果做得好一点，整个计算机系统的可理解性会更高。
 
-## 2.2 The heliocentric thoery
+## 1.2 The heliocentric thoery
 先来讲讲“computer science”。“SCIENCE(科学)”这个词，大家肯定会认为这是一个褒义词，崇尚“科学”，但“科学”的历程远远没有想象中那么美好。
 
 ![The heliocentric theory](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/the_heliocentric_theory.jpg)
@@ -15,8 +15,7 @@
 
 我们的工作也是一样的。我们在设计系统的时候，有机械动作和清晰思考。清晰思考可能被压抑住了，要通过训练把清晰思考调动起来，我们思考清楚了，我们设计的系统自然就好理解多了。
 
-## 2.3 Leslie Lamport
-
+## 1.3 Leslie Lamport
 ![Leslie Lamport](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/leslie_lamport.jpg)
 
 ![Leslie Lamport wikipedia](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/leslie_lamport_wikipedia.jpg)
@@ -37,7 +36,7 @@
 
 我们这个课程的内容就是从这些论文里提炼出来的。
 
-## 2.4 CORRECTNESS
+## 1.4 CORRECTNESS
 我们的课程内容是关于“正确性”的。
 
 软件行业发展迅猛，各种各样的技术、语言和方法蓬勃发展，还有各种系统设计。也有很多会议分享，有可伸缩性、容错、性能、高可用性等，但你会发现很少有分享“正确性”的。在写设计文档时，文档模板中有很多项目，我们会写去掉状态(无状态)可提升伸缩性，数据复制策略可保证可用性，用错误重试策略做不同的可用性的组合，把某个点消除掉提升并发性性能，在资源单点用无锁的方法提升性能，会有很多这样的设计在文档里。唯独“正确性”这一节怎么写呢？
@@ -73,7 +72,7 @@ On the Proof of Correctness of a Calendar Program
 
 (Faye：But，我在这篇论文里并未找到这段话？)
 
-## 2.5 The Art of Debugging
+## 1.5 The Art of Debugging
 关于正确性，我们其实很少正式地去思考这个问题，做一些Design Review、Code Review和测试来保证。但是如果系统已经开始运行，出问题了怎么办？最有效的方法是调试(Debug)。调试工具的强大是我们喜欢的，那我们是怎么调试的呢？对这个问题的深入思考，可以得到此课程主题的框架。
 
 看哪里出错了，想一想，先有一个猜测。这个猜测并不是猜测，是你对系统行为的一种期望。举个例子，x变量的值应该永远是3；如果执行到这条语句，那么下条语句一定要执行到，否则就是Bug；假设一个并发系统，如果程序要进入到临界区了，那么它一定要进入到临界区，否则就是死锁、出错了。我们会有一些期望，这些期望是基于我们设计的系统的行为做出来的，跟实例化无关，不管是用C/C++、Erlang或是Haskell语言写，不管是用面向对象还是函数式，这是问题本身内在蕴含的。
@@ -102,7 +101,7 @@ On the Proof of Correctness of a Calendar Program
 
 上图就是Debug的一个形式化，里面有一些严格的关系，非常重要，要时刻放在心里。
 
-## 2.6 Alan Turing
+## 1.6 Alan Turing
 An Early Program Proof by Alan Turing
 [https://pdfs.semanticscholar.org/dfd7/34b2de2cbcce6ac07e909011b0ed6ba32b01.pdf](https://pdfs.semanticscholar.org/dfd7/34b2de2cbcce6ac07e909011b0ed6ba32b01.pdf)
 
@@ -116,12 +115,12 @@ Alan Turing在很早以前就写了一篇论文《Checking a Large Routine》，
 
 ![Manchester computers](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/manchester_computers.jpg)
 
-## 2.7 Robert Floyd & Tony Hoare
+## 1.7 Robert Floyd & Tony Hoare
 受这篇论文影响的两个人物：Robert Floyd和Tony Hoare，也是两位图灵奖得主。他们是语言学派的，在Turing的思想上发明了Floyed Hoare Logic，用这个逻辑来表达Turing的思想，也因此获得图灵奖，但这不是我们的主题。GO语言的CST模型也是Hoare提出来的。
 
 ![Floyd Hoare](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/floyd_hoare.jpg)
 
-## 2.8 Lamport, 1977
+## 1.8 Lamport, 1977
 Lamport是1970年开始进入形式化领域的，刚开始跟随Robert Floyd和Tony Hoare，但后面出现了分歧。在分歧之前，他写了一篇文章给ACM杂志。
 
 ![Lamport 1977 letter](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_1977_letter.jpg)
@@ -147,10 +146,10 @@ Lamport说：
 
 如果所选择的描述系统的语言很复杂，肯定不会简单。因为不可能用一个复杂的东西去描述一个很简单的东西，肯定搞复杂了。Lamport认为数学(小学数学、高中的初等代数、本科离散数学、逻辑、集合论等)很简单，编程语言很复杂。走语言派是很困难的，但如果做成，可以做end-to-end的验证，可以从最高层的规格说明到最低层的code统一验证，因此很有吸引力。但Lamport认为，首先这在目前是不现实的，而且目前必要性也不大，因为如果能在高层把算法验证好就已经很好了。他做了一个权衡，牺牲了end-to-end的验证。而且高层可以选的，可以把状态降到CPU、寄存器层面，也可以放到很高的算法、高层的系统设计层面，并不是说，只能做高层，不能做低层。一个真实的系统，用编程语言写完程序后，可以compile成机器代码，做end-to-end的验证，他没有选择这条道路，这也是TLA+伸缩性比较好的原因，没有编程语言复杂，而且可以统一各类系统，不管是并发的、分布式的、Reactive的、I/O、有无副作用的，完全都一样，都可以用同样的公式，只是不同的解释。后面会讲到并发跟顺序没有任何本质区别。
 
-## 2.9 Amir Pnueli, temporal logic, 1977
+## 1.9 Amir Pnueli, temporal logic, 1977
 TLA的TL是Temporal Logic(时态逻辑)。Amir Pnueli在1977年发明了Temporal Logic(时态逻辑)，为Lamport开创了一条新的道路。
 
-## 2.10 TLA (Tmploral Logic of Action), 1994
+## 1.10 TLA (Tmploral Logic of Action), 1994
 Lamport一直觉得没有必要为了解决问题的工具的正确性而增加额外的复杂性。问题在那儿，解决问题的工具很复杂，忘了问题，这是不对的。但Temporal Logic也很复杂。Lamport一直希望开发一种方法能够给一线程序员使用，Temporal Logic是很难理解的，所以他在这个基础上抛掉Temporal Logic的很多东西。如果仅仅只是想解决Abstract层面的正确性问题，而不考虑Abstract和Implementation之间的直接翻译(但正确性的属性是可以映射的)，那么可以对Temporal Logic做很大的简化，所以Lamport做了TLA，A是Action，用TLA来描述Abstract层面，同样描述Property。这也是TLA的优点，Abstract部分可以认为是设计的行为描述本身，对行为的描述跟对行为的属性的描述是一样的，而且从高层到低层都可以用TLA描述，它们之间的蕴含关系就是逻辑推导关系，统一到一个框架里。
 
 TLA+的Plus是什么意思？每个状态S都有x、y状态，这些称为TLA的静态部分。TLA本身是描述行为，是动态的，每个点上都有一个状态，TLA对这些状态如何定义是不管的，怎么定义都行。Plus是指如何描述静态状态。Lamport在TLA+里选择集合论和一阶逻辑来描述静态状态。
@@ -176,8 +175,8 @@ TLA的语法和语义都很简单，一页纸可以搞定。但TLA并不是逻�
 
 Temporal Logic很复杂，要规避掉，Lamport加了A，A封装了很多细节，不用关系。初衷是解决实际问题，让形式化尽量简单，这样推理也简单了，也实用化。
 
-## 2.11 Examples of Application
-### 2.11.1 Use of Formal Methods at Amazon Web Services
+## 1.11 Examples of Application
+### 1.11.1 Use of Formal Methods at Amazon Web Services
 Use of Formal Methods at Amazon Web Services  
 [http://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf](http://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf)
 
@@ -199,7 +198,7 @@ Use of Formal Methods at Amazon Web Services
 
 上图是媒体的报道，亚马逊通过这种方法极大地提升了的质量、性能和效率，keep up if you can!
 
-### 2.11.2 A real-time operating system designed using TLA+
+### 1.11.2 A real-time operating system designed using TLA+
 The previous version flew on the Rosetta spacecraft  
 ![Rosetta and Philae at comet](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/rosetta_and_philae_at_comet.jpg)
 
@@ -215,7 +214,7 @@ One of the results was that the code size is about 10x less than the previous ve
 
 引文中提到的“抽象”跟我们平时所说的抽象完全不一样，不是一个维度。引文中提到的“抽象”主要是基于正确性的。
 
-### 2.11.3 Cosmos DB
+### 1.11.3 Cosmos DB
 [https://techcrunch.com/2017/05/10/with-cosmos-db-microsoft-wants-to-build-one-database-to-rule-them-all/](https://techcrunch.com/2017/05/10/with-cosmos-db-microsoft-wants-to-build-one-database-to-rule-them-all/)
 
 ![CosmosDB report title](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/cosmosdb_report_title.jpg)
@@ -224,21 +223,21 @@ One of the results was that the code size is about 10x less than the previous ve
 
 Cosmos DB是微软为下一个时代准备的数据库系统。核心部件全部是用TLA+写的。
 
-### 2.11.4 Good Summary
+### 1.11.4 Good Summary
 ![TLA+ good summary](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_good_summary.jpg)
 
 Chris Newcombe是写那篇亚马逊的论文的作者之一，他在Google groups上写了上面的一段话，表达了他用了那么多TLA+后对TLA+的看法。在他的整个职业生涯里，TLA+最有价值的是，改变了他如何工作，给了他一个很强大的工具，在系统设计层面就发现微妙的缺陷，这时系统尚未构建。一般我们编个软件出来，主要验证功能和性能，很少验证正确性。改变了他如何思考，给了他一个强大的框架，构建新的mental-model。揭示出系统设计和正确性之间精确的关系，这个关系非常重要，只有把握住这个关系，才能在后面的实现出问题时快速定位。从一个看上去好像可行的描述(例如设计文档)变成更精确的描述。在软件设计阶段就可以非常精确地把正确性定义出来。
 
 以上是TLA+在工业界比较有代表性的反响。
 
-# 3 CORRECTNESS driven Design
+# 2 CORRECTNESS driven Design
 从正确性来思考设计。用“科学”driven design，以前都是“猜想”driven design。
 
 先来做几个小练习，人脑来做，加深对思路的理解。
 
 Informal Reasoning是非形式化的推理。这个逻辑人能理解，但是计算机不能check。Formal Reasoning是计算机能check。
 
-## 3.1 Insertion Sort
+## 2.1 Insertion Sort
 
 
-## 3.2 Coffee Can Problem
+## 2.2 Coffee Can Problem
