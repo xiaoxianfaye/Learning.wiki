@@ -55,7 +55,7 @@ TODO 待整理补充
 
 根据授课内容，整理出本次课程的学习笔记。
 
-# 2 Course Overview
+# 2 Backgroud Knowledge & Course Overview
 ## 2.1 computer "SCIENCE"
 天生对数学有一种恐惧，觉得数学难、没用、距离实际工作比较远？Lamport在很多场合采访中经常吐槽数学的教育，尤其在计算机科学领域，认为计算机科学领域的数学教育做得太糟糕了，如果做得好一点，整个计算机系统的可理解性会更高。
 
@@ -135,11 +135,11 @@ On the Proof of Correctness of a Calendar Program
 
 看哪里出错了，想一想，先有一个猜测。这个猜测并不是猜测，是你对系统行为的一种期望。举个例子，x变量的值应该永远是3；如果执行到这条语句，那么下条语句一定要执行到，否则就是Bug；假设一个并发系统，如果程序要进入到临界区了，那么它一定要进入到临界区，否则就是死锁、出错了。我们会有一些期望，这些期望是基于我们设计的系统的行为做出来的，跟实例化无关，不管是用C/C++、Erlang或是Haskell语言写，不管是用面向对象还是函数式，这是问题本身内在蕴含的。
 
-图
+![Formal debug](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/formal_debug.jpg)
 
 图中右上角是基于我们对系统的理解提炼一些属性(Property)。举个例子，某个变量x，x永远等于3；假设程序进入到某一行(Label X)，那么它一定执行到另外一行(Label Y)，跟日志打印是一样的，before xxx line...，这也是一种属性。我们可以基于对业务朴素的理解提炼很多属性，现在是放在我们脑子里的。
 
-图中下方是我们的程序。系统跑起来以后，加断点调试，但断点肯定也不是随便加的，不会所有地方都加断点。图中虚线表示程序的执行序列，运行的程序是一个离散系统，但“步”非常小，断点加上以后是大“步”。图中○表示断点，每个断点断下来以后，看到的是系统的状态，变量很多，但肯定不是所有的变量全看，假设是变量x、y、z...，还有一些是程序里没有的，Call Stack。我们基于对业务的理解，关注这些状态和特点。
+图中下方是我们的程序(Program)。系统跑起来以后，加断点调试，但断点肯定也不是随便加的，不会所有地方都加断点。图中虚线表示程序的执行序列，运行的程序是一个离散系统，但“步”非常小，断点加上以后是大“步”。图中○表示断点，每个断点断下来以后，看到的是系统的状态，变量很多，但肯定不是所有的变量全看，假设是变量x、y、z...，还有一些是程序里没有的，Call Stack。我们基于对业务的理解，关注这些状态和特点。
 
 图中上方是我们脑子里认为的东西，先不起名字，只关心x和y，z觉得没用、不看。
 
@@ -149,19 +149,156 @@ On the Proof of Correctness of a Calendar Program
 
 并发程序很难调试，因为问题不是那么容易出现。可能这次CPU跑得慢，问题不出现；可能这次CPU跑得快，问题出现等。但顺序调试和并发调试并没有本质区别。后面会讲到，并发的本质是什么。
 
-图中的Program部分是“实现(Implementation)”，写出代码，里面涵盖了各种各样复杂的状态，包括程序里有的(x、y、z)和程序里没有的(Call Stack)，状态快照S1、S2、S3……是系统实现的。Brain部分是我们脑子里的东西，称之为“抽象(Abstraction)”，在理解程序正确性的时候，并不一定要关心所有细节，关心这个错误所涉及的状态信息,状态快照S1、S2、S3……是脑子抽象的。Brain部分的S1、S2、S3……序列代表了系统的行为，我脑子里其实是有一个我觉得系统应该干什么事情的东西的，只是说我把它全放到代码里去了，但出问题的时候，强迫我反向把它搞出来。那我如何知道有没有问题或有没有违反什么东西呢？我必须知道Property，必须知道本来期望它要满足什么性质。
+图中的Program部分是“实现(Implementation)”，写出代码，里面涵盖了各种各样复杂的状态，包括程序里有的(x、y、z)和程序里没有的(Call Stack)，状态快照S1、S2、S3……是系统实现的。Brain部分是我们脑子里的东西，称之为“抽象(Abstract)”，在理解程序正确性的时候，并不一定要关心所有细节，关心这个错误所涉及的状态信息,状态快照S1、S2、S3……是脑子抽象的。Brain部分的S1、S2、S3……序列代表了系统的行为，我脑子里其实是有一个我觉得系统应该干什么事情的东西的，只是说我把它全放到代码里去了，但出问题的时候，强迫我反向把它搞出来。那我如何知道有没有问题或有没有违反什么东西呢？我必须知道Property，必须知道本来期望它要满足什么性质。
 
 形式化方法(Formal Method)的核心就是这个框架，只是说如何形式化。上图中Property的写法是很含糊的、手工的。如何形式化正式地描述呢？什么是x always等于3？什么是执行了Label X一定要执行Label Y呢？这些都是脑子里的描述，如何形式化表达出这些概念呢？同理，如何形式化表达Brain部分的状态、状态之间的关系(S1怎么到S2)？
 
-编程语言也是一种形式化，但它的目标是产生高效的代码，并不是为了让你验证程序的正确性，所以它很复杂。如果想要验证程序的正确性，可以用别的方法，并不一定要用编程语言这么复杂的方法。这里的选择很多，如何定义Property和Abstract决定了很多不同形式化方法的不同道路。还有一个关键点在于，Abstract是一个简化，如果我发现Abstrac违反了property，那么如何可以肯定Implementation一定有同样的问题呢，Implementation要复杂得多。Abstract和Implementation之间是蕴含关系(Implementation => Abstract)，如果Property中关于x、y的论断在Abstract中是正确的，那么在Implementation中一定是正确的。
+编程语言也是一种形式化，但它的目标是产生高效的代码，并不是为了让你验证程序的正确性，所以它很复杂。如果想要验证程序的正确性，可以用别的方法，并不一定要用编程语言这么复杂的方法。这里的选择很多，如何定义Property和Abstract决定了很多不同形式化方法的不同道路。还有一个关键点在于，Abstract是一个简化，如果我发现Abstrac违反了property，那么如何可以肯定Implementation一定有同样的问题呢，因为Implementation要复杂得多。Abstract和Implementation之间是蕴含(Imply)关系(Implementation => Abstract)，如果Property中关于x、y的论断在Abstract中是正确的，那么在Implementation中一定是正确的。
 
 这是一个框架。首先，希望通过一套方法把系统的行为通过状态序列描述出来，状态序列中的状态是提炼出来的，不是所有的，甚至可能包含pc、Call Stack等这些程序中看不见的状态，但很多Bug是隐藏在这些状态中的，不通过这些状态的验证，很难知道问题出在哪里，光看代码看不出来的。然后，希望有一种方法表达这些状态、迁移、属性，而且能够做到Abstract的问题一定是Implementation的问题(保证蕴含关系)，否则发现Abstract有问题但Implementation没问题，就白做了。所有形式化的方法都是解决这个问题，TLA解决得非常优雅。基于这样的认识，并发和非并发就没有区别了。很多形式化方法在解决一个顺序程序问题时做得非常好，但一遇到并发程序就不行了，没法表述了，要换一套方法来解决，TLA则不然，后面会讲到。
 
 上图就是Debug的一个形式化，里面有一些严格的关系，非常重要，要时刻放在心里。
 
+## 2.6 Alan Turing
+An Early Program Proof by Alan Turing
+[https://pdfs.semanticscholar.org/dfd7/34b2de2cbcce6ac07e909011b0ed6ba32b01.pdf](https://pdfs.semanticscholar.org/dfd7/34b2de2cbcce6ac07e909011b0ed6ba32b01.pdf)
+
+![Alan Turing paper fragment](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/alan_turing_paper_fragment.jpg)
+
+Alan Turing在很早以前就写了一篇论文《Checking a Large Routine》，如何检查一个大的例程(Routine)，可以认为是一个过程(Procedure)。如何能够从正确性的方面来检查一个例程呢？一个人去检查例程，为了让他的工作不那么困难，程序员应该定义一些assertion(本质上是对属性的断言)，这些assertion可以单独check，这些assertion合在一起形成了对于正确性的支撑，这些assertion都对就肯定是对的。这样验证程序就会简单很多。这篇论文写得很早，而且思想性很深远，却没有引起任何反响。
+
+计算机科学有两派：计算派和语言派。Alan Turing发明了图灵机，是计算派的创始人，另一个计算派创始人是发明了Lambda Calculus的丘奇。
+
+这篇论文之所以没有广泛流行，是因为Alan Turing在写这篇论文的时候数字都是反着写的，1234写成4321，看起来头疼。Alan Turing早期编程的机器叫Manchester Machine，这个计算机的数字表示全是反的，他很习惯了。
+
+![Manchester computers](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/manchester_computers.jpg)
+
+## 2.7 Robert Floyd & Tony Hoare
+受这篇论文影响的两个人物：Robert Floyd和Tony Hoare，也是两位图灵奖得主。他们是语言学派的，在Turing的思想上发明了Floyed Hoare Logic，用这个逻辑来表达Turing的思想，也因此获得图灵奖，但这不是我们的主题。GO语言的CST模型也是Hoare提出来的。
+
+![Floyd Hoare](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/floyd_hoare.jpg)
+
+## 2.8 Lamport, 1977
+Lamport是1970年开始进入形式化领域的，刚开始跟随Robert Floyd和Tony Hoare，但后面出现了分歧。在分歧之前，他写了一篇文章给ACM杂志。
+
+![Lamport 1977 letter](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_1977_letter.jpg)
+
+大意是说：数学家在发表论文的时候肯定不会说这是我的猜想，光漂亮没用，一定要证明出来为什么是对的。程序写出来根本就不提这回事，只谈设计多么优美，这么来说，程序只是一个猜想，程序不能保证正确性。他非常认可程序一定要检查正确性。
+
+后来出现了分岔，Lamport选择了一条跟Floyd和Hoare完全不同的道路。
+
+![Lamport contention](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_contention.jpg)
+
+分岔还是源于两派：语言派和计算派。Floyd和Hoare发明的Floyd Hoare Logic是基于语言的，语言能描述的东西我才能看得见，如果语言不能描述，这个东西不存在。编程语言里其实没有Call Stack，那这个形式化方法就不存在。好处在于解决问题会非常漂亮，坏处在于会增加很多困难。如果不让看Call Stack，直接形式化推演错误，是非常痛苦的，非常复杂。Lamport是个务实派，他一直在解决工业问题，他觉得不要拘泥于这些东西，关注计算层面的概念，这个概念只要存在就拿过来用，如果它能让自动化验证简单的话就更要用，因为这个事情本来就很难。如果选一个为了解决这个问题而增加难度的方法，得不偿失。
+
+这是一个非常重要的区别，从语言层面的视角，程序的Control State、Call Stack、pc指针语言里没有，就不存在、不能看到，但从计算层面的视角，如果让Control State等能够显式化，那么可以把并发程序、分布式程序、批处理程序、I/O 、Reactive全部统一在一个简单框架。
+
+如果没有Control State、Call Stack、pc指针，但正确性还依赖于它们，又没有显示化表达，就只能通过复杂的观察者去看它们，观察它们的反应推断一个东西，这会带来很大的复杂性。
+
+Lamport说：
+* The fundamental problem facing computer engineers is complexity.
+* Good engineering means making systems as simple as possible.
+* The math needed to describe computer systems is simple.
+* Programming languages are complicated.
+* You don't achieve simplicity by thinking in terms of complicated languages.
+
+如果所选择的描述系统的语言很复杂，肯定不会简单。因为不可能用一个复杂的东西去描述一个很简单的东西，肯定搞复杂了。Lamport认为数学(小学数学、高中的初等代数、本科离散数学、逻辑、集合论等)很简单，编程语言很复杂。走语言派是很困难的，但如果做成，可以做end-to-end的验证，可以从最高层的规格说明到最低层的code统一验证，因此很有吸引力。但Lamport认为，首先这在目前是不现实的，而且目前必要性也不大，因为如果能在高层把算法验证好就已经很好了。他做了一个权衡，牺牲了end-to-end的验证。而且高层可以选的，可以把状态降到CPU、寄存器层面，也可以放到很高的算法、高层的系统设计层面，并不是说，只能做高层，不能做低层。一个真实的系统，用编程语言写完程序后，可以compile成机器代码，做end-to-end的验证，他没有选择这条道路，这也是TLA+伸缩性比较好的原因，没有编程语言复杂，而且可以统一各类系统，不管是并发的、分布式的、Reactive的、I/O、有无副作用的，完全都一样，都可以用同样的公式，只是不同的解释。后面会讲到并发跟顺序没有任何本质区别。
+
+## 2.9 Amir Pnueli, temporal logic, 1977
+TLA的TL是Temporal Logic(时态逻辑)。Amir Pnueli在1977年发明了Temporal Logic(时态逻辑)，为Lamport开创了一条新的道路。
+
+## 2.10 TLA (Tmploral Logic of Action), 1994
+Lamport一直觉得没有必要为了解决问题的工具的正确性而增加额外的复杂性。问题在那儿，解决问题的工具很复杂，忘了问题，这是不对的。但Temporal Logic也很复杂。Lamport一直希望开发一种方法能够给一线程序员使用，Temporal Logic是很难理解的，所以他在这个基础上抛掉Temporal Logic的很多东西。如果仅仅只是想解决Abstract层面的正确性问题，而不考虑Abstract和Implementation之间的直接翻译(但正确性的属性是可以映射的)，那么可以对Temporal Logic做很大的简化，所以Lamport做了TLA，A是Action，用TLA来描述Abstract层面，同样描述Property。这也是TLA的优点，Abstract部分可以认为是设计的行为描述本身，对行为的描述跟对行为的属性的描述是一样的，而且从高层到低层都可以用TLA描述，它们之间的蕴含关系就是逻辑推导关系，统一到一个框架里。
+
+TLA+的Plus是什么意思？每个状态S都有x、y状态，这些称为TLA的静态部分。TLA本身是描述行为，是动态的，每个点上都有一个状态，TLA对这些状态如何定义是不管的，怎么定义都行。Plus是指如何描述静态状态。Lamport在TLA+里选择集合论和一阶逻辑来描述静态状态。
+
+The Temporal Logic of Actions  
+[http://lamport.azurewebsites.net/pubs/lamport-actions.pdf](http://lamport.azurewebsites.net/pubs/lamport-actions.pdf)
+
+Lamport1970年进入形式化领域，1977年开始接触Temporal Logic，到1994年写了《Temporal Logic of Action》论文。Lamport写了两篇TLA的论文，第一篇写完后，过了几年又写了一篇，说第一篇搞错了，现在彻底搞懂了再写一篇。这篇论文写得非常好，建议精读。如果想彻底理解并发控制系统的话，这篇论文是必读的。
+
+![Lamport TLA paper title](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_tla_paper_title.jpg)
+
+Temporal Logic of Action (TLA)是一个逻辑框架，用来描述和推导并发系统，分布式等其他系统也是一样的。用同样的逻辑来表达系统和系统的属性，Debug图中的Abstact部分和Implementation部分都是系统，Property是属性。对系统是否满足一个属性的断言等同于一个系统实现了另外一个系统的断言，后面会举例子。
+
+TLA的语法和语义都很简单，一页纸可以搞定。但TLA并不是逻辑学家的玩具，它非常强大，而且在工业里确实是可以用的，证明它是有实际用途的。
+
+![Lamport TLA paper fragment 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_tla_paper_fragment_1.jpg)
+
+他认为Temporal Logic太复杂，他有同事为了使用Temporal Logic描述一个FIFO的队列，描述了两页纸，完全不能用。现在描述一个FIFO的队列只要几行。Temporal formula时态公式比普通的一阶逻辑要难理解得多，而且对它的推演非常困难。能把逻辑学好是非常困难的，逻辑一不留神就出错，而且错误非常微妙。要选择简单的语言——数学，数学里最简答的就是集合论和一阶逻辑，这样保证推演没什么问题，这样来描述复杂性真的可以做到简单。
+
+![Lamport TLA paper fragment 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_tla_paper_fragment_2.jpg)
+
+这是Lamport的哲学选择，elegance不是我们追求的核心目标(语言派追求elegance)，而是以真实世界算法问题的需要来作为驱动力。严格推理是唯一避免微妙错误的手段。我们想让推理通过底层形式化的手段变得非常简单。
+
+Temporal Logic很复杂，要规避掉，Lamport加了A，A封装了很多细节，不用关系。初衷是解决实际问题，让形式化尽量简单，这样推理也简单了，也实用化。
+
+## 2.11 Examples of Application
+### 2.11.1 Use of Formal Methods at Amazon Web Services
+Use of Formal Methods at Amazon Web Services  
+[http://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf](http://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf)
+
+![Amazon paper fragment 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/amazon_paper_fragement_1.jpg)
+
+这是TLA在工业中的应用实例。第一次在公众视野里出现的大规模应用TLA的企业是亚马逊，源于亚马逊的一篇论文。亚马逊是做云服务的，里面有很多基础设施，并发的分布式系统，非常复杂。系统复杂到如果不用形式化方法质量难以保证，而且重启的代价非常高。亚马逊花了很长时间去找这种方法，后来发现了TLA，非常成功。
+
+![Amazon paper fragment 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/amazon_paper_fragement_2.jpg)
+
+![Amazon paper fragment 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/amazon_paper_fragement_3.jpg)
+
+大部分formal method确实很难，只有逻辑学家和数学家才能看懂，而且只能解决很小的一部分问题，没有伸缩性。但TLA+可以描述整个系统，可以把整个Amazon的Dynamo机器全部描述出来，也可以描述Paxos算法或者一个很小的Euclid算法。
+
+![Amazon paper fragment 4](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/amazon_paper_fragement_4.jpg)
+
+对正确性有把握的情况下，可以大胆优化，只要正确性没有被破坏。代码其实很难改，代码改本身很容易，但代码改了不出错是很难的。如果把正确性当作第一位的话，视角完全不一样。
+
+![Amazon media report](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/amazon_media_report.jpg)
+
+以上是媒体的报道，亚马逊通过这种方法极大地提升了的质量、性能和效率，keep up if you can!
+
+### 2.11.2 A real-time operating system designed using TLA+
+The previous version flew on the Rosetta spacecraft  
+![Rosetta and Philae at comet](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/rosetta_and_philae_at_comet.jpg)
+
+欧洲航天局有一个实时操作系统，原来用C语言写的，后来的新版本里用了TLA+，用TLA+定义Spec，系统做了大量简化，代码量减少了10倍，而且更清楚，更容易保证正确性。写了本书，这本书里专门讲了这个方法。
+
+![Book formal development RTOS](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/book_formal_development_rtos.jpg)
+
+```
+The TLA+ abstraction helped a lot in coming to a much clean architecture.
+
+One of the results was that the code size is about 10x less than the previous version.
+```
+
+引文中提到的“抽象”跟我们平时所说的抽象完全不一样，不是一个维度。引文中提到的“抽象”主要是基于正确性的。
+
+### 2.11.3 Cosmos DB
+[https://techcrunch.com/2017/05/10/with-cosmos-db-microsoft-wants-to-build-one-database-to-rule-them-all/](https://techcrunch.com/2017/05/10/with-cosmos-db-microsoft-wants-to-build-one-database-to-rule-them-all/)
+
+![CosmosDB report title](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/cosmosdb_report_title.jpg)
+
+![CosmosDB report fragment](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/cosmosdb_report_fragment.jpg)
+
+Cosmos DB是微软为下一个时代准备的数据库系统。核心部件全部是用TLA+写的。
+
+### 2.11.4 Good Summary
+![TLA+ good summary](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_good_summary.jpg)
+
+Chris Newcombe是写那篇亚马逊的论文的作者之一，他在Google groups上写了上面的一段话，表达了他用了那么多TLA+后对TLA+的看法。在他的整个职业生涯里，TLA+最有价值的是，改变了他如何工作，给了他一个很强大的工具，在系统设计层面就发现微妙的缺陷，这时系统尚未构建。一般我们编个软件出来，主要验证功能和性能，很少验证正确性。改变了他如何思考，给了他一个强大的框架，构建新的mental-model。揭示出系统设计和正确性之间精确的关系，这个关系非常重要，只有把握住这个关系，才能在后面的实现出问题时快速定位。从一个看上去好像可行的描述(例如设计文档)变成更精确的描述。在软件设计阶段就可以非常精确地把正确性定义出来。
+
+以上是TLA+在工业界比较有代表性的反响。
+
+# 3 CORRECTNESS driven Design
+从正确性来思考设计。用“科学”driven design，以前都是“猜想”driven design。
+
+先来做几个小练习，人脑来做，加深对思路的理解。
+
+Informal Reasoning是非形式化的推理。这个逻辑人能理解，但是计算机不能check。Formal Reasoning是计算机能check。
+
+## 3.1 Insertion Sort
 
 
-
+## 3.2 Coffee Can Problem
 
 
 
