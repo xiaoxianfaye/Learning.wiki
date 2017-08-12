@@ -35,7 +35,7 @@ Happy Learning!
 安装完毕后，确认安装目录中有toolbox.exe文件(Windows系统)，点击确认能正常运行。 
 
 下面两个链接是对Leslie Lamport的两个简短采访：
-* [http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html](http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html)  (Faye：貌似打不开了，可以在优酷上搜索Leslie Lamport)
+* [http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html](http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html)  (Faye：链接貌似失效了，可以在优酷上搜索Leslie Lamport)
 * [https://channel9.msdn.com/Series/Microsoft-Research-Luminaries/Leslie-Lamport-ACM-2014-A-M-Turing-Award-Winner](https://channel9.msdn.com/Series/Microsoft-Research-Luminaries/Leslie-Lamport-ACM-2014-A-M-Turing-Award-Winner)
 
 其中谈到了他的工作对计算机科学的影响，他当前的兴趣所在(如何让人更好地思考)以及他对数学的热爱。
@@ -254,7 +254,7 @@ Use of Formal Methods at Amazon Web Services
 
 ![Amazon media report](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/amazon_media_report.jpg)
 
-以上是媒体的报道，亚马逊通过这种方法极大地提升了的质量、性能和效率，keep up if you can!
+上图是媒体的报道，亚马逊通过这种方法极大地提升了的质量、性能和效率，keep up if you can!
 
 ### 2.11.2 A real-time operating system designed using TLA+
 The previous version flew on the Rosetta spacecraft  
