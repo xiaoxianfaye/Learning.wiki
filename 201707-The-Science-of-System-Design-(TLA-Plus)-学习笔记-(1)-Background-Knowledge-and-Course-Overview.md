@@ -238,6 +238,156 @@ Chris Newcombe是写那篇亚马逊的论文的作者之一，他在Google group
 Informal Reasoning是非形式化的推理。这个逻辑人能理解，但是计算机不能check。Formal Reasoning是计算机能check。
 
 ## 2.1 Insertion Sort
+插入排序，每一步都将一个待排数据按其大小插入到已经排序的数据中的适当位置，直到全部插入完毕。 
 
+一个插入排序的实例：  
+![Insertion sort instance](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/insertion_sort_instance.jpg)
+
+插入排序算法如下(图中是伪码)：  
+![Insertion sort algorithm](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/insertion_sort_algorithm.jpg)
+
+插入排序Python代码如下：  
+```python
+def sort(nums):
+    for j in range(1, len(nums)):
+        curnum = nums[j]
+        i = j - 1
+        while i >= 0 and nums[i] > curnum:
+            nums[i + 1] = nums[i]
+            i = i - 1
+        nums[i + 1] = curnum
+    return nums
+
+def test():
+    assert [1, 2, 3, 4, 5, 6] == sort([5, 2, 4, 6, 1, 3])
+
+    print 'test ok'
+
+if __name__ == '__main__':
+    test()
+```
+
+为什么算法这样写出来是对的？如果出现了Bug怎么查？要查Bug首先要知道Property。加个断点看一下A，i以前的肯定是有序的，这就是Property，无序肯定就错了。
+
+把算法中的循环拆成一个序列 (这里i从0开始)：  
+```
+S0([5 2 4 6 1 3], i=0) --> S1([2 5 4 6 1 3], i=1) --> S2([2 4 5 6 1 3], i=2) --> …… --> S6([1 2 3 4 5 6], i=6)
+```
+
+这个属性可以描述为：对序列中的任何一个状态Si，A[0]到A[i-1]都是有序的。这是一个更加准确的描述。最终我们希望，i等于6的时候就结束了，此时A是排好序的，即：i=6蕴含着isSorted(A)，可以表达为下面的公式：  
+```
+i=6 => isSorted(A)
+```
+
+前面讲到，对于S0到S6序列中的任何一个状态Si，都可以肯定地说A[0]到A[i-1]都是有序的，这是不变性。最终想证明上面的公式，能证明吗？
+
+用数学归纳法可以证明。当i=0的时候，A只有一个元素A[0]，假设i=k的时候A[0]到A[k-1]是有序的，当i=k+1的时候，根据插入算法，A[k+1]前面的元素都会移动到合适的位置，A[0]到A[k]也是有序的，因此可以证明不变性蕴含了公式，通过不变性可以推导出公式。
+
+这个不变性是一个“Inductive Invariant(归纳不变性)”。在序列的初始状态S0不变性为真，任给一个S(k)，S(k+1)不变性也为真，那么这个属性称为Inductive Invariant(归纳不变性)。
+
+我们在理解一个算法时，这是非常重要的一个思想，是根本性的。通过Inductive Invariant可以推导出最终结论(属性)。程序的结果对不对，看属性是否满足就可以了。可以换种算法，例如Quick Sort(快速排序)，最终结论也是对的，但Inductive Invariant不一样。
+
+TLA+为什么是对的，为什么能解决问题，Inductive Invariant是最核心的。
+
+前面的描述很松散，用了很多话来描述，其实可以用公式来描述，可以用一个公式表达前面说的那么多话。
+
+![correctness_proof_by_loop_Invariant](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/correctness_proof_by_loop_Invariant.jpg)
+
+上图还是算法层面的，前面讲的层面更接近于TLA。Loop Invariant看到的还是loop，还是语言的构造，是浅层次的看法。前面讲的状态序列、Inductive Invariant是更深层次的看法，更准确。
 
 ## 2.2 Coffee Can Problem
+![Programming pearls 2nd cover](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/programming_pearls_2nd_cover.jpg)
+
+COLUMN 4: **WRITING CORRECT PROGRAMS**
+
+这本书的第4节有一个练习题，题目来自于《The Science of Programming》，一本强烈推荐的书：  
+![The science of programming cover](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/the_science_of_programming_cover.jpg)
+
+这本书的作者直言不讳地说，我们的软件开发目前还处于科学前的启蒙时代，离科学还有一定的距离。这本书提出一种方法：Proof Driven Design，编程的时候一定要以“证明正确”为导向来写程序。
+
+![Coffee can problem](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/coffee_can_problem.jpg)
+
+![Coffee can problem Chinese](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/coffee_can_problem_chinese.jpg)
+
+首先，这个过程肯定会结束，因为无论哪种方式，每次罐子里豆子的数目都会减少一个，在豆子个数有限的情况下肯定能结束。
+
+再来看一下，罐子里最后剩下的豆子的颜色和罐子里原始的黑豆白豆的关系。白豆个数是奇数，剩下白豆；白豆个数是偶数，剩下黑豆。从数学的奇偶关系，更简洁的表达是：最终剩下白豆的奇偶性和原始白豆的奇偶性一样，白豆的奇偶性保持不变。
+
+思考觉得困难的时候，不要喊停，坚持下去。
+
+为什么会有这个结果？  
+Inductive Invarient：每一步，白豆的奇偶性保持不变。
+```
+bb: b-1，w 0
+ww: b+1, w-2
+bw: b-1, w 0
+
+b: black bean, w: white bean
+```
+
+以“w=3 b=2”为例，把行为序列画出来，用状态思考：
+```
+     2w       wb       2b       wb
+ S0 ----> S1 ----> S2 ----> S3 ----> S4
+w  b     w  b     w  b     w  b     w  b
+3  2     1  3     1  2     1  1     1  0
+     wb       2b       wb
+    ---->    ---->    ---->
+     2b
+    ---->
+      3        2        2        1
+
+最下面的一排数字是状态迁移可能性总数。
+```
+
+如果把整幅图全部画完，涵盖了“w=3 b=2”的全部可能性，称为“w=3 b=2”取豆行为的完整图示描述。
+
+S0到S1为什么有三种可能？  
+什么情况下可以取两个黑豆？b≥2。什么情况下可以取两个白豆？w≥2。什么情况下可以取一个白豆一个黑豆？w≥1 and b≥1。S0到S1的变迁有几种可能就是三个条件决定的。这都是很明确的数学公式，只要通过某种方法把这些显式化地表达出来，就可以通过一个公式把取豆的行为完全表达出来。取豆行为是公式的实例化。
+
+为什么白球的奇偶性是不变的？  
+再强调一下Inductive Invariant(白豆的奇偶性不变)的概念：
+* 如果这个Invariant对于初始状态为真
+  剩的白豆就是原始的白豆，奇偶性肯定一样。
+* 且对于任何一个Si，Invariant也为真
+  任何一个Si，白豆的奇偶性跟初始状态一样。
+
+一般化一下，w=M、b=N，Inductive Invariant(白豆的奇偶性不变)：
+* S0状态下，白豆的个数为M，奇偶性跟M肯定一样，Invariant为真
+* 假设对于某个Si，Invariant为真，即Si状态下白豆的奇偶性和M一样，从Si到Si+1有3种可能性：2b、2w、wb，只要判断一下这3种情况下Invariant是否也为真：
+```
+bb: b-1，w 0
+ww: b+1, w-2
+bw: b-1, w 0
+```
+从Si到Si+1，白豆个数要么不变、要么减2，奇偶性确实没变，Invariant也为真。
+
+通过数学归纳法证明了：白豆的奇偶性在所有状态下都保持不变。
+
+用一种方式把行为序列描述出来，把属性用数学公式表达出来，就可以检验了，对整个行为断言，肯定知道是对的。而且只有知道了归纳不变性(Inductive Invariant)，才能真正读懂程序。
+
+假设在任何一个状态Si下，白豆个数为Wi，用下面的数学公式可以表达这个Inductive Invariant：两个数M和Wi的奇偶性一样(两者之差一定是偶数)。
+```
+(M - Wi) % 2 == 0
+```
+
+Faye：证明一下：
+* 当M为奇数，可以表达为2m+1，当Wi为奇数，可以表达为2w+1，M-Wi=2(m-w)，肯定能被2整除，公式成立；
+* 当M为偶数，可以表达为2m，当Wi为偶数，可以表达为2w，M-Wi=2(m-w)，肯定能被2整除，公式成立。
+
+* 当M为奇数，可以表达为2m+1，当Wi为偶数，可以表达为2w，M-Wi=2(m-w)+1，肯定不能被2整数，公式不成立；
+* 当M为偶数，可以表达为2m，当Wi为奇数，可以表达为2w+1，M-Wi=2(m-w)-1，肯定不能被2整数，公式不成立。
+
+所以这个公式是可以表达这个Inductive Invariant的。
+
+这是TLA+里最本质、最朴素、最核心的思想。后面的工作在于如何用一个公式来表达那么多复杂的系统。
+
+《The Science of Programming》书里的很多方法适用于小段代码、小模块或小算法等(in the small)，在实现层面如何写出好程序。而TLA+适用于大范围、高层设计，只关心核心属性，不考虑实现。
+
+## 2.3 Teaching Concurrency
+
+
+
+
+
+
