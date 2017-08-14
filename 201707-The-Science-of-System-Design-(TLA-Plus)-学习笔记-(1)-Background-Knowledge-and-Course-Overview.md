@@ -149,7 +149,7 @@ Lamport说：
 ## 1.9 Amir Pnueli, temporal logic, 1977
 TLA的TL是Temporal Logic(时态逻辑)。Amir Pnueli在1977年发明了Temporal Logic(时态逻辑)，为Lamport开创了一条新的道路。
 
-## 1.10 TLA (Tmploral Logic of Action), 1994
+## 1.10 TLA (Temporal Logic of Action), 1994
 Lamport一直觉得没有必要为了解决问题的工具的正确性而增加额外的复杂性。问题在那儿，解决问题的工具很复杂，忘了问题，这是不对的。但Temporal Logic也很复杂。Lamport一直希望开发一种方法能够给一线程序员使用，Temporal Logic是很难理解的，所以他在这个基础上抛掉Temporal Logic的很多东西。如果仅仅只是想解决Abstract层面的正确性问题，而不考虑Abstract和Implementation之间的直接翻译(但正确性的属性是可以映射的)，那么可以对Temporal Logic做很大的简化，所以Lamport做了TLA，A是Action，用TLA来描述Abstract层面，同样描述Property。这也是TLA的优点，Abstract部分可以认为是设计的行为描述本身，对行为的描述跟对行为的属性的描述是一样的，而且从高层到低层都可以用TLA描述，它们之间的蕴含关系就是逻辑推导关系，统一到一个框架里。
 
 TLA+的Plus是什么意思？每个状态S都有x、y状态，这些称为TLA的静态部分。TLA本身是描述行为，是动态的，每个点上都有一个状态，TLA对这些状态如何定义是不管的，怎么定义都行。Plus是指如何描述静态状态。Lamport在TLA+里选择集合论和一阶逻辑来描述静态状态。
@@ -175,7 +175,7 @@ TLA的语法和语义都很简单，一页纸可以搞定。但TLA并不是逻�
 
 Temporal Logic很复杂，要规避掉，Lamport加了A，A封装了很多细节，不用关系。初衷是解决实际问题，让形式化尽量简单，这样推理也简单了，也实用化。
 
-## 1.11 Examples of Application
+## 1.11 Examples of TLA+ Application
 ### 1.11.1 Use of Formal Methods at Amazon Web Services
 Use of Formal Methods at Amazon Web Services  
 [http://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf](http://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf)

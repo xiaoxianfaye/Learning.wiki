@@ -56,7 +56,7 @@ TODO 待整理补充
 根据授课内容，整理出本次课程的学习笔记。
 
 # 1 Backgroud Knowledge & Course Overview
-这部分内容比较多，单独整理为  
+详见
 [201707 The Science of System Design (TLA Plus) 学习笔记 (1) Background Knowledge and Course Overview](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Background-Knowledge-and-Course-Overview)。
 
 ----------------------------------------------------
