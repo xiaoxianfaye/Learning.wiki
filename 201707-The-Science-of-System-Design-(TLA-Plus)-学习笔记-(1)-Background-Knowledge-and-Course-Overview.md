@@ -95,7 +95,7 @@ On the Proof of Correctness of a Calendar Program
 
 形式化方法(Formal Method)的核心就是这个框架，只是说如何形式化。上图中Property的写法是很含糊的、手工的。如何形式化正式地描述呢？什么是x always等于3？什么是执行了Label X一定要执行Label Y呢？这些都是脑子里的描述，如何形式化表达出这些概念呢？同理，如何形式化表达Brain部分的状态、状态之间的关系(S1怎么到S2)？
 
-编程语言也是一种形式化，但它的目标是产生高效的代码，并不是为了让你验证程序的正确性，所以它很复杂。如果想要验证程序的正确性，可以用别的方法，并不一定要用编程语言这么复杂的方法。这里的选择很多，如何定义Property和Abstract决定了很多不同形式化方法的不同道路。还有一个关键点在于，Abstract是一个简化，如果我发现Abstrac违反了property，那么如何可以肯定Implementation一定有同样的问题呢，因为Implementation要复杂得多。Abstract和Implementation之间是蕴含(Imply)关系(Implementation => Abstract)，如果Property中关于x、y的论断在Abstract中是正确的，那么在Implementation中一定是正确的。
+编程语言也是一种形式化，但它的目标是产生高效的代码，并不是为了让你验证程序的正确性，所以它很复杂。如果想要验证程序的正确性，可以用别的方法，并不一定要用编程语言这么复杂的方法。这里的选择很多，如何定义Property和Abstract决定了很多不同形式化方法的不同道路。还有一个关键点在于，Abstract是一个简化，如果我发现Abstract违反了property，那么如何可以肯定Implementation一定有同样的问题呢，因为Implementation要复杂得多。Abstract和Implementation之间是蕴含(Imply)关系(Implementation => Abstract)，如果Property中关于x、y的论断在Abstract中是正确的，那么在Implementation中一定是正确的。
 
 这是一个框架。首先，希望通过一套方法把系统的行为通过状态序列描述出来，状态序列中的状态是提炼出来的，不是所有的，甚至可能包含pc、Call Stack等这些程序中看不见的状态，但很多Bug是隐藏在这些状态中的，不通过这些状态的验证，很难知道问题出在哪里，光看代码看不出来的。然后，希望有一种方法表达这些状态、迁移、属性，而且能够做到Abstract的问题一定是Implementation的问题(保证蕴含关系)，否则发现Abstract有问题但Implementation没问题，就白做了。所有形式化的方法都是解决这个问题，TLA解决得非常优雅。基于这样的认识，并发和非并发就没有区别了。很多形式化方法在解决一个顺序程序问题时做得非常好，但一遇到并发程序就不行了，没法表述了，要换一套方法来解决，TLA则不然，后面会讲到。
 
@@ -271,7 +271,8 @@ if __name__ == '__main__':
 
 把算法中的循环拆成一个序列 (这里i从0开始)：  
 ```
-S0([5 2 4 6 1 3], i=0) --> S1([2 5 4 6 1 3], i=1) --> S2([2 4 5 6 1 3], i=2) --> …… --> S6([1 2 3 4 5 6], i=6)
+S0([5 2 4 6 1 3], i=0) --> S1([2 5 4 6 1 3], i=1) --> S2([2 4 5 6 1 3], i=2) 
+--> …… --> S6([1 2 3 4 5 6], i=6)
 ```
 
 这个属性可以描述为：对序列中的任何一个状态Si，A[0]到A[i-1]都是有序的。这是一个更加准确的描述。最终我们希望，i等于6的时候就结束了，此时A是排好序的，即：i=6蕴含着isSorted(A)，可以表达为下面的公式：  
@@ -283,7 +284,7 @@ i=6 => isSorted(A)
 
 用数学归纳法可以证明。当i=0的时候，A只有一个元素A[0]，假设i=k的时候A[0]到A[k-1]是有序的，当i=k+1的时候，根据插入算法，A[k+1]前面的元素都会移动到合适的位置，A[0]到A[k]也是有序的，因此可以证明不变性蕴含了公式，通过不变性可以推导出公式。
 
-这个不变性是一个“Inductive Invariant(归纳不变性)”。在序列的初始状态S0不变性为真，任给一个S(k)，S(k+1)不变性也为真，那么这个属性称为Inductive Invariant(归纳不变性)。
+这个不变性是一个“Inductive Invariant(归纳不变性)”。在序列的初始状态S0不变性为真，任给一个Sk，Sk+1不变性也为真，那么这个属性称为Inductive Invariant(归纳不变性)。
 
 我们在理解一个算法时，这是非常重要的一个思想，是根本性的。通过Inductive Invariant可以推导出最终结论(属性)。程序的结果对不对，看属性是否满足就可以了。可以换种算法，例如Quick Sort(快速排序)，最终结论也是对的，但Inductive Invariant不一样。
 
@@ -374,7 +375,6 @@ bw: b-1, w 0
 Faye：证明一下：
 * 当M为奇数，可以表达为2m+1，当Wi为奇数，可以表达为2w+1，M-Wi=2(m-w)，肯定能被2整除，公式成立；
 * 当M为偶数，可以表达为2m，当Wi为偶数，可以表达为2w，M-Wi=2(m-w)，肯定能被2整除，公式成立。
-
 * 当M为奇数，可以表达为2m+1，当Wi为偶数，可以表达为2w，M-Wi=2(m-w)+1，肯定不能被2整数，公式不成立；
 * 当M为偶数，可以表达为2m，当Wi为奇数，可以表达为2w+1，M-Wi=2(m-w)-1，肯定不能被2整数，公式不成立。
 
@@ -385,6 +385,56 @@ Faye：证明一下：
 《The Science of Programming》书里的很多方法适用于小段代码、小模块或小算法等(in the small)，在实现层面如何写出好程序。而TLA+适用于大范围、高层设计，只关心核心属性，不考虑实现。
 
 ## 2.3 Teaching Concurrency
+通过这个例子对并发会有更深的理解。
+
+[http://lamport.azurewebsites.net/pubs/teaching-concurrency.pdf](http://lamport.azurewebsites.net/pubs/teaching-concurrency.pdf)
+
+![Lamport teaching concurrency title](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_teaching_concurrency_title.jpg)
+
+![Lamport teaching concurrency abstract](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_teaching_concurrency_abstract.jpg)
+
+这篇论文是Lamport在2009年写的。写这篇论文的初衷是一位杂志编辑邀请Lamport写一篇文章投稿到SIGACT News，因为很多并发的基础研究都是Lamport提出来的，请Lamport讲一讲如何教授Concurrency，并且建议不要写得过于细节，从高层讲讲让学习者能够Thinking Clearly，什么是Thinking Clearly，如何达到这个目标。论文写得非常好，推荐阅读。
+
+![Lamport teaching concurrency fragment 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_teaching_concurrency_fragment_1.jpg)
+
+不变性(invariance)是理解并发系统的关键，但很少有工程师或计算机科学家学到用不变量(invariant)思考。他举了一个简单的例子。
+
+
+
+
+
+----------------------
+并发性是理解并发系统的关键。
+
+读x和写y是atomic操作，不会被打断。
+
+Property：当每个进程stop的时候，肯定有一个y[i]等于1。
+
+一个进程只跟该进程当前状态有关，跟前面的进程无关。
+
+找到一个Inductive Invarience，而且可以证明。
+
+Inductive Invarience
+
+第一步：如何把问题变成状态序列
+n=1时，状态序列是什么
+n=2时，状态序列是什么
+
+n=1时，
+n=2时，Note P4
+
+所谓的并发、不确定性在本质上是一样的，只是看如何解释。
+
+并发是一种幻觉。
+
+对于不确定性的描述，可以用公式精确描述涵盖。
+
+用一种逻辑涵盖了所有系统。
+
+Debug时关心的是正确性问题。不关心实现语言、设计模式等。
+
+
+
 
 
 
