@@ -70,7 +70,7 @@ On the Proof of Correctness of a Calendar Program
 
 这篇论文是Lamport在1979年写的，证明一个日历程序的正确性。很多编程语言编程方法被鼓吹得怎么好怎么好，感觉好像这些方法能够自动产生好的程序。其实不然。有一个算法设计，如何对它进行推导推理，证明它是正确的？这些方法是做不到的。“结构化编程”也不会让欧几里得发现他的算法。Lamport并不是否认这些方法，软件工程有很多维度，软件正确性或者说如何表达软件系统想干什么跟如何更加清晰地组织代码、更加高效地组织团队是正交的，是两件事情，不能混为一谈。好的设计方法、好的语言是不是能提高正确性呢？其实两者并没有本质的联系。
 
-(Faye：But，我在这篇论文里并未找到这段话？)
+【Faye】But，我在这篇论文里并未找到这段话？
 
 ## 1.5 The Art of Debugging
 关于正确性，我们其实很少正式地去思考这个问题，做一些Design Review、Code Review和测试来保证。但是如果系统已经开始运行，出问题了怎么办？最有效的方法是调试(Debug)。调试工具的强大是我们喜欢的，那我们是怎么调试的呢？对这个问题的深入思考，可以得到此课程主题的框架。
@@ -230,14 +230,14 @@ Chris Newcombe是写那篇亚马逊的论文的作者之一，他在Google group
 
 以上是TLA+在工业界比较有代表性的反响。
 
-# 2 CORRECTNESS driven Design
+## 1.12 CORRECTNESS driven Design
 从正确性来思考设计。用“科学”driven design，以前都是“猜想”driven design。
 
 先来做几个小练习，人脑来做，加深对思路的理解。
 
 Informal Reasoning是非形式化的推理。这个逻辑人能理解，但是计算机不能check。Formal Reasoning是计算机能check。
 
-## 2.1 Insertion Sort
+### 1.12.1 Insertion Sort
 插入排序，每一步都将一个待排数据按其大小插入到已经排序的数据中的适当位置，直到全部插入完毕。 
 
 一个插入排序的实例：  
@@ -296,7 +296,7 @@ TLA+为什么是对的，为什么能解决问题，Inductive Invariant是最核
 
 上图还是算法层面的，前面讲的层面更接近于TLA。Loop Invariant看到的还是loop，还是语言的构造，是浅层次的看法。前面讲的状态序列、Inductive Invariant是更深层次的看法，更准确。
 
-## 2.2 Coffee Can Problem
+### 1.12.2 Coffee Can Problem
 ![Programming pearls 2nd cover](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/programming_pearls_2nd_cover.jpg)
 
 COLUMN 4: **WRITING CORRECT PROGRAMS**
@@ -372,7 +372,7 @@ bw: b-1, w 0
 (M - Wi) % 2 == 0
 ```
 
-Faye：证明一下：
+【Faye】证明一下：
 * 当M为奇数，可以表达为2m+1，当Wi为奇数，可以表达为2w+1，M-Wi=2(m-w)，肯定能被2整除，公式成立；
 * 当M为偶数，可以表达为2m，当Wi为偶数，可以表达为2w，M-Wi=2(m-w)，肯定能被2整除，公式成立。
 * 当M为奇数，可以表达为2m+1，当Wi为偶数，可以表达为2w，M-Wi=2(m-w)+1，肯定不能被2整数，公式不成立；
@@ -384,7 +384,7 @@ Faye：证明一下：
 
 《The Science of Programming》书里的很多方法适用于小段代码、小模块或小算法等(in the small)，在实现层面如何写出好程序。而TLA+适用于大范围、高层设计，只关心核心属性，不考虑实现。
 
-## 2.3 Teaching Concurrency
+### 1.12.3 Teaching Concurrency
 通过这个例子对并发会有更深的理解。
 
 [http://lamport.azurewebsites.net/pubs/teaching-concurrency.pdf](http://lamport.azurewebsites.net/pubs/teaching-concurrency.pdf)
@@ -399,45 +399,201 @@ Faye：证明一下：
 
 不变性(invariance)是理解并发系统的关键，但很少有工程师或计算机科学家学到用不变量(invariant)思考。他举了一个简单的例子。
 
+![Teaching concurrency example](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/teaching_concurrency_example.jpg)
+
+有N个进程(并发体)，编号为0~N-1，编号为0的进程称为P0，其他进程同理，它们组成一个环。每个进程有数据区x和y，初始值均为0。进程P0把X0写为1，进程P1把X1写为1，进程P1把前一个进程P0的X0读出来写入Y1，进程P0把前一个进程Pn-1的Xn-1读出来写入Y0。“x[(i - 1) mod N]”只是一种记法，表示当i=0的时候，读Xn-1，当i=1的时候，读X0。读写x或y是原子atomic操作。
+
+这个算法满足Property：当每个进程都stop的时候，肯定有一个进程的Y等于1。类似于前面插入排序算法的属性：当i=6的时候，A肯定是排过序的。类似于Coffee Can Problem问题的属性：当取豆结束的时候，白豆的奇偶性肯定保持不变。这个属性肯定成立，因为总有一个最后的结束，总有一个进程在其他进程之后结束，最后一个进程肯定把y写为1。
+
+【Faye】如果最后一个进程Pi写Yi时从Pi-1读取到的的Xi为0，说明Pi-1的执行落在Pi后面了，Pi就不是最后一个进程了。
+
+但问题在于，满足这个属性并不是因为它是最后一个写Y的进程，而是因为它满足一个Inductive Invariant。
+
+一个进程做什么只跟该进程的当前状态有关，跟那些在它之前进行写操作的进程无关。这是非常重要的一个观点。所以这个算法之所以满足这个属性，是因为它维持了一个Inductive Invariant。把过程表达成一个状态序列，找到一个Inductive Invariant，并证明Inductive Invariant蕴含/可以推导出结论Property。
+
+**重要框架**  
+把问题(顺序、并发、Reactive、I/O)变成状态序列，选择状态，基于此找出Inductive Invariant，让Inductive Invariant蕴含正确结果，就可以保证这个结果是正确的。
+
+Step 1：把问题变成状态序列
+思考这个问题的时候，可以把N缩小。N=1时，状态序列是什么，状态序列里的每个状态有哪些状态；N=2时，状态序列是什么。
+
+当N=1时，就是顺序程序。分别在“x[i]...”行、“y[i]...”行和“y[i]...”下一行加断点：
+```
+S0   S1   S2
+X=0  X=1  X=1
+Y=0  Y=0  Y=1
+```
+
+当N=2时，是两个进程的并发程序，会交错执行，不能加断点了，只能加日志了。假设Log是一个公共服务，Log本身不存在并发问题。日志打印进程号、X和Y的值。分别在“x[i]...”的上一行、“x[i]...”的下一行和“y[i]...”的下一行加日志，每个进程都把自己的进程号、x和y在三个地方打印出来：
+```
+log(Pi S0: x y)
+x[i] := 1
+log(Pi S1: x y)
+y[i] := x[(i-1) mod N]
+log(Pi S2: x y)
+```
+
+为了方便说明，作如下记号约定，日志打印出来会有几种情况？
+```
+P0A: x[0] = 1       P1A: x[1] = 1
+P0B: y[0] = x[1]    P1B: y[1] = x[0]
+```
+
+并发其实就是组合。并发的复杂性也在于此，这么简单的程序，组合情况都不容易想清楚。而且Log不一定能打印出所有情况，因为Log打印出的序列跟当前并发平台的调度有关。
+
+【Faye】我自己的计算过程如下：
+* 注意事件顺序决定了P0A一定要在P0B前，P1A一定要在P1B前。
+* 一共四个位置，第一个位置只能是P0A或P1A，对于P0A和P1A来说，剩下三个位置的组合情况是相似的。
+* 以第一个位置为P0A为例，第二个位置只可能为P0B或P1A，不可能为P1B。
+    - 第二个位置为P0B时，第三、第四个位置只能为P1A、P1B，1种
+    - 第二个位置为P1A时，第三、第四个位置可能为P0B、P1B或P1B、P0B，2种
+    - 共3种组合
+* 同理，第一个位置为P1A时，也有3种组合。
+* 一共是6种组合。
+
+这个并发程序的行为就是这6种序列：
+```
+P0A P0B P1A P1B
+P0A P1A P0B P1B
+P0A P1A P1B P0B
+P1A P1B P0A P0B
+P1A P0A P1B P0B
+P1A P0A P0B P1B
+```
+
+并发程序之所以难写，是因为在代码层面上很难看出这些序列，很难像上面那样思考问题。
+
+如何把这6种行为序列通过一个公式描述出来呢？
+* 在插入排序问题中，S0就是数组A，在取豆问题中，S0是M、N。在这个并发问题里，S0有两个，P0A和P1A，S0是一个集合(P0A, P1A)。
+* 每个状态点x和y都有值。
+```
+P0A(x0=1 y0=0) P0B(x0=1 y0=0) P1A(x1=1 y1=0) P1B(x1=1 y1=1)
+P0A(x0=1 y0=0) P1A(x1=1 y1=0) P0B(x0=1 y0=1) P1B(x1=1 y1=1)
+P0A(x0=1 y0=0) P1A(x1=1 y1=0) P1B(x1=1 y1=1) P0B(x0=1 y0=1)
+P1A(x1=1 y1=0) P1B(x1=1 y1=0) P0A(x0=1 y0=0) P0B(x0=1 y0=1)
+P1A(x1=1 y1=0) P0A(x0=1 y0=0) P1B(x1=1 y1=1) P0B(x0=1 y0=1)
+P1A(x1=1 y1=0) P0A(x0=1 y0=0) P0B(x0=1 y0=1) P1B(x1=1 y1=1)
+```
+
+在这些序列里找出Inductive Invariant，能够证明属性满足。首先要能够表达出来。TLA里的TL里很核心的一部分内容就是如何表达一个并发系统。代码里看到的并发系统是一种实现，看不到行为，更别谈属性。我们希望通过高层的描述能够把并发系统最本质的序列表达出来，而且能够清晰地定义属性，如果属性满足了就肯定是对的。
+
+S0是一个集合(P0A, P1A)，S1也是一个集合(P0B, P1A, P1B, P0A)，为什么S0和S1有这样的关系？而且S1的四种行为都可能发生，在某种特定的调度器上可能是这种序列，换一个调度器可能是那种序列，但我们要保证不管哪种序列都是对的。这也是并发程序为何困难的原因。如果我们能够把序列的模型表达出来，能够把S0和S1之间的关系定义出来，就可以穷尽S0到S1的所有变迁，去验证并发属性，称之为“Module Check”。在测试环境下是很难复现的，因为无法穷尽所有的序列。
+
+把序列定义出来，指明S0到S1的条件(这个条件是数学公式)，就可以涵盖所有序列，去验证属性，这称之为“Module Check”(不是证明)，再辅之以Inductive Invariant来证明，甚至可以用形式化的证明系统来证明。
+
+后面会继续讲这道题。
+
+并发程序和取豆程序有什么相似点？取豆程序不是并发的。P0A后面有3种可能，取豆也有最多3种可能，都是“或”的关系，感觉很像。并发是一种幻觉。所有的并发、不确定性在本质上都是一样的，本质上是一类公式，只是看如何解释，可以解释为取豆，也可以解释为并发程序。本质上一样的，都是可能满足一些条件，无论什么分支都可以走，满足一些属性。TLA就是通过这种方法完美地把顺序、并发、分布式、Reactive、I/O程序统一起来，用一种逻辑涵盖了所有系统，不管是哪一种，都是对不确定性的描述，而且可以用精确的数学公式涵盖。所谓的不确定性，无非就是或、或、或。
+
+## 1.13 Summary
+在上述内容中，将Debug时的状态和思考跟形式化之间建立关联，把原来手工做的事情形式化、自动化。Debug时关心的是正确性问题，Debug时肯定不关心实现语言、范式、设计模式等，关心每个点的状态变化和属性。
+
+有一点，用Erlang和Haskell写并发程序肯定比用C/C++写可靠一些。我们讲的是本质复杂性，而不是偶然复杂性。Erlang在并发和分布式系统上肯定能减少很多偶然复杂性。但问题固有的本质复杂性，Erlang也帮你解决不了。
+
+## 1.14 What is a COMPUTATION?
+基于上述认识，回到一个最原始的话题————什么是一个计算？对这个问题的不同理解导出了完全不同的道路，并不是说哪个更好，只是说在一个诉求上，哪个更实用、更有效，也不会永远都好。在想实用化、有伸缩性、低层高层都能应用、不那么复杂的上下文中，哪个更容易得到正确的结论。
+
+什么是一个计算？从这个话题展开，正式进入TLA，你会发现TLA里的东西跟前面讲的内容完全可以对应上，就非常好理解了。
+
+或者换一个问题，如何描述一个计算？这个问题先放一放。
+
+Computation and State Machines  
+[http://lamport.azurewebsites.net/pubs/state-machine.pdf](http://lamport.azurewebsites.net/pubs/state-machine.pdf)
+
+![Lamport computation and state machines paper title](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_title.jpg)
+
+这篇论文写得非常非常好，一定要看。这篇论文看完之后，再去看Paxos，理解会大不相同。这篇论文包含了一个非常重要的思想：为什么提炼出来的抽象状态，它只要是正确的，就能够证明下面的实现是正确的。这一步很重要，必须要严格证明。
+
+![Lamport computation and state machines paper preface](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_preface.jpg)
+
+在计算机科学里强调语言，这让Lamport很困扰。这种强调造成的结果是程序员是一个C++专家但他们不知道如何把程序该干什么表达出来，只是用C++表达，这只是实现，程序该干什么都淹没在程序细节里。程序应该干什么是更高层的表达。设计文档是不严格的。计算机科学领域典型的回复是：除了C++以外，程序员还需要各种正确的编程/规范/开发语言。工业界典型的回复是：程序员需要更好的调试工具。如果调试器足够好，一只猴子在键盘旁边也能自动找到代码中的错误。
+
+Lamport认为写出更好程序的最好方法是Think better。前面讲的三个例子，就是Think better，把含糊的东西表达清楚。思考并不是玩弄语言的能力，而是玩弄概念的能力。计算机科学有很多概念，语言只是概念的一种表达，并不是概念本身。那么为什么不直接去研究概念而是研究语言呢？要想得更清楚，要思考概念等更基本、更本质的东西。语言会塑造思考，语言是双刃剑，一方面语言好一点思考得好一点，另一方面语言也会限制思考境界，跨过语言边界，很多东西就不重要了。那么如何能够不被语言干扰？
+
+
+---------------------------------------------
 
 
 
+Preface
 
-----------------------
-并发性是理解并发系统的关键。
+用数学表达，不要再发明语言表达了。
 
-读x和写y是atomic操作，不会被打断。
+每一个可以计算的实体都可以表达为一个状态机。
 
-Property：当每个进程stop的时候，肯定有一个y[i]等于1。
+正确性和代码的清晰组织是正交的。
 
-一个进程只跟该进程当前状态有关，跟前面的进程无关。
+#### 2.1.4.2 Computation
 
-找到一个Inductive Invarience，而且可以证明。
+沃尔夫综合症：混淆了语言和现实
 
-Inductive Invarience
+State machine
 
-第一步：如何把问题变成状态序列
-n=1时，状态序列是什么
-n=2时，状态序列是什么
+bean
 
-n=1时，
-n=2时，Note P4
+所有行为、状态都已经存在了。写出一个条件，把期望的状态过滤出来。
 
-所谓的并发、不确定性在本质上是一样的，只是看如何解释。
+等号就是数学上的等号，不是赋值，是boolean过滤。
 
-并发是一种幻觉。
+从整个宇宙行为里把我想要的行为过滤出来，而不是行为不存在、定义出来。
+达到完美容纳不确定性的目的。
 
-对于不确定性的描述，可以用公式精确描述涵盖。
-
-用一种逻辑涵盖了所有系统。
-
-Debug时关心的是正确性问题。不关心实现语言、设计模式等。
+宇宙蕴含了一些可能，我们找出我们需要的。
 
 
+#### 2.1.4.3 Specifying a State Machine
+
+常微分方程描述动态连续系统
+
+TLA+：等同于解决动态离散系统的常微分方程
 
 
+X' = X + 1 这是一个Relation
+
+S X = 0
+0 1 2 3 4 满足R
+0 1 4 。。。不满足R
+
+factorial
 
 
+#### 2.1.4.4 State Machine in Action
 
+X： loop P; C endloop
 
+Init P
+PC = 0 P
+PC = 1 C
 
+PC：控制状态，隐含的
+
+Note P5
+
+两阶段握手协议
+
+理解一个系统最好的方法是，举个简单例子把序列写出来。
+
+Note P6
+
+如果能够证明y是x的实现，就是说，x上满足的，y上一定满足。
+x就是y的抽象。就可以通过证明x是对的，y是对的。
+问题在于，如何证明y的行为都是x的行为。
+
+y的所有行为的集合是x的子集。x的属性，y肯定满足。
+
+refinement：精细化
+
+抽象和实现，层次越高，确定性越多。越低，不确定性越多
+
+通过一个公式描述一种或多种不确定的状态行为。
+
+Y => X Imply Y的所有行为都是X的行为。
+
+Note：P7
+
+Abstraction/Implementation
+
+State Machines
+Papers
+
+上午的核心：debug的图如何形式化、如何理解State Machine。从无限行为里筛选出行为。
