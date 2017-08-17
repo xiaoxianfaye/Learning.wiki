@@ -497,6 +497,7 @@ S0是一个集合(P0A, P1A)，S1也是一个集合(P0B, P1A, P1B, P0A)，为什�
 
 或者换一个问题，如何描述一个计算？这个问题先放一放。
 
+### 1.14.1 Computation and State Machines
 Computation and State Machines  
 [http://lamport.azurewebsites.net/pubs/state-machine.pdf](http://lamport.azurewebsites.net/pubs/state-machine.pdf)
 
@@ -508,70 +509,299 @@ Computation and State Machines
 
 在计算机科学里强调语言，这让Lamport很困扰。这种强调造成的结果是程序员是一个C++专家但他们不知道如何把程序该干什么表达出来，只是用C++表达，这只是实现，程序该干什么都淹没在程序细节里。程序应该干什么是更高层的表达。设计文档是不严格的。计算机科学领域典型的回复是：除了C++以外，程序员还需要各种正确的编程/规范/开发语言。工业界典型的回复是：程序员需要更好的调试工具。如果调试器足够好，一只猴子在键盘旁边也能自动找到代码中的错误。
 
-Lamport认为写出更好程序的最好方法是Think better。前面讲的三个例子，就是Think better，把含糊的东西表达清楚。思考并不是玩弄语言的能力，而是玩弄概念的能力。计算机科学有很多概念，语言只是概念的一种表达，并不是概念本身。那么为什么不直接去研究概念而是研究语言呢？要想得更清楚，要思考概念等更基本、更本质的东西。语言会塑造思考，语言是双刃剑，一方面语言好一点思考得好一点，另一方面语言也会限制思考境界，跨过语言边界，很多东西就不重要了。那么如何能够不被语言干扰？
+Lamport认为写出更好程序的最好方法是Think better。前面讲的三个例子，就是Think better，把含糊的东西表达清楚。思考并不是玩弄语言的能力，而是玩弄概念的能力。计算机科学有很多概念，语言只是概念的一种表达，并不是概念本身。那么为什么不直接去研究概念而是研究语言呢？要想得更清楚，要思考概念等更基本、更本质的东西。语言会塑造思考，语言是双刃剑，一方面语言好一点思考得好一点，另一方面语言也会限制思考境界，跨过语言边界，很多东西就忽视掉了。那么如何能够不被语言干扰？Lamport的回答是：像其他科学工程分支一样，用数学来表达，不要再发明语言来表达。现实中是否有可操作性呢？后面回答了这个问题。
 
+![Lamport computation and state machines paper fragment 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_fragment_1.jpg)
+
+Lamport举了物理学家关于E=mc2的例子，反映了计算机科学的现实。Computation是计算机科学里一个非常重要的主题，每一个可以计算的实体都可以表达为一个状态机。计算机科学家太过于关注语言，大部分都没有觉察到那些语言都是在描述状态机。
+
+如果是在正确性这个上下文里，我们在Debug的时候关心的就是一步一步的状态，不关心语言是什么样的。如果在正确性里非要把语言加进来，会造成障碍。Lamport关心的上下文是正确性，他认为正确性和代码的清晰组织是正交的，代码组织得很好并不代表它正确。我们在设计层面上强调模块化，分而治之，但在正确性方面，Lamport认为这是错误的，不可能小模块正确、核心函数一定正确【Faye：实在听不清？】，特别是在并发系统。一个面向对象设计很好的系统一旦面对并发就土崩瓦解，一旦加锁各种问题都出来了。还不如直接用状态机描述序列，直接去看它的性质，就可以知道是否正确，为何非要搞一个语言，语言里看不到堆栈、pc，想去解决问题的话可能会很复杂，只能通过外面的东西观察是否存在，而不能截取看是否存在，这就很复杂了。Lamport认为搞这么复杂完全没意义，状态机就够了。
+
+![Lamport computation and state machines paper fragment 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_fragment_2.jpg)
+
+状态机为大部分计算机科学提供了一个框架。它能用非常普通的、简单的数学来描述，例如集合、函数和简单的逻辑。通过状态机可以把“计算”这个概念用个非常简单的数学统一描述，不管是哪个领域，编译、分布式、并发等。如果过于偏重语言，在想去统一计算机科学不同领域时会造成很大的障碍。举个例子，大家都学过Functional Programming语言，例如Erlang、Haskell，程序如果是顺序的，没有副作用、没有时间、函数可以任意组合跟数学公式一样，但一旦涉及到I/O、并发，大家学过Monad，很难理解，为什么？用Functional Programming，对顺序的、纯的特性用一种方式，对Side-effect的特性还得用另一种方式，如果想统一的话，得找一个更复杂的方法把它们统一起来，Monad就是干这个事情的，把I/O、State、Concurrency、顺序程序统一起来，很复杂很难理解。但Monad对于程序的功能化是有意义的，对正确性是没有意义的。想保证实现层面的组织化和清晰化，Monad还是有作用的。
+
+如果一个人基于语言层面思考，语言层面的不同就会把一些很根本的相似性模糊掉，找不到相似性，因为关注语言去了。这也是Lamport写一篇论文40年后还有用的原因，就是因为不关注语言，只关注基础相似性。
+
+如果用语言表达的话，一个简单的概念会变得很复杂。如果语言不能表达一个概念，这个必要的概念就不能被引进。例如，汇编语言可以表达堆栈，高级语言没法表达堆栈，堆栈的概念就看不见了。在技术里也有“政治正确”的概念，其实就是不同的术语，例如完全抽象(full abstract)、可观测的(observable)和指示的(denotational)等，说起来很高大上，政治正确但不解决实际问题，或者说，就目前来说，解决实际问题的效果不是那么好。
+
+### 1.14.2 Computation
+![Computation](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/computation.jpg)
+
+我们做的所有事情都是在描述Computation。下面这些都是对计算的描述，有具体的硬件、抽象的机器、具体的语言描述：
+* 自动机，包括图灵机、摩尔机、...、细胞自动机等
+* 用编程语言写的计算机程序
+* 用自然语言或伪码写的算法
+* 冯·诺依曼计算机
+* BNF语法
+* Robert Floyd和Tony Hoare写的进程代数，也是一种逻辑
+
+Lamport认为这些都可以描述成状态机，这样就统一了，特别是关注正确性的话，状态机就够了，而且实践效果非常好。举个例子，BNF用于描述语言的语法，起始符、终结符、非终结符、产生式/规则，从语法导出程序，如何用状态机描述？状态机的S0就是所有的起始非终结符，从Si导出Si+1就是把里面的所有非终结符通过产生式替换成下一个非终结符或终结符。
+
+### 1.14.3 Whorfian syndrome
+![Whorfian syndrome](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/whorfian_syndrome.jpg)
+
+沃尔夫综合症：混淆了语言和现实。本来是解决实际问题的，发明了语言，关注语言不管现实。现实明明有堆栈，语言不允许有堆栈。导致的结果就是，这些设备用不同的语言描述，它们肯定是不一样的，但其实它们都是一样的，可以用状态机描述。同理，从语言层面思考，并发系统和顺序系统不一样，但从状态机思考，它们没区别。
+
+![Whorfian syndrome wiki](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/whorfian_syndrome_wiki.jpg)
+
+一个是实物、一个是对实物的符号描述，经常混淆。例如，higher-order是一个非常政治正确的词，higher-order只是一种对系统的描述，系统本身不一定有higher-order。解决问题的时候，思考用什么工具，问题本身反倒被抛开了。即使用数学也可能会出现这个症状，只是降低了很多可能性，更关注数学本身而没有关注现实。要向物理学家学习，物理学家在研究问题的时候能够非常清楚地区分现实和解决现实的形式化部分。
+
+![Whorfian syndrome 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/whorfian_syndrome_2.jpg)
+
+想用一个带procedure的程序语言来表达状态机，在状态机里没法表达call stack。用C语言写状态机，没法写call stack。但call stack中的数据变化对正确性来说至关重要，只能加断点调试。沃尔夫综合症引入一些限制，为把程序表达成状态机增加了困难，导致在你想去推理一个程序的时候会带来很多不完备性。
+
+### 1.14.4 State Machine
+![Lamport computation and state machines paper fragment 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_fragment_3.jpg)
+
+我们写过很多状态机，但那都是实现。这里是状态机的数学定义。
+
+一个状态机包括一个状态的集合(S)，一个初始状态的集合(I)，从Si到Si+1如果满足一个关系R(N)，那么I是S的子集，且R是S×S(笛卡尔积)的子集。然后会产生所有的计算S1->S2->S3->...序列。满足以下两个条件：
+S1属于I，(Si, Si+1)属于R。
+
+还是来看取豆的例子。
+
+我们一直认为初始状态就是“b=M、w=N”，这里的等号不是赋值，而是数学公式里的等号。我们设计一个系统，系统原本是不存在的，现在建立一个系统，有很多行为，这样理解是错误的。应该认为所有的行为、所有的状态在整个宇宙里都已经存在了，要设计的所有系统全部都已经存在了，目前设计的系统只是说要写出一个条件把期望的状态和行为序列过滤出来。这是一个非常重要的想法。“b=M、w=N”的意思是：在现实宇宙中有很多b、w，b和w什么值都有可能，定义b=M、w=N，最终产生一个布尔值，希望从宇宙空间里把b等于M且w等于N的S作为S0。正是基于这样的设计，我们才能把不同层次的实现通过逻辑关系构建起来，非常优雅地去做各种规范的组合。可能有很多状态量，但只关心x、y，因为其它状态量跟目前的属性无关，S0包含了所有属性，各种值都有可能，现在只关心跟属性相关的值。“b=M、w=N”是过滤条件。同理，在宇宙里从这个状态到那个状态，每个状态都有关联，所有行为都有，从任何一个Si都可以到任何一个Si+1。取豆的时候取任何个数都有可能，取3个也是有可能的，现在希望取2个。我们写的布尔逻辑也是过滤，通过这个布尔逻辑把那些取3个的、以及取2个之后没有放回去或者放回去不合适的全部过滤掉，只留下我们希望的行为。
+
+在取豆的例子中，R就是if b>2 ... 、if b<2 ... ，就是Relation、过滤条件。
+
+S和I都是Universe，S1是一堆Filter的结果，Si和Si+1属于R，R是我定义的，因为宇宙里有很多Si到Si+1的关系，选择满足R的关系。我们写的初始S1、Si到Si+1的关系，都是布尔表达式，目的在于从整个宇宙行为中把我们定义的行为过滤出来。而不是说行为不存在，我们定义出新的行为。
+
+假设状态x和y，在语言中写x=0、没有写y，y的值不变，但在TLA里写x=0、没有写y，则表明y可以是任意值，TLA通过这种方式来完美容纳不确定性。
+
+宇宙蕴含了一切可能，我们找出我们需要的行为。
+
+### 1.14.5 Specifying a State Machine
+* ODE - Dynamic Continuous System
+* TLA+ - Dynamic Discrete System
+
+做一个类比。
+
+物理学家在研究地球围着太阳转的时候，是一个动态连续系统，他们用常微分方程描述动态连续系统。状态的表达跟当前关心的行为有关，我们关心当前的位置x(三维坐标)、速度、方向，这就是当前状态，在t时刻是这样，在t+△t时刻的行为可以通过一个方程式来表达。地球围绕太阳转的轨道、炮弹打出去的轨道都可以通过常微分方程描述。一个方程式蕴含了系统的所有行为，通过方程式可以判断正确性问题。
+
+TLA+等同于解决动态离散系统的常微分方程。状态通过公式描述出来，行为全涵盖了，可以assert属性。
+
+![Lamport computation and state machines paper fragment 4](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_fragment_4.jpg)
+
+![Lamport computation and state machines paper fragment 5](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_fragment_5.jpg)
+
+直接用普通数学来表达状态机。用变量和它们的范围来表示状态的集合。例如地球围着太阳转，我们关心位置坐标、初始速度、方向，状态跟诉求有关，解决不同的问题，状态可能不一样。然后，每一时刻值都会变化，这里的变化是一种关系，在时刻t和t1之间的关系，这个关系表达为方程。
+
+在取豆问题中，假设在S0状态下w=5、在S1状态下w=3，都是w在不同时刻的值，如何表达？加'(prime)。假设x是Si的值，那么x在Si+1的值是x'。
+
+```
+X' = X + 1
+```
+这不是赋值，这是Relation。
+
+```
+Init(S0): X = 0
+Relation: X' = X + 1
+```
+序列“0 1 2 3 4”满足上述公式，而序列“0 1 4 ...”不满足上述公式。
+
+```
+The benefits of describing state machines mathematically rather than hiding them behind computer-science languages would make a long list. It might begin with the replacement of esoteric programming logics by ordinary mathematics.
+
+... two alogrithms that appear unrelated until they are expressed mathematically as state machines.
+
+... The obsession with language is a strong obstacle to any attempt at unifying different parts of computer science. When one thinks only in terms of language, linguistic differences obscure fundamental similarities.
+```
+【Faye：照片拍糊了，人工输入了一下。】
+
+### 1.14.6 An Example
+这个例子取材于《Computation and State Machines》论文。
+
+```java
+fact1(int n) {
+    int f = 1;
+    for(int i = 2; i <= n; i++)
+        f = i * f;
+    return f;
+}
+
+fact2(int n) {
+    int f = 1;
+    for(int i = n; i > 1; i--)
+        f = i * f;
+    return f;
+}
+
+fact3(int n) {
+    return (n <= 1) ? 1 : n * fact3(n - 1);
+}
+```
+
+这三个程序都是用来算阶乘(factorial)的，哪两个相似性更高？  
+从状态机的角度思考，fact1和fact3比较像，都是从1或2开始计算，拥有相同的乘法序列，而fact2则不然。或者这样想，把乘法改成减法，fact1和fact3的结果是一样的。注意乘法满足交换律，减法是不满足交换律的。
+
+【Faye】老师PPT中的程序和论文中的不一样，区别在于fact1和fact2中for循环中的语句。论文中的是“f = i * f”，PPT中的是“f = f * i”，乘法没区别，减法就有区别了。如果按PPT中的程序，fact1和fact2的结果是一样的。如果按论文中的程序，fact1和fact3的结果是一样的。
+
+如果用PPT中的“f = f * i”，乘法换成减法后是“f = f - i”，假设n=7，计算过程如下：
+```
+fact1:
+1 - 2 = -1
+-1 - 3 = -4
+-4 - 4 = -8
+-8 - 5 = -13
+-13 - 6 = - 19
+-19 - 7 = -26
+
+fact2:
+1 - 7 = -6
+-6 - 6 = -12
+-12 - 5 = -17
+-17 - 4 = -21
+-21 - 3 = -24
+-24 - 2 = -26
+
+fact3:
+(7 - (6 - (5 - (4 - (3 - (2 - 1)))))) = 4
+```
+
+Python程序运行结果：
+```python
+>>> def fact1(n):
+    f = 1
+    for i in range(2, n + 1):
+        f = f - i
+    return f
+
+>>> def fact2(n):
+    f = 1
+    for i in range(n, 1, -1):
+        f = f - i
+    return f
+
+>>> def fact3(n):
+    return 1 if n <= 1 else n - fact3(n - 1)
+
+>>> fact1(7)
+-26
+>>> fact2(7)
+-26
+>>> fact3(7)
+4
+```
+
+如果用论文中的“f = i * f”，乘法换成减法后是“f = i - f”，假设n=7，计算过程如下：
+```
+fact1:
+2 - 1 = 1
+3 - 1 = 2
+4 - 2 = 2
+5 - 2 = 3
+6 - 3 = 3
+7 - 3 = 4
+
+fact2:
+7 - 1 = 6
+6 - 6 = 0
+5 - 0 = 5
+4 - 5 = -1
+3 - (-1) = 4
+2 - 4 = -2
+
+fact3:
+(7 - (6 - (5 - (4 - (3 - (2 - 1)))))) = 4
+```
+
+Python程序运行结果：
+```python
+>>> def fact1(n):
+    f = 1
+    for i in range(2, n + 1):
+        f = i - f
+    return f
+
+>>> def fact2(n):
+    f = 1
+    for i in range(n, 1, -1):
+        f = i - f
+    return f
+
+>>> def fact3(n):
+    return 1 if n <= 1 else n - fact3(n - 1)
+
+>>> fact1(7)
+4
+>>> fact2(7)
+-2
+>>> fact3(7)
+4
+>>> 
+```
+
+从语言结构上，fact1和fact2很像，都是迭代循环，fact3是递归，人工比较一下才会意识到fact1和fact3很像。如果把程序用状态机表达，一眼就能看出来。编程语言的语言构造掩盖了计算本质。
+
+fact3把递归改成非递归，加一个堆栈，变复杂了，压栈出栈，TLA也可以表达这种堆栈，即使这样写，还可以从数学上证明fact3堆栈的写法跟fact1是一样的。
+
+### 1.14.7 State Machines in Action
+![State machines in action](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action.jpg)
+
+用TLA描述一个状态机，层次是可以选择的，可以选择非常高的层次，也可以选择非常低的层次。对于同一个算法，由于选择的层次不同，描述会有所不同。用A1表达一个算法，用A2表达另一个算法，A2只是比A1多了一些细节，如何能保证A1里证明的属性A2里都要满足呢？这是一个非常重要的特性，如果没有这个特性，一切都是白搭。
+
+下面举个简单的例子，通过这个例子了解什么是真正的抽象(Abstraction)。
+
+### 1.14.7.1 Algorithm 1
+第一个算法很简单，可以认为是一个编程语言。程序X，循环交替执行P和C。如果打印Log的话，序列为：P, C, P, C, ...。用Init(初始状态)和Next(Relation)把这个序列表达出来。
+
+loop/endloop的本质是goto，对产生这个序列至关重要的状态是pc指针。在P上加一个Label 0，在C上加一个Label 1，当pc=0时执行P，当pc=1时执行C。
+
+引入pc，把程序改为：
+```
+loop
+    0: P
+    1: C
+endloop
+
+pc=0 P
+pc=1 C 
+
+序列：P C P C P C ...
+      0 1 0 1 0 1 ... (pc)
+```
+
+pc是控制状态，程序里看不见，但是要把它表达出来。
+
+写Init，写一个Filter，把所有需要的过滤出来；写Next，写一个Relation，把满足Relation的序列过滤出来。
+
+```
+Init: pc = 0
+Next: if pc = 0
+        pc' = 1
+      if pc = 1
+        pc' = 0
+```
+
+以上都是逻辑公式，对它们求值的话都是布尔值。就是说，任给两个状态Si和Si+1，让pc=Si，pc'=Si+1看公式是否为True。序列0 1 0 1 0 1 ...是满足的，如果把if pc = 1分支的pc' = 0改为pc' = 2，序列0 1 0 1 0 1 ...就不满足了。要么公式写错了，要么算法写错了。
+
+程序加上pc控制状态就可以描述程序的行为。程序看起来好像更简单，pc表达好像更复杂，但其实简单没用，因为它漏掉了重要的东西，把pc隐藏起来看不见了。
+
+### 1.14.7.2 Algorithm 2
+第二个算法是两阶段握手协议，硬件里用得比较多，Prod可以认为是发送者，Cons可以认为是接收者，可以认为是两个收发进程。Prod和Cons之前有两个电平线p和c。两个电平线会被置位，发送进程Prod会给p置位，接收进程会给c置位。如果p和c的电平一样，就发送，然后把p改变一下，改成跟c不一样，然后C检测到p和c的电平不一样，就接收，然后把c改变一下，改成跟p一样，然后P检测到p和c的电平一样，又发送，然后把p改成跟c不一样……。这是一个并发系统。
+
+![Two phase handshake](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/two_phase_handshake.jpg)
+
+程序Y，P可以认为是发送数据，C可以认为是接收数据。圆圈中间一个加号的符号是“异或”。
+
+理解一个系统最好的方法是，举个简单例子把序列写出来。刚开始p=c=0，序列为：
+```
+p=0   P   p=1   C   p=1   P   p=0
+    ---->     ---->     ---->     ----> ...
+c=0       c=0       c=1       c=1
+```
+
+希望系统有“P和C交替执行”的性质，这样才符合两阶段握手协议的规范。那么这个设计是否能够满足规范要求呢？
+
+再看第一个程序X，
 
 ---------------------------------------------
 
 
 
-Preface
-
-用数学表达，不要再发明语言表达了。
-
-每一个可以计算的实体都可以表达为一个状态机。
-
-正确性和代码的清晰组织是正交的。
-
-#### 2.1.4.2 Computation
-
-沃尔夫综合症：混淆了语言和现实
-
-State machine
-
-bean
-
-所有行为、状态都已经存在了。写出一个条件，把期望的状态过滤出来。
-
-等号就是数学上的等号，不是赋值，是boolean过滤。
-
-从整个宇宙行为里把我想要的行为过滤出来，而不是行为不存在、定义出来。
-达到完美容纳不确定性的目的。
-
-宇宙蕴含了一些可能，我们找出我们需要的。
 
 
-#### 2.1.4.3 Specifying a State Machine
-
-常微分方程描述动态连续系统
-
-TLA+：等同于解决动态离散系统的常微分方程
-
-
-X' = X + 1 这是一个Relation
-
-S X = 0
-0 1 2 3 4 满足R
-0 1 4 。。。不满足R
-
-factorial
-
-
-#### 2.1.4.4 State Machine in Action
-
-X： loop P; C endloop
-
-Init P
-PC = 0 P
-PC = 1 C
-
-PC：控制状态，隐含的
-
-Note P5
-
-两阶段握手协议
-
-理解一个系统最好的方法是，举个简单例子把序列写出来。
 
 Note P6
 
