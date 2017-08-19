@@ -886,12 +886,12 @@ Initxbar、Nextxbar和Inity、Nexty都有p和c。Nextxbar中Pr的p'≠c'什么�
 
 TLA的核心在于，可以通过抽象、建模把一个很复杂的实现基于想关心的属性把它提炼出来，因为抽象层面简单、好证明，实现层面复杂、不好证明，而且可以证明两者之间有Imply关系，就可以了。通过TLA写Spec，可能只有200行，可以证明数十万、上百万行的程序实现的设计思想是正确的，实现本身的错误是另外的问题。复杂的事情可以通过抽象变成简单的事情，而且抽象的过程要保证属性不变。
 
-附上老师PPT中的一些文字截图，供参考理解：
-![State machines in action 7](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/State_machines_in_action_7.jpg)
+附上老师PPT中的一些文字截图，供参考理解：  
+![State machines in action 7](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_7.jpg)
 
-![State machines in action 8](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/State_machines_in_action_8.jpg)
+![State machines in action 8](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_8.jpg)
 
-![State machines in action 9](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/State_machines_in_action_9.jpg)
+![State machines in action 9](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_9.jpg)
 
 上述内容在《Computation and State Machines》论文里有提及但并不详细，详细的内容在下面这篇论文里：  
 The Existence of Refinement Mappings
@@ -912,10 +912,10 @@ TLA里严格定义了抽象(Abstraction)和实现(Implementation)，实现也叫
 X => Y是一个命题，X实现了Y，或Y抽象了X。公式X表达的所有行为/状态序列[X]是公式Y表达的行为/状态序列[Y]的子集。这样在Y做证明，就可以证明X。后面的核心问题在于，如何通过公式来表达各种各样现实中的程序，例如并发程序、分布式程序、I/O等。
 
 ## 1.14 State Machines (Lamport's two classic papers)
-Time, Clocks and the Ordering of Events in a Distributed System
+Time, Clocks and the Ordering of Events in a Distributed System  
 [http://lamport.azurewebsites.net/pubs/time-clocks.pdf](http://lamport.azurewebsites.net/pubs/time-clocks.pdf)
 
-The Part-Time Parliament
+The Part-Time Parliament  
 [http://lamport.azurewebsites.net/pubs/lamport-paxos.pdf](http://lamport.azurewebsites.net/pubs/lamport-paxos.pdf)
 
 这是Lamport的两篇经典著名论文。
