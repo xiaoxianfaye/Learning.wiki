@@ -2,7 +2,6 @@
 ## 1.1 computer "SCIENCE"
 天生对数学有一种恐惧，觉得数学难、没用、距离实际工作比较远？Lamport在很多场合采访中经常吐槽数学的教育，尤其在计算机科学领域，认为计算机科学领域的数学教育做得太糟糕了，如果做得好一点，整个计算机系统的可理解性会更高。
 
-## 1.2 The heliocentric thoery
 先来讲讲“computer science”。“SCIENCE(科学)”这个词，大家肯定会认为这是一个褒义词，崇尚“科学”，但“科学”的历程远远没有想象中那么美好。
 
 ![The heliocentric theory](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/the_heliocentric_theory.jpg)
@@ -15,7 +14,7 @@
 
 我们的工作也是一样的。我们在设计系统的时候，有机械动作和清晰思考。清晰思考可能被压抑住了，要通过训练把清晰思考调动起来，我们思考清楚了，我们设计的系统自然就好理解多了。
 
-## 1.3 Leslie Lamport
+## 1.2 Leslie Lamport
 ![Leslie Lamport](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/leslie_lamport.jpg)
 
 ![Leslie Lamport wikipedia](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/leslie_lamport_wikipedia.jpg)
@@ -36,7 +35,7 @@
 
 我们这个课程的内容就是从这些论文里提炼出来的。
 
-## 1.4 CORRECTNESS
+## 1.3 CORRECTNESS
 我们的课程内容是关于“正确性”的。
 
 软件行业发展迅猛，各种各样的技术、语言和方法蓬勃发展，还有各种系统设计。也有很多会议分享，有可伸缩性、容错、性能、高可用性等，但你会发现很少有分享“正确性”的。在写设计文档时，文档模板中有很多项目，我们会写去掉状态(无状态)可提升伸缩性，数据复制策略可保证可用性，用错误重试策略做不同的可用性的组合，把某个点消除掉提升并发性性能，在资源单点用无锁的方法提升性能，会有很多这样的设计在文档里。唯独“正确性”这一节怎么写呢？
@@ -72,7 +71,7 @@ On the Proof of Correctness of a Calendar Program
 
 【Faye】But，我在这篇论文里并未找到这段话？
 
-## 1.5 The Art of Debugging
+## 1.4 The Art of Debugging
 关于正确性，我们其实很少正式地去思考这个问题，做一些Design Review、Code Review和测试来保证。但是如果系统已经开始运行，出问题了怎么办？最有效的方法是调试(Debug)。调试工具的强大是我们喜欢的，那我们是怎么调试的呢？对这个问题的深入思考，可以得到此课程主题的框架。
 
 看哪里出错了，想一想，先有一个猜测。这个猜测并不是猜测，是你对系统行为的一种期望。举个例子，x变量的值应该永远是3；如果执行到这条语句，那么下条语句一定要执行到，否则就是Bug；假设一个并发系统，如果程序要进入到临界区了，那么它一定要进入到临界区，否则就是死锁、出错了。我们会有一些期望，这些期望是基于我们设计的系统的行为做出来的，跟实例化无关，不管是用C/C++、Erlang或是Haskell语言写，不管是用面向对象还是函数式，这是问题本身内在蕴含的。
@@ -101,7 +100,7 @@ On the Proof of Correctness of a Calendar Program
 
 上图就是Debug的一个形式化，里面有一些严格的关系，非常重要，要时刻放在心里。
 
-## 1.6 Alan Turing
+## 1.5 Alan Turing
 An Early Program Proof by Alan Turing
 [https://pdfs.semanticscholar.org/dfd7/34b2de2cbcce6ac07e909011b0ed6ba32b01.pdf](https://pdfs.semanticscholar.org/dfd7/34b2de2cbcce6ac07e909011b0ed6ba32b01.pdf)
 
@@ -115,12 +114,12 @@ Alan Turing在很早以前就写了一篇论文《Checking a Large Routine》，
 
 ![Manchester computers](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/manchester_computers.jpg)
 
-## 1.7 Robert Floyd & Tony Hoare
+## 1.6 Robert Floyd & Tony Hoare
 受这篇论文影响的两个人物：Robert Floyd和Tony Hoare，也是两位图灵奖得主。他们是语言学派的，在Turing的思想上发明了Floyed Hoare Logic，用这个逻辑来表达Turing的思想，也因此获得图灵奖，但这不是我们的主题。GO语言的CST模型也是Hoare提出来的。
 
 ![Floyd Hoare](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/floyd_hoare.jpg)
 
-## 1.8 Lamport, 1977
+## 1.7 Lamport, 1977
 Lamport是1970年开始进入形式化领域的，刚开始跟随Robert Floyd和Tony Hoare，但后面出现了分歧。在分歧之前，他写了一篇文章给ACM杂志。
 
 ![Lamport 1977 letter](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_1977_letter.jpg)
@@ -146,10 +145,10 @@ Lamport说：
 
 如果所选择的描述系统的语言很复杂，肯定不会简单。因为不可能用一个复杂的东西去描述一个很简单的东西，肯定搞复杂了。Lamport认为数学(小学数学、高中的初等代数、本科离散数学、逻辑、集合论等)很简单，编程语言很复杂。走语言派是很困难的，但如果做成，可以做end-to-end的验证，可以从最高层的规格说明到最低层的code统一验证，因此很有吸引力。但Lamport认为，首先这在目前是不现实的，而且目前必要性也不大，因为如果能在高层把算法验证好就已经很好了。他做了一个权衡，牺牲了end-to-end的验证。而且高层可以选的，可以把状态降到CPU、寄存器层面，也可以放到很高的算法、高层的系统设计层面，并不是说，只能做高层，不能做低层。一个真实的系统，用编程语言写完程序后，可以compile成机器代码，做end-to-end的验证，他没有选择这条道路，这也是TLA+伸缩性比较好的原因，没有编程语言复杂，而且可以统一各类系统，不管是并发的、分布式的、Reactive的、I/O、有无副作用的，完全都一样，都可以用同样的公式，只是不同的解释。后面会讲到并发跟顺序没有任何本质区别。
 
-## 1.9 Amir Pnueli, temporal logic, 1977
+## 1.8 Amir Pnueli, temporal logic, 1977
 TLA的TL是Temporal Logic(时态逻辑)。Amir Pnueli在1977年发明了Temporal Logic(时态逻辑)，为Lamport开创了一条新的道路。
 
-## 1.10 TLA (Temporal Logic of Action), 1994
+## 1.9 TLA (Temporal Logic of Action), 1994
 Lamport一直觉得没有必要为了解决问题的工具的正确性而增加额外的复杂性。问题在那儿，解决问题的工具很复杂，忘了问题，这是不对的。但Temporal Logic也很复杂。Lamport一直希望开发一种方法能够给一线程序员使用，Temporal Logic是很难理解的，所以他在这个基础上抛掉Temporal Logic的很多东西。如果仅仅只是想解决Abstract层面的正确性问题，而不考虑Abstract和Implementation之间的直接翻译(但正确性的属性是可以映射的)，那么可以对Temporal Logic做很大的简化，所以Lamport做了TLA，A是Action，用TLA来描述Abstract层面，同样描述Property。这也是TLA的优点，Abstract部分可以认为是设计的行为描述本身，对行为的描述跟对行为的属性的描述是一样的，而且从高层到低层都可以用TLA描述，它们之间的蕴含关系就是逻辑推导关系，统一到一个框架里。
 
 TLA+的Plus是什么意思？每个状态S都有x、y状态，这些称为TLA的静态部分。TLA本身是描述行为，是动态的，每个点上都有一个状态，TLA对这些状态如何定义是不管的，怎么定义都行。Plus是指如何描述静态状态。Lamport在TLA+里选择集合论和一阶逻辑来描述静态状态。
@@ -175,8 +174,8 @@ TLA的语法和语义都很简单，一页纸可以搞定。但TLA并不是逻�
 
 Temporal Logic很复杂，要规避掉，Lamport加了A，A封装了很多细节，不用关系。初衷是解决实际问题，让形式化尽量简单，这样推理也简单了，也实用化。
 
-## 1.11 Examples of TLA+ Application
-### 1.11.1 Use of Formal Methods at Amazon Web Services
+## 1.10 Examples of TLA+ Application
+### 1.10.1 Use of Formal Methods at Amazon Web Services
 Use of Formal Methods at Amazon Web Services  
 [http://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf](http://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf)
 
@@ -198,7 +197,7 @@ Use of Formal Methods at Amazon Web Services
 
 上图是媒体的报道，亚马逊通过这种方法极大地提升了的质量、性能和效率，keep up if you can!
 
-### 1.11.2 A real-time operating system designed using TLA+
+### 1.10.2 A real-time operating system designed using TLA+
 The previous version flew on the Rosetta spacecraft  
 ![Rosetta and Philae at comet](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/rosetta_and_philae_at_comet.jpg)
 
@@ -214,7 +213,7 @@ One of the results was that the code size is about 10x less than the previous ve
 
 引文中提到的“抽象”跟我们平时所说的抽象完全不一样，不是一个维度。引文中提到的“抽象”主要是基于正确性的。
 
-### 1.11.3 Cosmos DB
+### 1.10.3 Cosmos DB
 [https://techcrunch.com/2017/05/10/with-cosmos-db-microsoft-wants-to-build-one-database-to-rule-them-all/](https://techcrunch.com/2017/05/10/with-cosmos-db-microsoft-wants-to-build-one-database-to-rule-them-all/)
 
 ![CosmosDB report title](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/cosmosdb_report_title.jpg)
@@ -223,21 +222,21 @@ One of the results was that the code size is about 10x less than the previous ve
 
 Cosmos DB是微软为下一个时代准备的数据库系统。核心部件全部是用TLA+写的。
 
-### 1.11.4 Good Summary
+### 1.10.4 Good Summary
 ![TLA+ good summary](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_good_summary.jpg)
 
 Chris Newcombe是写那篇亚马逊的论文的作者之一，他在Google groups上写了上面的一段话，表达了他用了那么多TLA+后对TLA+的看法。在他的整个职业生涯里，TLA+最有价值的是，改变了他如何工作，给了他一个很强大的工具，在系统设计层面就发现微妙的缺陷，这时系统尚未构建。一般我们编个软件出来，主要验证功能和性能，很少验证正确性。改变了他如何思考，给了他一个强大的框架，构建新的mental-model。揭示出系统设计和正确性之间精确的关系，这个关系非常重要，只有把握住这个关系，才能在后面的实现出问题时快速定位。从一个看上去好像可行的描述(例如设计文档)变成更精确的描述。在软件设计阶段就可以非常精确地把正确性定义出来。
 
 以上是TLA+在工业界比较有代表性的反响。
 
-## 1.12 CORRECTNESS driven Design
+## 1.11 CORRECTNESS driven Design
 从正确性来思考设计。用“科学”driven design，以前都是“猜想”driven design。
 
 先来做几个小练习，人脑来做，加深对思路的理解。
 
 Informal Reasoning是非形式化的推理。这个逻辑人能理解，但是计算机不能check。Formal Reasoning是计算机能check。
 
-### 1.12.1 Insertion Sort
+### 1.11.1 Insertion Sort
 插入排序，每一步都将一个待排数据按其大小插入到已经排序的数据中的适当位置，直到全部插入完毕。 
 
 一个插入排序的实例：  
@@ -296,7 +295,7 @@ TLA+为什么是对的，为什么能解决问题，Inductive Invariant是最核
 
 上图还是算法层面的，前面讲的层面更接近于TLA。Loop Invariant看到的还是loop，还是语言的构造，是浅层次的看法。前面讲的状态序列、Inductive Invariant是更深层次的看法，更准确。
 
-### 1.12.2 Coffee Can Problem
+### 1.11.2 Coffee Can Problem
 ![Programming pearls 2nd cover](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/programming_pearls_2nd_cover.jpg)
 
 COLUMN 4: **WRITING CORRECT PROGRAMS**
@@ -384,7 +383,7 @@ bw: b-1, w 0
 
 《The Science of Programming》书里的很多方法适用于小段代码、小模块或小算法等(in the small)，在实现层面如何写出好程序。而TLA+适用于大范围、高层设计，只关心核心属性，不考虑实现。
 
-### 1.12.3 Teaching Concurrency
+### 1.11.3 Teaching Concurrency
 通过这个例子对并发会有更深的理解。
 
 [http://lamport.azurewebsites.net/pubs/teaching-concurrency.pdf](http://lamport.azurewebsites.net/pubs/teaching-concurrency.pdf)
@@ -485,19 +484,19 @@ S0是一个集合(P0A, P1A)，S1也是一个集合(P0B, P1A, P1B, P0A)，为什�
 
 并发程序和取豆程序有什么相似点？取豆程序不是并发的。P0A后面有3种可能，取豆也有最多3种可能，都是“或”的关系，感觉很像。并发是一种幻觉。所有的并发、不确定性在本质上都是一样的，本质上是一类公式，只是看如何解释，可以解释为取豆，也可以解释为并发程序。本质上一样的，都是可能满足一些条件，无论什么分支都可以走，满足一些属性。TLA就是通过这种方法完美地把顺序、并发、分布式、Reactive、I/O程序统一起来，用一种逻辑涵盖了所有系统，不管是哪一种，都是对不确定性的描述，而且可以用精确的数学公式涵盖。所谓的不确定性，无非就是或、或、或。
 
-## 1.13 Summary
+## 1.12 Summary
 在上述内容中，将Debug时的状态和思考跟形式化之间建立关联，把原来手工做的事情形式化、自动化。Debug时关心的是正确性问题，Debug时肯定不关心实现语言、范式、设计模式等，关心每个点的状态变化和属性。
 
 有一点，用Erlang和Haskell写并发程序肯定比用C/C++写可靠一些。我们讲的是本质复杂性，而不是偶然复杂性。Erlang在并发和分布式系统上肯定能减少很多偶然复杂性。但问题固有的本质复杂性，Erlang也帮你解决不了。
 
-## 1.14 What is a COMPUTATION?
+## 1.13 What is a COMPUTATION?
 基于上述认识，回到一个最原始的话题————什么是一个计算？对这个问题的不同理解导出了完全不同的道路，并不是说哪个更好，只是说在一个诉求上，哪个更实用、更有效，也不会永远都好。在想实用化、有伸缩性、低层高层都能应用、不那么复杂的上下文中，哪个更容易得到正确的结论。
 
 什么是一个计算？从这个话题展开，正式进入TLA，你会发现TLA里的东西跟前面讲的内容完全可以对应上，就非常好理解了。
 
 或者换一个问题，如何描述一个计算？这个问题先放一放。
 
-### 1.14.1 Computation and State Machines
+### 1.13.1 Computation and State Machines
 Computation and State Machines  
 [http://lamport.azurewebsites.net/pubs/state-machine.pdf](http://lamport.azurewebsites.net/pubs/state-machine.pdf)
 
@@ -525,7 +524,7 @@ Lamport举了物理学家关于E=mc2的例子，反映了计算机科学的现�
 
 如果用语言表达的话，一个简单的概念会变得很复杂。如果语言不能表达一个概念，这个必要的概念就不能被引进。例如，汇编语言可以表达堆栈，高级语言没法表达堆栈，堆栈的概念就看不见了。在技术里也有“政治正确”的概念，其实就是不同的术语，例如完全抽象(full abstract)、可观测的(observable)和指示的(denotational)等，说起来很高大上，政治正确但不解决实际问题，或者说，就目前来说，解决实际问题的效果不是那么好。
 
-### 1.14.2 Computation
+### 1.13.2 Computation
 ![Computation](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/computation.jpg)
 
 我们做的所有事情都是在描述Computation。下面这些都是对计算的描述，有具体的硬件、抽象的机器、具体的语言描述：
@@ -538,7 +537,7 @@ Lamport举了物理学家关于E=mc2的例子，反映了计算机科学的现�
 
 Lamport认为这些都可以描述成状态机，这样就统一了，特别是关注正确性的话，状态机就够了，而且实践效果非常好。举个例子，BNF用于描述语言的语法，起始符、终结符、非终结符、产生式/规则，从语法导出程序，如何用状态机描述？状态机的S0就是所有的起始非终结符，从Si导出Si+1就是把里面的所有非终结符通过产生式替换成下一个非终结符或终结符。
 
-### 1.14.3 Whorfian syndrome
+### 1.13.3 Whorfian syndrome
 ![Whorfian syndrome](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/whorfian_syndrome.jpg)
 
 沃尔夫综合症：混淆了语言和现实。本来是解决实际问题的，发明了语言，关注语言不管现实。现实明明有堆栈，语言不允许有堆栈。导致的结果就是，这些设备用不同的语言描述，它们肯定是不一样的，但其实它们都是一样的，可以用状态机描述。同理，从语言层面思考，并发系统和顺序系统不一样，但从状态机思考，它们没区别。
@@ -551,7 +550,7 @@ Lamport认为这些都可以描述成状态机，这样就统一了，特别是�
 
 想用一个带procedure的程序语言来表达状态机，在状态机里没法表达call stack。用C语言写状态机，没法写call stack。但call stack中的数据变化对正确性来说至关重要，只能加断点调试。沃尔夫综合症引入一些限制，为把程序表达成状态机增加了困难，导致在你想去推理一个程序的时候会带来很多不完备性。
 
-### 1.14.4 State Machine
+### 1.13.4 State Machine
 ![Lamport computation and state machines paper fragment 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_fragment_3.jpg)
 
 我们写过很多状态机，但那都是实现。这里是状态机的数学定义。
@@ -571,7 +570,7 @@ S和I都是Universe，S1是一堆Filter的结果，Si和Si+1属于R，R是我定
 
 宇宙蕴含了一切可能，我们找出我们需要的行为。
 
-### 1.14.5 Specifying a State Machine
+### 1.13.5 Specifying a State Machine
 * ODE - Dynamic Continuous System
 * TLA+ - Dynamic Discrete System
 
@@ -601,15 +600,20 @@ Relation: X' = X + 1
 序列“0 1 2 3 4”满足上述公式，而序列“0 1 4 ...”不满足上述公式。
 
 ```
-The benefits of describing state machines mathematically rather than hiding them behind computer-science languages would make a long list. It might begin with the replacement of esoteric programming logics by ordinary mathematics.
+The benefits of describing state machines mathematically rather than hiding 
+them behind computer-science languages would make a long list. It might begin 
+with the replacement of esoteric programming logics by ordinary mathematics.
 
-... two alogrithms that appear unrelated until they are expressed mathematically as state machines.
+... two alogrithms that appear unrelated until they are expressed 
+mathematically as state machines.
 
-... The obsession with language is a strong obstacle to any attempt at unifying different parts of computer science. When one thinks only in terms of language, linguistic differences obscure fundamental similarities.
+... The obsession with language is a strong obstacle to any attempt at 
+unifying different parts of computer science. When one thinks only in terms of 
+language, linguistic differences obscure fundamental similarities.
 ```
 【Faye：照片拍糊了，人工输入了一下。】
 
-### 1.14.6 An Example
+### 1.13.6 An Example
 这个例子取材于《Computation and State Machines》论文。
 
 ```java
@@ -736,14 +740,14 @@ Python程序运行结果：
 
 fact3把递归改成非递归，加一个堆栈，变复杂了，压栈出栈，TLA也可以表达这种堆栈，即使这样写，还可以从数学上证明fact3堆栈的写法跟fact1是一样的。
 
-### 1.14.7 State Machines in Action
+### 1.13.7 State Machines in Action
 ![State machines in action](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action.jpg)
 
 用TLA描述一个状态机，层次是可以选择的，可以选择非常高的层次，也可以选择非常低的层次。对于同一个算法，由于选择的层次不同，描述会有所不同。用A1表达一个算法，用A2表达另一个算法，A2只是比A1多了一些细节，如何能保证A1里证明的属性A2里都要满足呢？这是一个非常重要的特性，如果没有这个特性，一切都是白搭。
 
 下面举个简单的例子，通过这个例子了解什么是真正的抽象(Abstraction)。
 
-### 1.14.7.1 Algorithm 1
+#### 1.13.7.1 Program X
 第一个算法很简单，可以认为是一个编程语言。程序X，循环交替执行P和C。如果打印Log的话，序列为：P, C, P, C, ...。用Init(初始状态)和Next(Relation)把这个序列表达出来。
 
 loop/endloop的本质是goto，对产生这个序列至关重要的状态是pc指针。在P上加一个Label 0，在C上加一个Label 1，当pc=0时执行P，当pc=1时执行C。
@@ -778,7 +782,7 @@ Next: if pc = 0
 
 程序加上pc控制状态就可以描述程序的行为。程序看起来好像更简单，pc表达好像更复杂，但其实简单没用，因为它漏掉了重要的东西，把pc隐藏起来看不见了。
 
-### 1.14.7.2 Algorithm 2
+#### 1.13.7.2 Program Y
 第二个算法是两阶段握手协议，硬件里用得比较多，Prod可以认为是发送者，Cons可以认为是接收者，可以认为是两个收发进程。Prod和Cons之前有两个电平线p和c。两个电平线会被置位，发送进程Prod会给p置位，接收进程会给c置位。如果p和c的电平一样，就发送，然后把p改变一下，改成跟c不一样，然后C检测到p和c的电平不一样，就接收，然后把c改变一下，改成跟p一样，然后P检测到p和c的电平一样，又发送，然后把p改成跟c不一样……。这是一个并发系统。
 
 ![Two phase handshake](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/two_phase_handshake.jpg)
@@ -794,36 +798,142 @@ c=0       c=0       c=1       c=1
 
 希望系统有“P和C交替执行”的性质，这样才符合两阶段握手协议的规范。那么这个设计是否能够满足规范要求呢？
 
-再看第一个程序X，
+#### 1.13.7.3 Program X & Program Y
+再看第一个程序X，很简单，一看就知道P、C交替执行。当然程序Y也没那么复杂，但如果不多想一下，一下子不一定看得出来。如果能够证明Y是X的一个实现，就是说，如果某个性质在X上是满足的，在Y上一定是满足的，我们称“X是Y的抽象，Y是X的实现”。我们可以用数学公式表达X，也可以用数学公式表达Y，这样就把Y的正确性问题变成X的正确性问题。X比较简单，一眼就能看出来，就可以证明X是正确的，然后Y也是正确的。
 
----------------------------------------------
+现在的问题在于，如何能够证明Y的所有行为都是X的行为。我们写了一个公式，这个公式是状态序列，每一个状态序列是一种可能行为，就像取豆一样，有很多种可能性，这个公式表达了所有行为。如果Y的所有行为都是X的行为的话，那么对于X的所有行为上都满足的属性，Y一定满足。Y有3种行为b1、b2、b3，X有5种行为b1、b2、b3、b4、b5，证明了属性P对于X里的每一个行为全部都满足，b1、b2、b3肯定满足，Y肯定满足。Y的所有行为集合是X的行为集合的子集，X满足的属性，Y肯定满足。
 
+下面来看看，能否证明从X导出Y，或者Y的所有行为集合是X的行为集合的子集，那么X满足的属性，Y肯定满足。这是一种非常常用和最核心的方法，在TLA里称为refinement(精细化)。越精细化，越偏重实现，确定性越少。行为越多，确定性越少。层次越高，包含的确定性越多，但并不希望属性减少。实现层面上的状态非常多，在这个层面上证明正确性是非常困难的，如果能够把状态逐渐减少，变成一个相对简单的描述，也就是抽象，但关心的属性并未丢失，就可以在相对简单的层面上证明属性，然后由于实现的行为是抽象的行为的子集，抽象满足的属性，实现肯定满足。
 
+![State machines in action 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_1.jpg)
 
+Y复杂，X简单。类比一下，把Y看成平时写的程序，如果只想看P、C是否交替执行这个属性，很多细节就不用看了，只需要关心，如果X和Y之间有关系的话，X正确，Y肯定正确。
 
+![State machines in action 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_2.jpg)
 
+上图中，Initx中的Initpc先不用管，只需要看pc=0即可。if/else其实是一个“或”的关系，“\/”表示“或”，“/\”表示“与”，都是布尔表达式。在一个行为或状态序列(行为就是状态序列)里，Si状态下的“pc=0”条件为真，P没什么关系先不关心，下一个pc(pc')=1为真的话，Nextx就为真了；要么pc=1、pc'=0，Nextx也为真。这样就描述了一个状态序列。这是描述了一种，如何描述多种，后面会讲。核心在于如何通过一个公式描述一种或多种不确定的状态行为。这是TLA最核心的思想。
 
-Note P6
+![State machines in action 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_3.jpg)
 
-如果能够证明y是x的实现，就是说，x上满足的，y上一定满足。
-x就是y的抽象。就可以通过证明x是对的，y是对的。
-问题在于，如何证明y的行为都是x的行为。
+上图中，Inity中的Initpc先不用管，只需要看p=c即可。Nexty是Prod和Cons布尔或。Prod中为何要写“c'=c”？不能不写，如果不写的话，表示不确定，c'可以为任何值，而这里是要表示c不变的意思，这是过滤条件，一定要精确。
 
-y的所有行为的集合是x的子集。x的属性，y肯定满足。
+现在来看Y的公式为真是否蕴含了X的公式为真，即要证明Y => X (Y Imply X)，Y的所有行为都是X的行为。
 
-refinement：精细化
+在X的公式里是pc一个变量，在Y的公式里是p和c两个变量，要证明两个公式之间有什么关系的话，必须建立一种关系。
+```
+X    Initx = pc=0
 
-抽象和实现，层次越高，确定性越多。越低，不确定性越多
+Xbar Initxbar p c
 
-通过一个公式描述一种或多种不确定的状态行为。
+Y    Inity = p=c
+```
 
-Y => X Imply Y的所有行为都是X的行为。
+在X和Y中间找一个中间步骤Xbar(记法是X上面有一横)，也有变量p和c，Xbar跟X有关系、跟Y也有关系，进而导出X和Y之间的关系。举个例子，A和C不知道谁个子高，中间有个B，如果A比B高、B比C高，那A肯定比C高。
 
-Note：P7
+在数学上，一个函数可以任意替换一个变量。假设有一个函数φ，接收两个变量p和c，具体是什么暂时不知道，需要定义出来，令pcbar(记法是pc上面有一横)等于φ(p, c)：
+```
+X    Initx = pc=0
 
-Abstraction/Implementation
+Xbar Initxbar p c  pcbar = φ(p, c) = ?
 
-State Machines
-Papers
+Y    Inity = p=c
+```
 
-上午的核心：debug的图如何形式化、如何理解State Machine。从无限行为里筛选出行为。
+![State machines in action self 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_self_1.jpg)
+
+由于Initx = pc=0，可以让φ(p, c)=0。由于Inity = p=c，要在φ(p, c)=0和p=c之间建立一个恒等于(记法是=上有一横)的关系，即φ(p, c)=0当且仅当p=c。这是我们对φ函数的要求。那么φ函数是什么呢？
+```
+X    Initx    = pc=0
+       |
+Xbar Initxbar = φ(p, c)=0  pcbar = φ(p, c) = if p=c 0
+       |         |||                            p≠c 1
+Y    Inity    = p=c
+```
+
+![State machines in action self 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_self_2.jpg)
+
+Nextx里有pc=0和pc=1，同理，把pc=1替换成φ，跟Nexty之间建立恒等关系。
+
+通过引入φ函数建立一个映射关系，对于Initx的所有状态序列，里面关于pc的论断在Xbar里全都正确。把pc映射成pcbar，把Initx = pc=0中的pc写成pcbar也没错，把φ(p, c)映射成pcbar=0，其实就是p xor c (xor的记法是圆圈中间一个加号)。
+
+![State machines in action self 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_self_3.jpg)
+
+就是说，对于φ(p, c)中的任何p和c，都通过这个映射变成pc。Initx的状态序列S1->S2->S3->...，Initxbar的状态序列S1bar->S2bar->S3bar->...。再定义一个φ，接收一个序列，它把序列S1->S2->S3->...变成序列φ(S1)->φ(S2)->φ(S3)->...。
+```
+φ(S1, S2, S3, ...) = φ(S1), φ(S2), φ(S3), ...
+```
+
+通过φ函数把p和c变成一个变量pcbar。在φ变换下，序列S1->S2->S3->...和序列φ(S1)->φ(S2)->φ(S3)->...是同构的，由于P和C是没有任何设计的，这样就可以保证Initx的S序列中的任何属性的论断在Initxbar中都满足。这是一个成功的映射。
+
+![State machines in action 4](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_4.jpg)
+
+上图中，右边的pcbar就是φ函数，把p和c映射成pc(记为pcbar)，P和C保持不变：
+* pcbar等于0当且仅当p=c：
+    - 替换左上角Initx中的pc=0，就是左下角Initxbar中的p=c。
+    - 替换左上角Nextx中的pc=0和pc'=0，就是Nextxbar中Pr和Co中的p=c和p'=c'。
+* pcbar等于1当且仅当p=c：
+    - 替换左上角Nextx中的pc=1和pc'=1，就是Nextxbar中Pr和Co中的p≠c和p'≠c'。
+
+可以看到Initx、Nextx和Initxbar、Nextxbar是完全等价的。由于P和C没有任何设计，所以P和C在两个序列里性质保持不变，只是pc和p、c之间有关系。
+
+那么，Initxbar、Nextxbar和Inity、Nexty有什么关系呢？
+
+![State machines in action 5](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_5.jpg)
+
+Initxbar、Nextxbar和Inity、Nexty都有p和c。Nextxbar中Pr的p'≠c'什么时候成立？要么是p'=p xor 1，要么是c'=c xor 1。如果Nexty中的Prod和Cons为真，那么Nextxbar中的Pr和Co一定为真。Nextxbar包含更多的行为，因为Nextxbar的Pr可以包含p不变和c不变，而Nexty的Prod只包含了c不变，所以Nextxbar的序列更多、Nexty的序列更少。只要是Nexty的行为，一定是Nextxbar的行为。如果Nexty为真，Nextxbar一定为真，即 Nexty => Nextxbar。而Nextxbar又等同于Nextx，所以Nexty => Nextx。对于p和c来说，如果Nexty为真，Nextx一定为真。也就是说，Nexty的所有行为都是Nextx的行为。反过来说，如果Nextx的所有行为都满足某个属性，Nexty的所有行为一定满足，因为Nexty的行为是Nextx的行为的子集。
+
+![State machines in action 6](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_6.jpg)
+
+TLA的核心在于，可以通过抽象、建模把一个很复杂的实现基于想关心的属性把它提炼出来，因为抽象层面简单、好证明，实现层面复杂、不好证明，而且可以证明两者之间有Imply关系，就可以了。通过TLA写Spec，可能只有200行，可以证明数十万、上百万行的程序实现的设计思想是正确的，实现本身的错误是另外的问题。复杂的事情可以通过抽象变成简单的事情，而且抽象的过程要保证属性不变。
+
+附上老师PPT中的一些文字截图，供参考理解：
+![State machines in action 7](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/State_machines_in_action_7.jpg)
+
+![State machines in action 8](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/State_machines_in_action_8.jpg)
+
+![State machines in action 9](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/State_machines_in_action_9.jpg)
+
+上述内容在《Computation and State Machines》论文里有提及但并不详细，详细的内容在下面这篇论文里：  
+The Existence of Refinement Mappings
+[http://lamport.azurewebsites.net/pubs/abadi-existence.pdf](http://lamport.azurewebsites.net/pubs/abadi-existence.pdf)
+
+![The existence of refinement mappings abstract](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/the_existence_of_refinement_mappings_abstract.jpg)
+
+![The existence of refinement mappings lesson](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/the_existence_of_refinement_mappings_lesson.jpg)
+
+用多种数学法都可以表达这个问题，但用编程语言没法表达，根本没法做替换，没法做映射，没法表达逻辑关系，编程语言里没有蕴含关系。
+
+### 1.13.8 Abstraction/Implementation
+
+![State machines in action abstraction implementation](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_abstraction_implementation.jpg)
+
+TLA里严格定义了抽象(Abstraction)和实现(Implementation)，实现也叫精细化(Refinement)。
+
+X => Y是一个命题，X实现了Y，或Y抽象了X。公式X表达的所有行为/状态序列[X]是公式Y表达的行为/状态序列[Y]的子集。这样在Y做证明，就可以证明X。后面的核心问题在于，如何通过公式来表达各种各样现实中的程序，例如并发程序、分布式程序、I/O等。
+
+## 1.14 State Machines (Lamport's two classic papers)
+Time, Clocks and the Ordering of Events in a Distributed System
+[http://lamport.azurewebsites.net/pubs/time-clocks.pdf](http://lamport.azurewebsites.net/pubs/time-clocks.pdf)
+
+The Part-Time Parliament
+[http://lamport.azurewebsites.net/pubs/lamport-paxos.pdf](http://lamport.azurewebsites.net/pubs/lamport-paxos.pdf)
+
+这是Lamport的两篇经典著名论文。
+
+Paxos算法很复杂，但用TLA+写只有不到100行程序。
+
+![Paxos TLA+ 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/paxos_tlaplus_1.jpg)
+
+![Paxos TLA+ 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/paxos_tlaplus_2.jpg)
+
+## 1.15 Lamport's sayings
+![Lamport sayings mathematical thinking](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_sayings_mathematical_thinking.jpg)
+
+状态机、关系、实现与替换。
+
+![Lamport sayings reducing world](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_sayings_reducing_world.jpg)
+
+## 1.16 Reference
+* [http://lamport.azurewebsites.net/pubs/pubs.html](http://lamport.azurewebsites.net/pubs/pubs.html), Leslie, Lamport
+* The Science of Programming, David Gries
+* Specifying Systems, Leslie Lamport
