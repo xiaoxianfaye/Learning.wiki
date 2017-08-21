@@ -36,7 +36,7 @@ Happy Learning!
 
 下面两个链接是对Leslie Lamport的两个简短采访：
 * [http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html](http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html)  
-  【Faye】链接貌似失效了，可以在优酷上搜索Leslie Lamport)
+  【Faye】链接貌似失效了，可以在优酷上搜索Leslie Lamport。
 * [https://channel9.msdn.com/Series/Microsoft-Research-Luminaries/Leslie-Lamport-ACM-2014-A-M-Turing-Award-Winner](https://channel9.msdn.com/Series/Microsoft-Research-Luminaries/Leslie-Lamport-ACM-2014-A-M-Turing-Award-Winner)
 
 其中谈到了他的工作对计算机科学的影响，他当前的兴趣所在(如何让人更好地思考)以及他对数学的热爱。
