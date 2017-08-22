@@ -3,7 +3,7 @@ Welcome to the Faye's Learning World!
 # Code Complete
 ## 201707 The Science of of System Design (using TLA+, PlusCal and TLC)
 * [201707 The Science of System Design (TLA Plus) 学习笔记 (0)](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(0))
-* [201707 The Science of System Design (TLA Plus) 学习笔记 (1) Background Knowledge and Course Overview](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Background-Knowledge-and-Course-Overview)
+* [201707 The Science of System Design (TLA Plus) 学习笔记 (1) Course Introduction](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Course-Introduction)
 
 <br/>
 
