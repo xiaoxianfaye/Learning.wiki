@@ -30,7 +30,7 @@
 孙鸣老师推荐首先阅读其中的两篇论文：
 * Computation and State Machines  
 [http://lamport.azurewebsites.net/pubs/state-machine.pdf](http://lamport.azurewebsites.net/pubs/state-machine.pdf)
-* The Temporal Logic of Action  
+* The Temporal Logic of Actions  
 [http://lamport.azurewebsites.net/pubs/lamport-actions.pdf](http://lamport.azurewebsites.net/pubs/lamport-actions.pdf)
 
 本课程的内容就是从这些论文里提炼出来的。
@@ -65,22 +65,22 @@ Design Review，设计完了之后，找同行来看一下是否有问题。Code
 On the Proof of Correctness of a Calendar Program  
 [http://lamport.azurewebsites.net/pubs/calendar.pdf](http://lamport.azurewebsites.net/pubs/calendar.pdf)
 
-![Paper calendar fragment about correctness](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/paper_calendar_fragment_about_correctness.jpg)
+![Lamport calendar paper fragment](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_calendar_paper_fragment.jpg)
 
 这篇论文是Lamport在1979年写的，证明一个日历程序的正确性。很多编程语言编程方法被鼓吹得怎么好怎么好，感觉好像这些方法能够自动产生好的程序。其实不然。有一个算法设计，如何对它进行推导推理，证明它是正确的？这些方法是做不到的。“结构化编程”也不会让欧几里得发现他的算法。Lamport并不是否认这些方法，软件工程有很多维度，软件正确性或者说如何表达软件系统想干什么跟如何更加清晰地组织代码、更加高效地组织团队是正交的，是两件事情，不能混为一谈。好的设计方法、好的语言是不是能提高正确性呢？其实两者并没有本质的联系。
 
 【Faye】But，我在这篇论文里并未找到这段话？
 
 ## 1.4 The Art of Debugging
-关于正确性，我们其实很少正式地去思考这个问题，做一些Design Review、Code Review和测试来保证。但是如果系统已经开始运行，出问题了怎么办？最有效的方法是调试(Debug)。调试工具的强大是我们喜欢的，那我们是怎么调试的呢？对这个问题的深入思考，可以得到此课程主题的框架。
+关于正确性，我们其实很少正式地去思考这个问题，做一些Design Review、Code Review和测试来保证。但是如果系统已经开始运行，出问题了怎么办？最有效的方法是调试(Debug)。调试工具的强大是我们喜欢的，那我们是怎么调试的呢？对这个问题的深入思考，可以得到本课程主题的框架。
 
 看哪里出错了，想一想，先有一个猜测。这个猜测并不是猜测，是你对系统行为的一种期望。举个例子，x变量的值应该永远是3；如果执行到这条语句，那么下条语句一定要执行到，否则就是Bug；假设一个并发系统，如果程序要进入到临界区了，那么它一定要进入到临界区，否则就是死锁、出错了。我们会有一些期望，这些期望是基于我们设计的系统的行为做出来的，跟实例化无关，不管是用C/C++、Erlang或是Haskell语言写，不管是用面向对象还是函数式，这是问题本身内在蕴含的。
 
 ![Formal debug](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/formal_debug.jpg)
 
-图中右上角是基于我们对系统的理解提炼一些属性(Property)。举个例子，某个变量x，x永远等于3；假设程序进入到某一行(Label X)，那么它一定执行到另外一行(Label Y)，跟日志打印是一样的，before xxx line...，这也是一种属性。我们可以基于对业务朴素的理解提炼很多属性，现在是放在我们脑子里的。
+图中右上角是基于我们对系统的理解提炼的一些属性(Property)。举个例子，某个变量x，x永远等于3；假设程序进入到某一行(Label X)，那么它一定执行到另外一行(Label Y)，跟日志打印是一样的，before xxx line...，这也是一种属性。我们可以基于对业务朴素的理解提炼很多属性，现在是放在我们脑子里的。
 
-图中下方是我们的程序(Program)。系统跑起来以后，加断点调试，但断点肯定也不是随便加的，不会所有地方都加断点。图中虚线表示程序的执行序列，运行的程序是一个离散系统，但“步”非常小，断点加上以后是大“步”。图中○表示断点，每个断点断下来以后，看到的是系统的状态，变量很多，但肯定不是所有的变量全看，假设是变量x、y、z...，还有一些是程序里没有的，Call Stack。我们基于对业务的理解，关注这些状态和特点。
+图中下方是我们的程序(Program)。系统跑起来以后，加断点调试，但断点肯定也不是随便加的，不会所有地方都加断点。图中虚线表示程序的执行序列，运行的程序是一个离散系统，但“步”非常小，断点加上以后是大“步”。图中○表示断点，每个断点断下来以后，看到的是系统的状态，变量很多，但肯定不是所有的变量全看，假设是变量x、y、z...，还有一些是程序里没有的，例如Call Stack。我们基于对业务的理解，关注这些状态和特点。
 
 图中上方是我们脑子里认为的东西，先不起名字，只关心x和y，z觉得没用、不看。
 
@@ -90,13 +90,13 @@ On the Proof of Correctness of a Calendar Program
 
 并发程序很难调试，因为问题不是那么容易出现。可能这次CPU跑得慢，问题不出现；可能这次CPU跑得快，问题出现等。但顺序调试和并发调试并没有本质区别。后面会讲到，并发的本质是什么。
 
-图中的Program部分是“实现(Implementation)”，写出代码，里面涵盖了各种各样复杂的状态，包括程序里有的(x、y、z)和程序里没有的(Call Stack)，状态快照S1、S2、S3……是系统实现的。Brain部分是我们脑子里的东西，称之为“抽象(Abstract)”，在理解程序正确性的时候，并不一定要关心所有细节，关心这个错误所涉及的状态信息,状态快照S1、S2、S3……是脑子抽象的。Brain部分的S1、S2、S3……序列代表了系统的行为，我脑子里其实是有一个我觉得系统应该干什么事情的东西的，只是说我把它全放到代码里去了，但出问题的时候，强迫我反向把它搞出来。那我如何知道有没有问题或有没有违反什么东西呢？我必须知道Property，必须知道本来期望它要满足什么性质。
+图中的Program部分是“实现(Implementation)”，写出代码，里面涵盖了各种各样复杂的状态，包括程序里有的x、y、z和程序里没有的Call Stack，状态快照S1、S2、S3……是系统实现的。Brain部分是我们脑子里的东西，称之为“抽象(Abstract)”，在理解程序正确性的时候，并不一定要关心所有细节，关心这个错误所涉及的状态信息，状态快照S1、S2、S3……是脑子抽象的。Brain部分的S1、S2、S3……序列代表了系统的行为，我脑子里其实是有一个我觉得系统应该干什么事情的东西的，只是说我把它全放到代码里去了，但出问题的时候，强迫我反向把它搞出来。那我如何知道有没有问题或有没有违反什么东西呢？我必须知道Property，必须知道本来期望它要满足什么性质。
 
 形式化方法(Formal Method)的核心就是这个框架，只是说如何形式化。上图中Property的写法是很含糊的、手工的。如何形式化正式地描述呢？什么是x always等于3？什么是执行了Label X一定要执行Label Y呢？这些都是脑子里的描述，如何形式化表达出这些概念呢？同理，如何形式化表达Brain部分的状态、状态之间的关系(S1怎么到S2)？
 
 编程语言也是一种形式化，但它的目标是产生高效的代码，并不是为了让你验证程序的正确性，所以它很复杂。如果想要验证程序的正确性，可以用别的方法，并不一定要用编程语言这么复杂的方法。这里的选择很多，如何定义Property和Abstract决定了很多不同形式化方法的不同道路。还有一个关键点在于，Abstract是一个简化，如果我发现Abstract违反了property，那么如何可以肯定Implementation一定有同样的问题呢，因为Implementation要复杂得多。Abstract和Implementation之间是蕴含(Imply)关系(Implementation => Abstract)，如果Property中关于x、y的论断在Abstract中是正确的，那么在Implementation中一定是正确的。
 
-这是一个框架。首先，希望通过一套方法把系统的行为通过状态序列描述出来，状态序列中的状态是提炼出来的，不是所有的，甚至可能包含pc、Call Stack等这些程序中看不见的状态，但很多Bug是隐藏在这些状态中的，不通过这些状态的验证，很难知道问题出在哪里，光看代码看不出来的。然后，希望有一种方法表达这些状态、迁移、属性，而且能够做到Abstract的问题一定是Implementation的问题(保证蕴含关系)，否则发现Abstract有问题但Implementation没问题，就白做了。所有形式化的方法都是解决这个问题，TLA解决得非常优雅。基于这样的认识，并发和非并发就没有区别了。很多形式化方法在解决一个顺序程序问题时做得非常好，但一遇到并发程序就不行了，没法表述了，要换一套方法来解决，TLA则不然，后面会讲到。
+这是一个框架。首先，希望通过一套方法把系统的行为通过状态序列描述出来，状态序列中的状态是提炼出来的，不是所有的，甚至可能包含pc、Call Stack等这些程序中看不见的状态，但很多Bug是隐藏在这些状态中的，不通过这些状态的验证，很难知道问题出在哪里，光看代码是看不出来的。然后，希望有一种方法表达这些状态、迁移、属性，而且能够做到Abstract的问题一定是Implementation的问题(保证蕴含关系)，否则发现Abstract有问题但Implementation没问题，就白做了。所有形式化的方法都是解决这个问题，TLA解决得非常优雅。基于这样的认识，并发和非并发就没有区别了。很多形式化方法在解决一个顺序程序问题时做得非常好，但一遇到并发程序就不行了，没法表述了，要换一套方法来解决，TLA则不然，后面会讲到。
 
 上图就是Debug的一个形式化，里面有一些严格的关系，非常重要，要时刻放在心里。
 
@@ -122,7 +122,7 @@ Alan Turing在很早以前就写了一篇论文《Checking a Large Routine》，
 ## 1.7 Lamport, 1977
 Lamport是1970年开始进入形式化领域的，刚开始跟随Robert Floyd和Tony Hoare，但后面出现了分歧。在分歧之前，他写了一篇文章给ACM杂志。
 
-![Lamport 1977 letter](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_1977_letter.jpg)
+![Lamport 1979 letter](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_1979_letter.jpg)
 
 大意是说：数学家在发表论文的时候肯定不会说这是我的猜想，光漂亮没用，一定要证明出来为什么是对的。程序写出来根本就不提这回事，只谈设计多么优美，这么来说，程序只是一个猜想，程序不能保证正确性。他非常认可程序一定要检查正确性。
 
@@ -130,9 +130,9 @@ Lamport是1970年开始进入形式化领域的，刚开始跟随Robert Floyd和
 
 ![Lamport contention](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_contention.jpg)
 
-分岔还是源于两派：语言派和计算派。Floyd和Hoare发明的Floyd Hoare Logic是基于语言的，语言能描述的东西我才能看得见，如果语言不能描述，这个东西不存在。编程语言里其实没有Call Stack，那这个形式化方法就不存在。好处在于解决问题会非常漂亮，坏处在于会增加很多困难。如果不让看Call Stack，直接形式化推演错误，是非常痛苦的，非常复杂。Lamport是个务实派，他一直在解决工业问题，他觉得不要拘泥于这些东西，关注计算层面的概念，这个概念只要存在就拿过来用，如果它能让自动化验证简单的话就更要用，因为这个事情本来就很难。如果选一个为了解决这个问题而增加难度的方法，得不偿失。
+分岔还是源于两派：语言派和计算派。Floyd和Hoare发明的Floyd Hoare Logic是基于语言的，语言能描述的东西我才能看得见，如果语言不能描述，这个东西不存在。编程语言里其实没有Call Stack，那这个形式化方法就不存在。好处在于解决问题会非常漂亮，坏处在于会增加很多困难。如果不让看Call Stack，直接形式化推演错误，是非常痛苦的，非常复杂。Lamport是个务实派，他一直在解决工业问题，他觉得不要拘泥于这些东西，关注计算层面的概念，这个概念只要存在就拿过来用，如果它能让自动化验证简单的话就更要用，因为这个事情本来就很难，如果选一个为了解决这个问题而增加难度的方法，得不偿失。
 
-这是一个非常重要的区别，从语言层面的视角，程序的Control State、Call Stack、pc指针语言里没有，就不存在、不能看到，但从计算层面的视角，如果让Control State等能够显式化，那么可以把并发程序、分布式程序、批处理程序、I/O 、Reactive全部统一在一个简单框架。
+这是一个非常重要的区别。从语言层面的视角，程序的Control State、Call Stack、pc指针语言里没有，就不存在、不能看到，但从计算层面的视角，如果让Control State等能够显式化，那么可以把并发程序、分布式程序、批处理程序、I/O 、Reactive全部统一在一个简单框架。
 
 如果没有Control State、Call Stack、pc指针，但正确性还依赖于它们，又没有显示化表达，就只能通过复杂的观察者去看它们，观察它们的反应推断一个东西，这会带来很大的复杂性。
 
@@ -143,36 +143,36 @@ Lamport说：
 * Programming languages are complicated.
 * You don't achieve simplicity by thinking in terms of complicated languages.
 
-如果所选择的描述系统的语言很复杂，肯定不会简单。因为不可能用一个复杂的东西去描述一个很简单的东西，肯定搞复杂了。Lamport认为数学(小学数学、高中的初等代数、本科离散数学、逻辑、集合论等)很简单，编程语言很复杂。走语言派是很困难的，但如果做成，可以做end-to-end的验证，可以从最高层的规格说明到最低层的code统一验证，因此很有吸引力。但Lamport认为，首先这在目前是不现实的，而且目前必要性也不大，因为如果能在高层把算法验证好就已经很好了。他做了一个权衡，牺牲了end-to-end的验证。而且高层可以选的，可以把状态降到CPU、寄存器层面，也可以放到很高的算法、高层的系统设计层面，并不是说，只能做高层，不能做低层。一个真实的系统，用编程语言写完程序后，可以compile成机器代码，做end-to-end的验证，他没有选择这条道路，这也是TLA+伸缩性比较好的原因，没有编程语言复杂，而且可以统一各类系统，不管是并发的、分布式的、Reactive的、I/O、有无副作用的，完全都一样，都可以用同样的公式，只是不同的解释。后面会讲到并发跟顺序没有任何本质区别。
+如果所选择的描述系统的语言很复杂，肯定不会简单。因为不可能用一个复杂的东西去描述一个很简单的东西，肯定搞复杂了。Lamport认为数学(小学数学、高中的初等代数、本科离散数学、逻辑、集合论等)很简单，编程语言很复杂。走语言派是很困难的，但如果做成，可以做end-to-end的验证，可以从最高层的规格说明到最低层的code统一验证，因此很有吸引力。但Lamport认为，首先这在目前是不现实的，而且目前必要性也不大，因为如果能在高层把算法验证好就已经很好了。他做了一个权衡，牺牲了end-to-end的验证。而且“高层”可以选的，可以把状态降到CPU、寄存器层面，也可以放到很高的算法、高层的系统设计层面，并不是说，只能做高层，不能做低层。一个真实的系统，用编程语言写完程序后，可以compile成机器代码，做end-to-end的验证，他没有选择这条道路，这也是TLA+伸缩性比较好的原因，没有编程语言复杂，而且可以统一各类系统，不管是并发的、分布式的、Reactive的、I/O、有无副作用的，完全都一样，都可以用同样的公式，只是不同的解释。后面会讲到并发跟顺序没有任何本质区别。
 
-## 1.8 Amir Pnueli, temporal logic, 1977
-TLA的TL是Temporal Logic(时态逻辑)。Amir Pnueli在1977年发明了Temporal Logic(时态逻辑)，为Lamport开创了一条新的道路。
+## 1.8 Amir Pnueli, Temporal Logic, 1977
+TLA的TL是Temporal Logic(时态逻辑)。Amir Pnueli在1977年发明了Temporal Logic，为Lamport开创了一条新的道路。
 
 ## 1.9 TLA (Temporal Logic of Action), 1994
-Lamport一直觉得没有必要为了解决问题的工具的正确性而增加额外的复杂性。问题在那儿，解决问题的工具很复杂，忘了问题，这是不对的。但Temporal Logic也很复杂。Lamport一直希望开发一种方法能够给一线程序员使用，Temporal Logic是很难理解的，所以他在这个基础上抛掉Temporal Logic的很多东西。如果仅仅只是想解决Abstract层面的正确性问题，而不考虑Abstract和Implementation之间的直接翻译(但正确性的属性是可以映射的)，那么可以对Temporal Logic做很大的简化，所以Lamport做了TLA，A是Action，用TLA来描述Abstract层面，同样描述Property。这也是TLA的优点，Abstract部分可以认为是设计的行为描述本身，对行为的描述跟对行为的属性的描述是一样的，而且从高层到低层都可以用TLA描述，它们之间的蕴含关系就是逻辑推导关系，统一到一个框架里。
+Lamport一直觉得没有必要为了解决问题的工具的正确性而增加额外的复杂性。问题在那儿，解决问题的工具很复杂，忘了问题，这是不对的。但Temporal Logic也很复杂。Lamport一直希望开发一种方法能够给一线程序员使用，Temporal Logic是很难理解的，所以他在这个基础上抛掉Temporal Logic的很多东西。如果仅仅只是想解决Abstract层面的正确性问题，而不考虑Abstract和Implementation之间的直接翻译(但正确性的属性是可以映射的)，那么可以对Temporal Logic做很大的简化，所以Lamport做了TLA，A是Action，用TLA来描述Abstract层面，同样描述Property。这也是TLA的优点。Abstract部分可以认为是设计的行为描述本身，对行为的描述跟对行为的属性的描述是一样的，而且从高层到低层都可以用TLA描述，它们之间的蕴含关系就是逻辑推导关系，统一到一个框架里。
 
 TLA+的Plus是什么意思？每个状态S都有x、y状态，这些称为TLA的静态部分。TLA本身是描述行为，是动态的，每个点上都有一个状态，TLA对这些状态如何定义是不管的，怎么定义都行。Plus是指如何描述静态状态。Lamport在TLA+里选择集合论和一阶逻辑来描述静态状态。
 
 The Temporal Logic of Actions  
 [http://lamport.azurewebsites.net/pubs/lamport-actions.pdf](http://lamport.azurewebsites.net/pubs/lamport-actions.pdf)
 
-Lamport1970年进入形式化领域，1977年开始接触Temporal Logic，到1994年写了《Temporal Logic of Action》论文。Lamport写了两篇TLA的论文，第一篇写完后，过了几年又写了一篇，说第一篇搞错了，现在彻底搞懂了再写一篇。这篇论文写得非常好，建议精读。如果想彻底理解并发控制系统的话，这篇论文是必读的。
+Lamport于1970年进入形式化领域，1977年开始接触Temporal Logic，到1994年写了《Temporal Logic of Action》论文。Lamport写了两篇TLA的论文，第一篇写完后，过了几年又写了一篇，说第一篇搞错了，现在彻底搞懂了再写一篇。这篇论文写得非常好，建议精读。如果想彻底理解并发控制系统的话，这篇论文是必读的。
 
 ![Lamport TLA paper title](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_tla_paper_title.jpg)
 
-Temporal Logic of Action (TLA)是一个逻辑框架，用来描述和推导并发系统，分布式等其他系统也是一样的。用同样的逻辑来表达系统和系统的属性，Debug图中的Abstact部分和Implementation部分都是系统，Property是属性。对系统是否满足一个属性的断言等同于一个系统实现了另外一个系统的断言，后面会举例子。
+Temporal Logic of Action (TLA)是一个逻辑框架，用来描述和推导并发系统，分布式等其他系统也是一样的。用同样的逻辑来表达系统和系统的属性。Debug图中的Abstact部分和Implementation部分都是系统，Property是属性。对系统是否满足一个属性的断言等同于一个系统实现了另外一个系统的断言，后面会举例子。
 
 TLA的语法和语义都很简单，一页纸可以搞定。但TLA并不是逻辑学家的玩具，它非常强大，而且在工业里确实是可以用的，证明它是有实际用途的。
 
 ![Lamport TLA paper fragment 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_tla_paper_fragment_1.jpg)
 
-他认为Temporal Logic太复杂，他有同事为了使用Temporal Logic描述一个FIFO的队列，描述了两页纸，完全不能用。现在描述一个FIFO的队列只要几行。Temporal formula时态公式比普通的一阶逻辑要难理解得多，而且对它的推演非常困难。能把逻辑学好是非常困难的，逻辑一不留神就出错，而且错误非常微妙。要选择简单的语言——数学，数学里最简答的就是集合论和一阶逻辑，这样保证推演没什么问题，这样来描述复杂性真的可以做到简单。
+他认为Temporal Logic太复杂，他有同事为了使用Temporal Logic描述一个FIFO的队列，描述了两页纸，完全不能用。现在描述一个FIFO的队列只要几行。Temporal formula时态公式比普通的一阶逻辑要难理解得多，而且对它的推演非常困难。能把逻辑学好是非常困难的，逻辑一不留神就出错，而且错误非常微妙。要选择简单的语言——数学，数学里最简单的就是集合论和一阶逻辑，这样保证推演没什么问题，这样来描述复杂性真的可以做到简单。
 
 ![Lamport TLA paper fragment 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_tla_paper_fragment_2.jpg)
 
 这是Lamport的哲学选择，elegance不是我们追求的核心目标(语言派追求elegance)，而是以真实世界算法问题的需要来作为驱动力。严格推理是唯一避免微妙错误的手段。我们想让推理通过底层形式化的手段变得非常简单。
 
-Temporal Logic很复杂，要规避掉，Lamport加了A，A封装了很多细节，不用关系。初衷是解决实际问题，让形式化尽量简单，这样推理也简单了，也实用化。
+Temporal Logic很复杂，要规避掉，Lamport加了A，A封装了很多细节，不用关心。初衷是解决实际问题，让形式化尽量简单，这样推理也简单了，也实用化。
 
 ## 1.10 Examples of TLA+ Application
 ### 1.10.1 Use of Formal Methods at Amazon Web Services
@@ -191,7 +191,7 @@ Use of Formal Methods at Amazon Web Services
 
 ![Amazon paper fragment 4](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/amazon_paper_fragement_4.jpg)
 
-对正确性有把握的情况下，可以大胆优化，只要正确性没有被破坏。代码其实很难改，代码改本身很容易，但代码改了不出错是很难的。如果把正确性当作第一位的话，视角完全不一样。
+在对正确性有把握的情况下，可以大胆优化，只要正确性没有被破坏。代码其实很难改，代码改本身很容易，但代码改了不出错是很难的。如果把正确性当作第一位的话，视角完全不一样。
 
 ![Amazon media report](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/amazon_media_report.jpg)
 
@@ -222,14 +222,14 @@ One of the results was that the code size is about 10x less than the previous ve
 
 Cosmos DB是微软为下一个时代准备的数据库系统。核心部件全部是用TLA+写的。
 
-### 1.10.4 Good Summary
-![TLA+ good summary](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_good_summary.jpg)
+### 1.10.4 Good Response about TLA+
+![TLA+ good response](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_good_response.jpg)
 
 Chris Newcombe是写那篇亚马逊的论文的作者之一，他在Google groups上写了上面的一段话，表达了他用了那么多TLA+后对TLA+的看法。在他的整个职业生涯里，TLA+最有价值的是，改变了他如何工作，给了他一个很强大的工具，在系统设计层面就发现微妙的缺陷，这时系统尚未构建。一般我们编个软件出来，主要验证功能和性能，很少验证正确性。改变了他如何思考，给了他一个强大的框架，构建新的mental-model。揭示出系统设计和正确性之间精确的关系，这个关系非常重要，只有把握住这个关系，才能在后面的实现出问题时快速定位。从一个看上去好像可行的描述(例如设计文档)变成更精确的描述。在软件设计阶段就可以非常精确地把正确性定义出来。
 
 以上是TLA+在工业界比较有代表性的反响。
 
-## 1.11 CORRECTNESS driven Design
+## 1.11 CORRECTNESS Driven Design
 从正确性来思考设计。用“科学”driven design，以前都是“猜想”driven design。
 
 先来做几个小练习，人脑来做，加深对思路的理解。
@@ -271,7 +271,8 @@ if __name__ == '__main__':
 把算法中的循环拆成一个序列 (这里i从0开始)：  
 ```
 S0([5 2 4 6 1 3], i=0) --> S1([2 5 4 6 1 3], i=1) --> S2([2 4 5 6 1 3], i=2) 
---> …… --> S6([1 2 3 4 5 6], i=6)
+--> S3([2 4 5 6 1 3], i=3) --> S4([1 2 4 5 6 3], i=4) 
+--> S5([1 2 3 4 5 6], i=5) --> S6([1 2 3 4 5 6], i=6)
 ```
 
 这个属性可以描述为：对序列中的任何一个状态Si，A[0]到A[i-1]都是有序的。这是一个更加准确的描述。最终我们希望，i等于6的时候就结束了，此时A是排好序的，即：i=6蕴含着isSorted(A)，可以表达为下面的公式：  
@@ -296,12 +297,13 @@ TLA+为什么是对的，为什么能解决问题，Inductive Invariant是最核
 上图还是算法层面的，前面讲的层面更接近于TLA。Loop Invariant看到的还是loop，还是语言的构造，是浅层次的看法。前面讲的状态序列、Inductive Invariant是更深层次的看法，更准确。
 
 ### 1.11.2 Coffee Can Problem
-![Programming pearls 2nd cover](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/programming_pearls_2nd_cover.jpg)
+![Book programming pearls 2nd cover](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/book_programming_pearls_2nd_cover.jpg)
 
 COLUMN 4: **WRITING CORRECT PROGRAMS**
 
-这本书的第4节有一个练习题，题目来自于《The Science of Programming》，一本强烈推荐的书：  
-![The science of programming cover](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/the_science_of_programming_cover.jpg)
+这本书的第4节有一个练习题，题目来自于《The Science of Programming》，一本强烈推荐的书：
+
+![Book the science of programming cover](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/book_the_science_of_programming_cover.jpg)
 
 这本书的作者直言不讳地说，我们的软件开发目前还处于科学前的启蒙时代，离科学还有一定的距离。这本书提出一种方法：Proof Driven Design，编程的时候一定要以“证明正确”为导向来写程序。
 
@@ -311,16 +313,16 @@ COLUMN 4: **WRITING CORRECT PROGRAMS**
 
 首先，这个过程肯定会结束，因为无论哪种方式，每次罐子里豆子的数目都会减少一个，在豆子个数有限的情况下肯定能结束。
 
-再来看一下，罐子里最后剩下的豆子的颜色和罐子里原始的黑豆白豆的关系。白豆个数是奇数，剩下白豆；白豆个数是偶数，剩下黑豆。从数学的奇偶关系，更简洁的表达是：最终剩下白豆的奇偶性和原始白豆的奇偶性一样，白豆的奇偶性保持不变。
+再来看一下，罐子里最后剩下的豆子的颜色和罐子里原始的黑豆白豆的关系。白豆个数是奇数，剩下白豆；白豆个数是偶数，剩下黑豆。从数学的奇偶关系，更简洁的表达是：最终剩下白豆的奇偶性和原始白豆的奇偶性一样，即白豆的奇偶性保持不变。
 
 思考觉得困难的时候，不要喊停，坚持下去。
 
 为什么会有这个结果？  
 Inductive Invarient：每一步，白豆的奇偶性保持不变。
 ```
-bb: b-1，w 0
-ww: b+1, w-2
-bw: b-1, w 0
+2b: b-1，w 0
+2w: b+1, w-2
+wb: b-1, w 0
 
 b: black bean, w: white bean
 ```
@@ -343,22 +345,22 @@ w  b     w  b     w  b     w  b     w  b
 如果把整幅图全部画完，涵盖了“w=3 b=2”的全部可能性，称为“w=3 b=2”取豆行为的完整图示描述。
 
 S0到S1为什么有三种可能？  
-什么情况下可以取两个黑豆？b≥2。什么情况下可以取两个白豆？w≥2。什么情况下可以取一个白豆一个黑豆？w≥1 and b≥1。S0到S1的变迁有几种可能就是三个条件决定的。这都是很明确的数学公式，只要通过某种方法把这些显式化地表达出来，就可以通过一个公式把取豆的行为完全表达出来。取豆行为是公式的实例化。
+什么情况下可以取两个黑豆？b≥2。什么情况下可以取两个白豆？w≥2。什么情况下可以取一个白豆一个黑豆？w≥1 and b≥1。S0到S1的变迁有几种可能就是由这三个条件决定的。这都是很明确的数学公式，只要通过某种方法把这些显式化地表达出来，就可以通过一个公式把取豆的行为完全表达出来。取豆行为是公式的实例化。
 
 为什么白球的奇偶性是不变的？  
 再强调一下Inductive Invariant(白豆的奇偶性不变)的概念：
-* 如果这个Invariant对于初始状态为真
+* 如果这个Invariant对于初始状态为真  
   剩的白豆就是原始的白豆，奇偶性肯定一样。
-* 且对于任何一个Si，Invariant也为真
+* 且对于任何一个Si，Invariant也为真  
   任何一个Si，白豆的奇偶性跟初始状态一样。
 
 一般化一下，w=M、b=N，Inductive Invariant(白豆的奇偶性不变)：
 * S0状态下，白豆的个数为M，奇偶性跟M肯定一样，Invariant为真
 * 假设对于某个Si，Invariant为真，即Si状态下白豆的奇偶性和M一样，从Si到Si+1有3种可能性：2b、2w、wb，只要判断一下这3种情况下Invariant是否也为真：
 ```
-bb: b-1，w 0
-ww: b+1, w-2
-bw: b-1, w 0
+2b: b-1，w 0
+2w: b+1, w-2
+wb: b-1, w 0
 ```
 从Si到Si+1，白豆个数要么不变、要么减2，奇偶性确实没变，Invariant也为真。
 
@@ -388,13 +390,13 @@ bw: b-1, w 0
 
 [http://lamport.azurewebsites.net/pubs/teaching-concurrency.pdf](http://lamport.azurewebsites.net/pubs/teaching-concurrency.pdf)
 
-![Lamport teaching concurrency title](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_teaching_concurrency_title.jpg)
+![Lamport teaching concurrency paper title](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_teaching_concurrency_paper_title.jpg)
 
-![Lamport teaching concurrency abstract](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_teaching_concurrency_abstract.jpg)
+![Lamport teaching concurrency paper abstract](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_teaching_concurrency_paper_abstract.jpg)
 
 这篇论文是Lamport在2009年写的。写这篇论文的初衷是一位杂志编辑邀请Lamport写一篇文章投稿到SIGACT News，因为很多并发的基础研究都是Lamport提出来的，请Lamport讲一讲如何教授Concurrency，并且建议不要写得过于细节，从高层讲讲让学习者能够Thinking Clearly，什么是Thinking Clearly，如何达到这个目标。论文写得非常好，推荐阅读。
 
-![Lamport teaching concurrency fragment 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_teaching_concurrency_fragment_1.jpg)
+![Lamport teaching concurrency paper fragment](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_teaching_concurrency_paper_fragment.jpg)
 
 不变性(invariance)是理解并发系统的关键，但很少有工程师或计算机科学家学到用不变量(invariant)思考。他举了一个简单的例子。
 
