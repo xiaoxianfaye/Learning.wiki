@@ -502,23 +502,23 @@ S0是一个集合(P0A, P1A)，S1也是一个集合(P0B, P1A, P1B, P0A)，为什�
 Computation and State Machines  
 [http://lamport.azurewebsites.net/pubs/state-machine.pdf](http://lamport.azurewebsites.net/pubs/state-machine.pdf)
 
-![Lamport computation and state machines paper title](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_title.jpg)
+![Lamport state machine paper title](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_state_machine_paper_title.jpg)
 
 这篇论文写得非常非常好，一定要看。这篇论文看完之后，再去看Paxos，理解会大不相同。这篇论文包含了一个非常重要的思想：为什么提炼出来的抽象状态，它只要是正确的，就能够证明下面的实现是正确的。这一步很重要，必须要严格证明。
 
-![Lamport computation and state machines paper preface](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_preface.jpg)
+![Lamport state machine paper preface](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_state_machine_paper_preface.jpg)
 
 在计算机科学里强调语言，这让Lamport很困扰。这种强调造成的结果是程序员是一个C++专家但他们不知道如何把程序该干什么表达出来，只是用C++表达，这只是实现，程序该干什么都淹没在程序细节里。程序应该干什么是更高层的表达。设计文档是不严格的。计算机科学领域典型的回复是：除了C++以外，程序员还需要各种正确的编程/规范/开发语言。工业界典型的回复是：程序员需要更好的调试工具。如果调试器足够好，一只猴子在键盘旁边也能自动找到代码中的错误。
 
-Lamport认为写出更好程序的最好方法是Think better。前面讲的三个例子，就是Think better，把含糊的东西表达清楚。思考并不是玩弄语言的能力，而是玩弄概念的能力。计算机科学有很多概念，语言只是概念的一种表达，并不是概念本身。那么为什么不直接去研究概念而是研究语言呢？要想得更清楚，要思考概念等更基本、更本质的东西。语言会塑造思考，语言是双刃剑，一方面语言好一点思考得好一点，另一方面语言也会限制思考境界，跨过语言边界，很多东西就忽视掉了。那么如何能够不被语言干扰？Lamport的回答是：像其他科学工程分支一样，用数学来表达，不要再发明语言来表达。现实中是否有可操作性呢？后面回答了这个问题。
+Lamport认为写出更好程序的最好方法是Think better。前面讲的三个例子，就是Think better，把含糊的东西表达清楚。思考并不是玩弄语言的能力，而是玩弄概念的能力。计算机科学有很多概念，语言只是概念的一种表达，并不是概念本身。那么为什么不直接去研究概念而是研究语言呢？要想得更清楚，要思考概念等更基本、更本质的东西。语言会塑造思考，语言是双刃剑，一方面语言好一点思考得好一点，另一方面语言也会限制思考境界，跨过语言边界，很多东西就忽视掉了【Faye：实在听不清？】。那么如何能够不被语言干扰？Lamport的回答是：像其他科学工程分支一样，用数学来表达，不要再发明语言来表达。现实中是否有可操作性呢？后面回答了这个问题。
 
-![Lamport computation and state machines paper fragment 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_fragment_1.jpg)
+![Lamport state machine paper fragment 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_state_machine_paper_fragment_1.jpg)
 
 Lamport举了物理学家关于E=mc2的例子，反映了计算机科学的现实。Computation是计算机科学里一个非常重要的主题，每一个可以计算的实体都可以表达为一个状态机。计算机科学家太过于关注语言，大部分都没有觉察到那些语言都是在描述状态机。
 
-如果是在正确性这个上下文里，我们在Debug的时候关心的就是一步一步的状态，不关心语言是什么样的。如果在正确性里非要把语言加进来，会造成障碍。Lamport关心的上下文是正确性，他认为正确性和代码的清晰组织是正交的，代码组织得很好并不代表它正确。我们在设计层面上强调模块化，分而治之，但在正确性方面，Lamport认为这是错误的，不可能小模块正确、核心函数一定正确【Faye：实在听不清？】，特别是在并发系统。一个面向对象设计很好的系统一旦面对并发就土崩瓦解，一旦加锁各种问题都出来了。还不如直接用状态机描述序列，直接去看它的性质，就可以知道是否正确，为何非要搞一个语言，语言里看不到堆栈、pc，想去解决问题的话可能会很复杂，只能通过外面的东西观察是否存在，而不能截取看是否存在，这就很复杂了。Lamport认为搞这么复杂完全没意义，状态机就够了。
+如果是在正确性这个上下文里，我们在Debug的时候关心的就是一步一步的状态，不关心语言是什么样的。如果在正确性里非要把语言加进来，会造成障碍。Lamport关心的上下文是正确性，他认为正确性和代码的清晰组织是正交的，代码组织得很好并不代表它正确。我们在设计层面上强调模块化，分而治之，但在正确性方面，Lamport认为这是错误的，不可能小模块正确、核心函数一定正确【Faye：实在听不清？】，特别是在并发系统。一个面向对象设计很好的系统一旦面对并发就土崩瓦解，一旦加锁各种问题都出来了。还不如直接用状态机描述序列，直接去看它的性质，就可以知道是否正确。为何非要搞一个语言，语言里看不到堆栈、pc，想去解决问题的话可能会很复杂，只能通过外面的东西观察是否存在，而不能截取看是否存在，这就很复杂了。Lamport认为搞这么复杂完全没意义，状态机就够了。
 
-![Lamport computation and state machines paper fragment 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_fragment_2.jpg)
+![Lamport state machine paper fragment 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_state_machine_paper_fragment_2.jpg)
 
 状态机为大部分计算机科学提供了一个框架。它能用非常普通的、简单的数学来描述，例如集合、函数和简单的逻辑。通过状态机可以把“计算”这个概念用个非常简单的数学统一描述，不管是哪个领域，编译、分布式、并发等。如果过于偏重语言，在想去统一计算机科学不同领域时会造成很大的障碍。举个例子，大家都学过Functional Programming语言，例如Erlang、Haskell，程序如果是顺序的，没有副作用、没有时间、函数可以任意组合跟数学公式一样，但一旦涉及到I/O、并发，大家学过Monad，很难理解，为什么？用Functional Programming，对顺序的、纯的特性用一种方式，对Side-effect的特性还得用另一种方式，如果想统一的话，得找一个更复杂的方法把它们统一起来，Monad就是干这个事情的，把I/O、State、Concurrency、顺序程序统一起来，很复杂很难理解。但Monad对于程序的功能化是有意义的，对正确性是没有意义的。想保证实现层面的组织化和清晰化，Monad还是有作用的。
 
@@ -553,7 +553,7 @@ Lamport认为这些都可以描述成状态机，这样就统一了，特别是�
 想用一个带procedure的程序语言来表达状态机，在状态机里没法表达call stack。用C语言写状态机，没法写call stack。但call stack中的数据变化对正确性来说至关重要，只能加断点调试。沃尔夫综合症引入一些限制，为把程序表达成状态机增加了困难，导致在你想去推理一个程序的时候会带来很多不完备性。
 
 ### 1.13.4 State Machine
-![Lamport computation and state machines paper fragment 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_fragment_3.jpg)
+![Lamport state machine paper fragment 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_state_machine_paper_fragment_3.jpg)
 
 我们写过很多状态机，但那都是实现。这里是状态机的数学定义。
 
@@ -564,7 +564,7 @@ S1属于I，(Si, Si+1)属于R。
 
 我们一直认为初始状态就是“b=M、w=N”，这里的等号不是赋值，而是数学公式里的等号。我们设计一个系统，系统原本是不存在的，现在建立一个系统，有很多行为，这样理解是错误的。应该认为所有的行为、所有的状态在整个宇宙里都已经存在了，要设计的所有系统全部都已经存在了，目前设计的系统只是说要写出一个条件把期望的状态和行为序列过滤出来。这是一个非常重要的想法。“b=M、w=N”的意思是：在现实宇宙中有很多b、w，b和w什么值都有可能，定义b=M、w=N，最终产生一个布尔值，希望从宇宙空间里把b等于M且w等于N的S作为S0。正是基于这样的设计，我们才能把不同层次的实现通过逻辑关系构建起来，非常优雅地去做各种规范的组合。可能有很多状态量，但只关心x、y，因为其它状态量跟目前的属性无关，S0包含了所有属性，各种值都有可能，现在只关心跟属性相关的值。“b=M、w=N”是过滤条件。同理，在宇宙里从这个状态到那个状态，每个状态都有关联，所有行为都有，从任何一个Si都可以到任何一个Si+1。取豆的时候取任何个数都有可能，取3个也是有可能的，现在希望取2个。我们写的布尔逻辑也是过滤，通过这个布尔逻辑把那些取3个的、以及取2个之后没有放回去或者放回去不合适的全部过滤掉，只留下我们希望的行为。
 
-在取豆的例子中，R就是if b>2 ... 、if b<2 ... ，就是Relation、过滤条件。
+在取豆的例子中，R就是if b>2 ... 、if b<2 ... ，就是Relation(过滤条件)。
 
 S和I都是Universe，S1是一堆Filter的结果，Si和Si+1属于R，R是我定义的，因为宇宙里有很多Si到Si+1的关系，选择满足R的关系。我们写的初始S1、Si到Si+1的关系，都是布尔表达式，目的在于从整个宇宙行为中把我们定义的行为过滤出来。而不是说行为不存在，我们定义出新的行为。
 
@@ -578,17 +578,17 @@ S和I都是Universe，S1是一堆Filter的结果，Si和Si+1属于R，R是我定
 
 做一个类比。
 
-物理学家在研究地球围着太阳转的时候，是一个动态连续系统，他们用常微分方程描述动态连续系统。状态的表达跟当前关心的行为有关，我们关心当前的位置x(三维坐标)、速度、方向，这就是当前状态，在t时刻是这样，在t+△t时刻的行为可以通过一个方程式来表达。地球围绕太阳转的轨道、炮弹打出去的轨道都可以通过常微分方程描述。一个方程式蕴含了系统的所有行为，通过方程式可以判断正确性问题。
+物理学家在研究地球围着太阳转的时候，是一个动态连续系统，他们用常微分方程描述动态连续系统。状态的表达跟当前关心的行为有关，我们关心当前的位置(三维坐标)、速度、方向，这就是当前状态，在t时刻是这样，在t+△t时刻的行为可以通过一个方程式来表达。地球围绕太阳转的轨道、炮弹打出去的轨道都可以通过常微分方程描述。一个方程式蕴含了系统的所有行为，通过方程式可以判断正确性问题。
 
 TLA+等同于解决动态离散系统的常微分方程。状态通过公式描述出来，行为全涵盖了，可以assert属性。
 
-![Lamport computation and state machines paper fragment 4](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_fragment_4.jpg)
+![Lamport state machine paper fragment 4](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_state_machine_paper_fragment_4.jpg)
 
-![Lamport computation and state machines paper fragment 5](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_computation_and_state_machines_paper_fragment_5.jpg)
+![Lamport state machine paper fragment 5](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_state_machine_paper_fragment_5.jpg)
 
-直接用普通数学来表达状态机。用变量和它们的范围来表示状态的集合。例如地球围着太阳转，我们关心位置坐标、初始速度、方向，状态跟诉求有关，解决不同的问题，状态可能不一样。然后，每一时刻值都会变化，这里的变化是一种关系，在时刻t和t1之间的关系，这个关系表达为方程。
+直接用普通数学来表达状态机。用变量和它们的范围来表示状态的集合。例如地球围着太阳转，我们关心位置坐标、初始速度、方向。状态跟诉求有关，解决不同的问题，状态可能不一样。然后，每一时刻值都会变化，这里的变化是一种关系，在时刻t和t1之间的关系，这个关系表达为方程。
 
-在取豆问题中，假设在S0状态下w=5、在S1状态下w=3，都是w在不同时刻的值，如何表达？加'(prime)。假设x是Si的值，那么x在Si+1的值是x'。
+在取豆问题中，假设在S0状态下w=5、在S1状态下w=3，都是w在不同时刻的值，如何表达？加'(prime)。假设X是Si的值，那么X在Si+1的值是X'。
 
 ```
 X' = X + 1
@@ -613,9 +613,9 @@ mathematically as state machines.
 unifying different parts of computer science. When one thinks only in terms of 
 language, linguistic differences obscure fundamental similarities.
 ```
-【Faye：照片拍糊了，人工输入了一下。】
+【Faye：PPT照片拍糊了，人工输入了一下。】
 
-### 1.13.6 An Example
+### 1.13.6 An Example (Factorial)
 这个例子取材于《Computation and State Machines》论文。
 
 ```java
@@ -639,7 +639,7 @@ fact3(int n) {
 ```
 
 这三个程序都是用来算阶乘(factorial)的，哪两个相似性更高？  
-从状态机的角度思考，fact1和fact3比较像，都是从1或2开始计算，拥有相同的乘法序列，而fact2则不然。或者这样想，把乘法改成减法，fact1和fact3的结果是一样的。注意乘法满足交换律，减法是不满足交换律的。
+从状态机的角度思考，fact1和fact3比较像，都是从1开始计算，拥有相同的乘法序列，而fact2则不然。或者这样想，把乘法改成减法，fact1和fact3的结果是一样的。注意乘法满足交换律，减法是不满足交换律的。
 
 【Faye】老师PPT中的程序和论文中的不一样，区别在于fact1和fact2中for循环中的语句。论文中的是“f = i * f”，PPT中的是“f = f * i”，乘法没区别，减法就有区别了。如果按PPT中的程序，fact1和fact2的结果是一样的。如果按论文中的程序，fact1和fact3的结果是一样的。
 
@@ -742,12 +742,12 @@ Python程序运行结果：
 
 fact3把递归改成非递归，加一个堆栈，变复杂了，压栈出栈，TLA也可以表达这种堆栈，即使这样写，还可以从数学上证明fact3堆栈的写法跟fact1是一样的。
 
-### 1.13.7 State Machines in Action
-![State machines in action](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action.jpg)
-
-用TLA描述一个状态机，层次是可以选择的，可以选择非常高的层次，也可以选择非常低的层次。对于同一个算法，由于选择的层次不同，描述会有所不同。用A1表达一个算法，用A2表达另一个算法，A2只是比A1多了一些细节，如何能保证A1里证明的属性A2里都要满足呢？这是一个非常重要的特性，如果没有这个特性，一切都是白搭。
+### 1.13.7 State Machines in Action (Two Programs)
+用TLA描述一个状态机，层次是可以选择的，可以选择非常高的层次，也可以选择非常低的层次。对于同一个算法，由于选择的层次不同，描述会有所不同。用A1表达一个算法，用A2表达另一个算法，A2只是比A1多了一些细节，如何能保证A1里证明的属性A2里都满足呢？这是一个非常重要的特性，如果没有这个特性，一切都是白搭。
 
 下面举个简单的例子，通过这个例子了解什么是真正的抽象(Abstraction)。
+
+![State machines in action two programs](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_two_programs.jpg)
 
 #### 1.13.7.1 Program X
 第一个算法很简单，可以认为是一个编程语言。程序X，循环交替执行P和C。如果打印Log的话，序列为：P, C, P, C, ...。用Init(初始状态)和Next(Relation)把这个序列表达出来。
@@ -785,9 +785,9 @@ Next: if pc = 0
 程序加上pc控制状态就可以描述程序的行为。程序看起来好像更简单，pc表达好像更复杂，但其实简单没用，因为它漏掉了重要的东西，把pc隐藏起来看不见了。
 
 #### 1.13.7.2 Program Y
-第二个算法是两阶段握手协议，硬件里用得比较多，Prod可以认为是发送者，Cons可以认为是接收者，可以认为是两个收发进程。Prod和Cons之前有两个电平线p和c。两个电平线会被置位，发送进程Prod会给p置位，接收进程会给c置位。如果p和c的电平一样，就发送，然后把p改变一下，改成跟c不一样，然后C检测到p和c的电平不一样，就接收，然后把c改变一下，改成跟p一样，然后P检测到p和c的电平一样，又发送，然后把p改成跟c不一样……。这是一个并发系统。
+第二个算法是两阶段握手协议，硬件里用得比较多，Prod可以认为是发送者，Cons可以认为是接收者，可以认为是两个收发进程。Prod和Cons之间有两个电平线p和c。两个电平线会被置位，发送进程Prod会给p置位，接收进程会给c置位。如果p和c的电平一样，就发送，然后把p改变一下，改成跟c不一样，然后C检测到p和c的电平不一样，就接收，然后把c改变一下，改成跟p一样，然后P检测到p和c的电平一样，又发送，然后把p改成跟c不一样……。这是一个并发系统。
 
-![Two phase handshake](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/two_phase_handshake.jpg)
+![State machines in action two phase handshake](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_two_phase_handshake.jpg)
 
 程序Y，P可以认为是发送数据，C可以认为是接收数据。圆圈中间一个加号的符号是“异或”。
 
@@ -807,15 +807,15 @@ c=0       c=0       c=1       c=1
 
 下面来看看，能否证明从X导出Y，或者Y的所有行为集合是X的行为集合的子集，那么X满足的属性，Y肯定满足。这是一种非常常用和最核心的方法，在TLA里称为refinement(精细化)。越精细化，越偏重实现，确定性越少。行为越多，确定性越少。层次越高，包含的确定性越多，但并不希望属性减少。实现层面上的状态非常多，在这个层面上证明正确性是非常困难的，如果能够把状态逐渐减少，变成一个相对简单的描述，也就是抽象，但关心的属性并未丢失，就可以在相对简单的层面上证明属性，然后由于实现的行为是抽象的行为的子集，抽象满足的属性，实现肯定满足。
 
-![State machines in action 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_1.jpg)
+![State machines in action x imply y reasoning 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_x_imply_y_reasoning_1.jpg)
 
 Y复杂，X简单。类比一下，把Y看成平时写的程序，如果只想看P、C是否交替执行这个属性，很多细节就不用看了，只需要关心，如果X和Y之间有关系的话，X正确，Y肯定正确。
 
-![State machines in action 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_2.jpg)
+![State machines in action x imply y reasoning 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_x_imply_y_reasoning_2.jpg)
 
-上图中，Initx中的Initpc先不用管，只需要看pc=0即可。if/else其实是一个“或”的关系，“\/”表示“或”，“/\”表示“与”，都是布尔表达式。在一个行为或状态序列(行为就是状态序列)里，Si状态下的“pc=0”条件为真，P没什么关系先不关心，下一个pc(pc')=1为真的话，Nextx就为真了；要么pc=1、pc'=0，Nextx也为真。这样就描述了一个状态序列。这是描述了一种，如何描述多种，后面会讲。核心在于如何通过一个公式描述一种或多种不确定的状态行为。这是TLA最核心的思想。
+上图中，Initx中的Initpc先不用管，只需要看pc=0即可。if/else其实是一个“或”的关系，“\\/”表示“或”，“/\”表示“与”，都是布尔表达式。在一个行为或状态序列(行为就是状态序列)里，Si状态下的“pc=0”条件为真，P没什么关系先不关心，下一个pc(pc')=1为真的话，Nextx就为真了；要么pc=1、pc'=0，Nextx也为真。这样就描述了一个状态序列。这是描述了一种，如何描述多种，后面会讲。核心在于如何通过一个公式描述一种或多种不确定的状态行为。这是TLA最核心的思想。
 
-![State machines in action 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_3.jpg)
+![State machines in action x imply y reasoning 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_x_imply_y_reasoning_3.jpg)
 
 上图中，Inity中的Initpc先不用管，只需要看p=c即可。Nexty是Prod和Cons布尔或。Prod中为何要写“c'=c”？不能不写，如果不写的话，表示不确定，c'可以为任何值，而这里是要表示c不变的意思，这是过滤条件，一定要精确。
 
@@ -841,7 +841,7 @@ Xbar Initxbar p c  pcbar = φ(p, c) = ?
 Y    Inity = p=c
 ```
 
-![State machines in action self 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_self_1.jpg)
+![State machines in action x imply y reasoning 4](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_x_imply_y_reasoning_4.jpg)
 
 由于Initx = pc=0，可以让φ(p, c)=0。由于Inity = p=c，要在φ(p, c)=0和p=c之间建立一个恒等于(记法是=上有一横)的关系，即φ(p, c)=0当且仅当p=c。这是我们对φ函数的要求。那么φ函数是什么呢？
 ```
@@ -852,13 +852,13 @@ Xbar Initxbar = φ(p, c)=0  pcbar = φ(p, c) = if p=c 0
 Y    Inity    = p=c
 ```
 
-![State machines in action self 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_self_2.jpg)
+![State machines in action x imply y reasoning 5](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_x_imply_y_reasoning_5.jpg)
 
 Nextx里有pc=0和pc=1，同理，把pc=1替换成φ，跟Nexty之间建立恒等关系。
 
 通过引入φ函数建立一个映射关系，对于Initx的所有状态序列，里面关于pc的论断在Xbar里全都正确。把pc映射成pcbar，把Initx = pc=0中的pc写成pcbar也没错，把φ(p, c)映射成pcbar=0，其实就是p xor c (xor的记法是圆圈中间一个加号)。
 
-![State machines in action self 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_self_3.jpg)
+![State machines in action x imply y reasoning 6](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_x_imply_y_reasoning_6.jpg)
 
 就是说，对于φ(p, c)中的任何p和c，都通过这个映射变成pc。Initx的状态序列S1->S2->S3->...，Initxbar的状态序列S1bar->S2bar->S3bar->...。再定义一个φ，接收一个序列，它把序列S1->S2->S3->...变成序列φ(S1)->φ(S2)->φ(S3)->...。
 ```
@@ -867,33 +867,33 @@ Nextx里有pc=0和pc=1，同理，把pc=1替换成φ，跟Nexty之间建立恒�
 
 通过φ函数把p和c变成一个变量pcbar。在φ变换下，序列S1->S2->S3->...和序列φ(S1)->φ(S2)->φ(S3)->...是同构的，由于P和C是没有任何设计的，这样就可以保证Initx的S序列中的任何属性的论断在Initxbar中都满足。这是一个成功的映射。
 
-![State machines in action 4](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_4.jpg)
+![State machines in action x imply y reasoning 7](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_x_imply_y_reasoning_7.jpg)
 
 上图中，右边的pcbar就是φ函数，把p和c映射成pc(记为pcbar)，P和C保持不变：
 * pcbar等于0当且仅当p=c：
     - 替换左上角Initx中的pc=0，就是左下角Initxbar中的p=c。
     - 替换左上角Nextx中的pc=0和pc'=0，就是Nextxbar中Pr和Co中的p=c和p'=c'。
-* pcbar等于1当且仅当p=c：
+* pcbar等于1当且仅当p≠c：
     - 替换左上角Nextx中的pc=1和pc'=1，就是Nextxbar中Pr和Co中的p≠c和p'≠c'。
 
 可以看到Initx、Nextx和Initxbar、Nextxbar是完全等价的。由于P和C没有任何设计，所以P和C在两个序列里性质保持不变，只是pc和p、c之间有关系。
 
 那么，Initxbar、Nextxbar和Inity、Nexty有什么关系呢？
 
-![State machines in action 5](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_5.jpg)
+![State machines in action x imply y reasoning 8](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_x_imply_y_reasoning_8.jpg)
 
 Initxbar、Nextxbar和Inity、Nexty都有p和c。Nextxbar中Pr的p'≠c'什么时候成立？要么是p'=p xor 1，要么是c'=c xor 1。如果Nexty中的Prod和Cons为真，那么Nextxbar中的Pr和Co一定为真。Nextxbar包含更多的行为，因为Nextxbar的Pr可以包含p不变和c不变，而Nexty的Prod只包含了c不变，所以Nextxbar的序列更多、Nexty的序列更少。只要是Nexty的行为，一定是Nextxbar的行为。如果Nexty为真，Nextxbar一定为真，即 Nexty => Nextxbar。而Nextxbar又等同于Nextx，所以Nexty => Nextx。对于p和c来说，如果Nexty为真，Nextx一定为真。也就是说，Nexty的所有行为都是Nextx的行为。反过来说，如果Nextx的所有行为都满足某个属性，Nexty的所有行为一定满足，因为Nexty的行为是Nextx的行为的子集。
 
-![State machines in action 6](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_6.jpg)
+![State machines in action x imply y reasoning 9](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_x_imply_y_reasoning_9.jpg)
 
 TLA的核心在于，可以通过抽象、建模把一个很复杂的实现基于想关心的属性把它提炼出来，因为抽象层面简单、好证明，实现层面复杂、不好证明，而且可以证明两者之间有Imply关系，就可以了。通过TLA写Spec，可能只有200行，可以证明数十万、上百万行的程序实现的设计思想是正确的，实现本身的错误是另外的问题。复杂的事情可以通过抽象变成简单的事情，而且抽象的过程要保证属性不变。
 
 附上老师PPT中的一些文字截图，供参考理解：  
-![State machines in action 7](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_7.jpg)
+![State machines in action x imply y reasoning 10](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_x_imply_y_reasoning_10.jpg)
 
-![State machines in action 8](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_8.jpg)
+![State machines in action x imply y reasoning 11](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_x_imply_y_reasoning_11.jpg)
 
-![State machines in action 9](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_9.jpg)
+![State machines in action x imply y reasoning 12](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_x_imply_y_reasoning_12.jpg)
 
 上述内容在《Computation and State Machines》论文里有提及但并不详细，详细的内容在下面这篇论文里：  
 The Existence of Refinement Mappings
