@@ -58,11 +58,13 @@ TODO 待整理补充
 
 # 1 Course Introduction
 详见
-[201707 The Science of System Design (TLA Plus) 学习笔记 (1) Course Introduction](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Course-Introduction)。
+[201707 The Science of System Design (TLA Plus) 学习笔记 (1) Introduction to Course](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Course-Introduction)。
+
+# 2 Introduction to TLA+
+详见
+[201707 The Science of System Design (TLA Plus) 学习笔记 (2) Introduction to TLA+](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(2)-Introduction-to-TLA-Plus)。
 
 ----------------------------------------------------
-# 2 Introduction to TLA+
-
 # 3 Essence of Concurrency
 
 # 4 PlusCal
