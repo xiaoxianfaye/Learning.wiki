@@ -949,7 +949,7 @@ Paxos算法很复杂，但用TLA+写只有不到100行程序。
 
 早在1949年，Alan Turing就写过一篇论文《Checking a Large Routine》，讲述了如何从正确性检查例程，这篇论文虽然并未广泛流行，但思想很深远。Robert Floyd和Tony Hoare受这篇论文影响，在此基础上发明了Floyed Hoare Logic，属于语言派。Lamport刚开始是跟随Robert Floyd和Tony Hoare，后来与他们产生了分歧，发明了TLA+，属于计算派。语言派是站在语言层面的视角，语言能描述的东西才能存在、才能看到，语言不能描述的东西就不存在，例如程序的Control State、Call Stack、pc指针等；但计算派站在计算层面的视角，关注计算层面的概念，只要概念存在就可以拿过来用，让Control State、Call Stack、pc指针等显式化，就可以把并发程序、分布式程序、批处理程序、I/O 、Reactive等全部统一在一个简单框架里。
 
-TLA+的全称是Temporal Logic Action Plus。TL是Temporal Logic(时态逻辑)，是由Amir Pnueli在1977年发明的。但Temporal Logic过于复杂、很难理解，Lamport为了让一线程序员能够使用，对Temporal Logic做了大量简化，发明了TLA。TLA用来描述动态的系统行为，但不包含静态状态。于是Lamport又发明了TLA+，他选择数学的集合论和一阶逻辑来描述静态状态。
+TLA+的全称是Temporal Logic Action Plus。TL是Temporal Logic(时态逻辑)，是由Amir Pnueli在1977年发明的。但Temporal Logic过于复杂、很难理解，Lamport为了让一线程序员能够使用，对Temporal Logic做了大量简化，发明了TLA。TLA用来描述动态的系统行为，但不包含静态状态。于是Lamport又发明了TLA+，他选择用数学的集合论和一阶逻辑来描述静态状态。
 
 TLA是一个逻辑框架，为了便于从直觉上理解它，可以深入思考一下我们再熟悉不过的Debug。形式化以后的Debug如下图所示：
 
@@ -976,7 +976,7 @@ Lamport认为写出更好程序的最好方法是Think better(【Faye】我理�
 通过Insertion Sort、Coffee Can Problem和Teaching Concurrency这三个例子，我能深深体会到平时的思考是多么的肤浅和模糊，远远达不到接近本质和清晰。在这个三个例子中，有几个关键点要反复思考和仔细体会，反正我自己以前从来没有以这样的方式去思考过问题：
 * 系统的属性是什么。
 * 如何用公式表达系统的属性。
-* 选择状态，把系统行为的状态序列描述出来，找到Inductive Invariant(归纳不变性)，即对于序列的所有状态不变性均为真。
+* 选择状态，把系统行为的状态序列描述出来，找到Inductive Invariant(归纳不变性)，即对于序列的所有状态不变性均为真。用数学归纳法证明，Invariant对于初始状态S0为真，任给一个Sk，对于Sk+1不变性也为真，就可以证明Invariant对于序列的所有状态均为真，即Inductive Invariant。
 * 用数学归纳法可以证明Inductive Invariant蕴含了属性，即通过Inductive Invariant可以推导出属性公式。
 * 如何用公式表达Inductive Invariant。
 * 从这样的角度思考，并发程序和顺序程序并没有本质区别，其他不同类型的系统也同样可以被统一在这个框架里。
