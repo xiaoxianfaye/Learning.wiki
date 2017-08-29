@@ -94,7 +94,7 @@ On the Proof of Correctness of a Calendar Program
 
 形式化方法(Formal Method)的核心就是这个框架，只是说如何形式化。上图中Property的写法是很含糊的、手工的。如何形式化正式地描述呢？什么是x always等于3？什么是执行了Label X一定要执行Label Y呢？这些都是脑子里的描述，如何形式化表达出这些概念呢？同理，如何形式化表达Brain部分的状态、状态之间的关系(S1怎么到S2)？
 
-编程语言也是一种形式化，但它的目标是产生高效的代码，并不是为了让你验证程序的正确性，所以它很复杂。如果想要验证程序的正确性，可以用别的方法，并不一定要用编程语言这么复杂的方法。这里的选择很多，如何定义Property和Abstract决定了很多不同形式化方法的不同道路。还有一个关键点在于，Abstract是一个简化，如果我发现Abstract违反了property，那么如何可以肯定Implementation一定有同样的问题呢，因为Implementation要复杂得多。Abstract和Implementation之间是蕴含(Imply)关系(Implementation => Abstract)，如果Property中关于x、y的论断在Abstract中是正确的，那么在Implementation中一定是正确的。
+编程语言也是一种形式化，但它的目标是产生高效的代码，并不是为了让你验证程序的正确性，所以它很复杂。如果想要验证程序的正确性，可以用别的方法，并不一定要用编程语言这么复杂的方法。这里的选择很多，如何定义Property和Abstract决定了很多不同形式化方法的不同道路。还有一个关键点在于，Abstract是一个简化，如果我发现Abstract违反了Property，那么如何可以肯定Implementation一定有同样的问题呢，因为Implementation要复杂得多。Abstract和Implementation之间是蕴含(Imply)关系(Implementation => Abstract)，如果Property中关于x、y的论断在Abstract中是正确的，那么在Implementation中一定是正确的。
 
 这是一个框架。首先，希望通过一套方法把系统的行为通过状态序列描述出来，状态序列中的状态是提炼出来的，不是所有的，甚至可能包含pc、Call Stack等这些程序中看不见的状态，但很多Bug是隐藏在这些状态中的，不通过这些状态的验证，很难知道问题出在哪里，光看代码是看不出来的。然后，希望有一种方法表达这些状态、迁移、属性，而且能够做到Abstract的问题一定是Implementation的问题(保证蕴含关系)，否则发现Abstract有问题但Implementation没问题，就白做了。所有形式化的方法都是解决这个问题，TLA解决得非常优雅。基于这样的认识，并发和非并发就没有区别了。很多形式化方法在解决一个顺序程序问题时做得非常好，但一遇到并发程序就不行了，没法表述了，要换一套方法来解决，TLA则不然，后面会讲到。
 
@@ -347,7 +347,7 @@ w  b     w  b     w  b     w  b     w  b
 S0到S1为什么有三种可能？  
 什么情况下可以取两个黑豆？b≥2。什么情况下可以取两个白豆？w≥2。什么情况下可以取一个白豆一个黑豆？w≥1 and b≥1。S0到S1的变迁有几种可能就是由这三个条件决定的。这都是很明确的数学公式，只要通过某种方法把这些显式化地表达出来，就可以通过一个公式把取豆的行为完全表达出来。取豆行为是公式的实例化。
 
-为什么白球的奇偶性是不变的？  
+为什么白豆的奇偶性是不变的？  
 再强调一下Inductive Invariant(白豆的奇偶性不变)的概念：
 * 如果这个Invariant对于初始状态为真  
   剩的白豆就是原始的白豆，奇偶性肯定一样。
@@ -520,7 +520,7 @@ Lamport举了物理学家关于E=mc2的例子，反映了计算机科学的现�
 
 ![Lamport state machine paper fragment 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/lamport_state_machine_paper_fragment_2.jpg)
 
-状态机为大部分计算机科学提供了一个框架。它能用非常普通的、简单的数学来描述，例如集合、函数和简单的逻辑。通过状态机可以把“计算”这个概念用个非常简单的数学统一描述，不管是哪个领域，编译、分布式、并发等。如果过于偏重语言，在想去统一计算机科学不同领域时会造成很大的障碍。举个例子，大家都学过Functional Programming语言，例如Erlang、Haskell，程序如果是顺序的，没有副作用、没有时间、函数可以任意组合跟数学公式一样，但一旦涉及到I/O、并发，大家学过Monad，很难理解，为什么？用Functional Programming，对顺序的、纯的特性用一种方式，对Side-effect的特性还得用另一种方式，如果想统一的话，得找一个更复杂的方法把它们统一起来，Monad就是干这个事情的，把I/O、State、Concurrency、顺序程序统一起来，很复杂很难理解。但Monad对于程序的功能化是有意义的，对正确性是没有意义的。想保证实现层面的组织化和清晰化，Monad还是有作用的。
+状态机为大部分计算机科学提供了一个框架。它能用非常普通的、简单的数学来描述，例如集合、函数和简单的逻辑。通过状态机可以把“计算”这个概念用非常简单的数学统一描述，不管是哪个领域，编译、分布式、并发等。如果过于偏重语言，在想去统一计算机科学不同领域时会造成很大的障碍。举个例子，大家都学过Functional Programming语言，例如Erlang、Haskell，程序如果是顺序的，没有副作用、没有时间、函数可以任意组合跟数学公式一样，但一旦涉及到I/O、并发，大家学过Monad，很难理解，为什么？用Functional Programming，对顺序的、纯的特性用一种方式，对Side-effect的特性还得用另一种方式，如果想统一的话，得找一个更复杂的方法把它们统一起来，Monad就是干这个事情的，把I/O、State、Concurrency、顺序程序统一起来，很复杂很难理解。但Monad对于程序的功能化是有意义的，对正确性是没有意义的。想保证实现层面的组织化和清晰化，Monad还是有作用的。
 
 如果一个人基于语言层面思考，语言层面的不同就会把一些很根本的相似性模糊掉，找不到相似性，因为关注语言去了。这也是Lamport写一篇论文40年后还有用的原因，就是因为不关注语言，只关注基础相似性。
 
@@ -613,7 +613,7 @@ mathematically as state machines.
 unifying different parts of computer science. When one thinks only in terms of 
 language, linguistic differences obscure fundamental similarities.
 ```
-【Faye：PPT照片拍糊了，人工输入了一下。】
+【Faye】PPT照片拍糊了，人工输入了一下。
 
 ### 1.13.6 An Example (Factorial)
 这个例子取材于《Computation and State Machines》论文。
@@ -945,20 +945,56 @@ Paxos算法很复杂，但用TLA+写只有不到100行程序。
 
 那么，如何做“正确性”设计，或者说，如何用科学的方法表达出希望系统做什么。用软件系统设计文档表达无法做到精确，这才有了“源代码就是设计”，用代码表达确实精确，但由于编程语言的关系，混杂了很多实现层面的细节，无法清晰地呈现设计，难以保证正确性。
 
-那么，用什么来表达呢？TLA+。TLA+的全称是Temporal Logic Action Plus，是由2013年图灵奖得主Leslie Lamport发明的，他是一位应用数学家，他的研究领域是计算机科学。他非常务实，而且能够长时间地清晰思考。
+那么，用什么来表达呢？TLA+，由2013年图灵奖得主Leslie Lamport发明。Lamport是一位应用数学家，他的研究领域是计算机科学。他非常务实，而且能够长时间地清晰思考。
 
 早在1949年，Alan Turing就写过一篇论文《Checking a Large Routine》，讲述了如何从正确性检查例程，这篇论文虽然并未广泛流行，但思想很深远。Robert Floyd和Tony Hoare受这篇论文影响，在此基础上发明了Floyed Hoare Logic，属于语言派。Lamport刚开始是跟随Robert Floyd和Tony Hoare，后来与他们产生了分歧，发明了TLA+，属于计算派。语言派是站在语言层面的视角，语言能描述的东西才能存在、才能看到，语言不能描述的东西就不存在，例如程序的Control State、Call Stack、pc指针等；但计算派站在计算层面的视角，关注计算层面的概念，只要概念存在就可以拿过来用，让Control State、Call Stack、pc指针等显式化，就可以把并发程序、分布式程序、批处理程序、I/O 、Reactive等全部统一在一个简单框架里。
 
-TLA+的TL是Temporal Logic(时态逻辑)，是由Amir Pnueli在1977年发明的。但Temporal Logic过于复杂，Lamport发明了TLA用来描述动态的系统行为，但不包含静态状态。于是Lamport又发明了TLA+，他选择数学的集合论和一阶逻辑来描述静态状态。
+TLA+的全称是Temporal Logic Action Plus。TL是Temporal Logic(时态逻辑)，是由Amir Pnueli在1977年发明的。但Temporal Logic过于复杂、很难理解，Lamport为了让一线程序员能够使用，对Temporal Logic做了大量简化，发明了TLA。TLA用来描述动态的系统行为，但不包含静态状态。于是Lamport又发明了TLA+，他选择数学的集合论和一阶逻辑来描述静态状态。
 
 TLA是一个逻辑框架，为了便于从直觉上理解它，可以深入思考一下我们再熟悉不过的Debug。形式化以后的Debug如下图所示：
 
 ![Formal debug](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/formal_debug.jpg)
 
-当系统运行出问题的时候，换句话说，当系统未按照我们的期望运行的时候，我们开始加断点调试。我们对系统行为的期望，即Property。这些期望跟实例化无关，不管用哪种编程语言或者编程范式。每个断点断下来以后，都对应系统的状态。在Program/Implementation层面会有很多状态变量，但我们不会查看所有状态变量，而是基于对业务的理解，查看其中的某些状态变量，这些状态变量可能是程序里有的，也可能是程序里没有的，例如Call Stack，这些都是在我们大脑中的，是Abstract的。Implementation蕴含了Abstract，如果Property中关于状态变量的论断在Abstract中是正确的，那么在Implmentation中就一定是正确的。
+当系统运行出问题的时候，换句话说，当系统未按照我们的期望运行的时候，我们开始加断点调试。我们对系统行为的期望，即Property。这些期望跟实例化无关，无论用哪种编程语言或者编程范式。每个断点断下来以后，都对应一个系统的状态，例如S1、S2、S3、……。在Program/Implementation层面会有很多状态变量，但我们不会查看所有状态变量，而是基于对业务的理解，查看其中的某些状态变量，这些状态变量可能是程序里有的，也可能是程序里没有的，例如Call Stack，这些都是在我们大脑中的，是Abstract的。系统运行起来以后，Program中的值不满足Brain中的判断，就可以定位出系统哪里出了问题，这就是我们平时的Debug。
+    
+Implementation蕴含了Abstract，如果Property中关于状态变量的论断在Abstract中是正确的，那么在Implmentation中就一定是正确的。如果Abstract违反了Property，Implementation一定也违反了Property。
 
+TLA+可以用来描述这些状态、迁移和属性，并且能够保证Implementation蕴含Abstract。
 
+TLA+是一个逻辑框架，有很多优点：
+* 可以统一描述顺序、并发、分布式、Reactive、I/O等各类系统；
+* 既可以描述Abstract层面，也可以描述Property;
+* 只关心核心属性，不考虑实现；
+* 从高层设计到低层设计都可以使用TLA+；
+* 伸缩性好。(【Faye】还不是很理解这里的伸缩性是什么意思)；
+* 基于数学，本身简单。
 
+TLA+的语法和语义都很简单，但绝不是玩具，它非常强大，在Amazon Web Services、欧洲航天局的RTOS、微软的Cosmos DB都有成功的应用。
 
+Lamport认为写出更好程序的最好方法是Think better(【Faye】我理解就是清晰地思考)，要清晰地思考概念等更本质的东西，不要受到语言的限制。那么，怎么才能不被语言干扰呢？Lamport给出的答案是：像其他科学工程分支一样，用数学来表达。、
 
+通过Insertion Sort、Coffee Can Problem和Teaching Concurrency这三个例子，我能深深体会到平时的思考是多么的肤浅和模糊，远远达不到接近本质和清晰。在这个三个例子中，有几个关键点要反复思考和仔细体会，反正我自己以前从来没有以这样的方式去思考过问题：
+* 系统的属性是什么。
+* 如何用公式表达系统的属性。
+* 选择状态，把系统行为的状态序列描述出来，找到Inductive Invariant(归纳不变性)，即对于序列的所有状态不变性均为真。
+* 用数学归纳法可以证明Inductive Invariant蕴含了属性，即通过Inductive Invariant可以推导出属性公式。
+* 如何用公式表达Inductive Invariant。
+* 从这样的角度思考，并发程序和顺序程序并没有本质区别，其他不同类型的系统也同样可以被统一在这个框架里。
+* TLA+之所以能解决问题，找到Inductive Invariant是最核心的。
+* 定义序列，指明从S0到S1的条件，就可以涵盖所有序列，从而验证属性，即为Module Check。
+* 思考觉得困难的时候，不要喊停，坚持下去。
 
+基于上述认识，重新思考一个非常原始的问题————什么是一个计算？  
+Lamport认为通过状态机可以把“计算”这个概念用非常简单的数学统一描述。使用语言来描述，容易患上沃尔夫综合症，将语言层面导致的差异误认为是本质的差异，把问题搞复杂了。
+
+用状态机思考问题的时候，要时刻提醒自己：所有的行为和状态在整个宇宙里都已经存在了，目前设计的系统只是要写出条件把定义的行为状态序列过滤出来。用以下步骤描述状态机：
+1. Init：写Initial Predicate过滤出所有初始状态。
+2. Next：写Next-state Relation过滤出所有的状态序列。
+
+Factorial的例子形象地告诉我们，编程语言的语言构造是如何掩盖了计算本质。同样实现了P/C交替执行的两个程序的例子展示了TLA+里一个非常常用和最核心的方法refinement(精细化)。实现层面上的状态非常多，很难在这个层面上证明正确性(满足属性)，如果能够提炼状态并保证关心的属性不丢失，即做一个抽象，就可以在相对简单的抽象层面上证明正确性，然后由于实现蕴含了抽象，实现的行为是抽象的行为的子集，抽象满足的属性，实现肯定满足，从而证明了实现的正确性。
+
+![State machines in action abstraction implementation](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/state_machines_in_action_abstraction_implementation.jpg)
+
+接下来的核心问题在于，如何用公式表达各种各样现实中的程序。
+
+最后，我还有一点感想，跟TDD、DDD/DSL一样，TLA+也只是工具，清晰地思考是最重要的，也是无法替代的核心竞争力。
