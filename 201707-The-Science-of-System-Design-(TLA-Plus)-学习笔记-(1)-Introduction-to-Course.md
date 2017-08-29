@@ -1,4 +1,4 @@
-# 1 Course Introduction
+# 1 Introduction to Course
 ## 1.1 Computer "SCIENCE"
 天生对数学有一种恐惧，觉得数学难、没用、距离实际工作比较远？Lamport在很多场合采访中经常吐槽数学的教育，尤其在计算机科学领域，认为计算机科学领域的数学教育做得太糟糕了，如果做得好一点，整个计算机系统的可理解性会更高。
 
