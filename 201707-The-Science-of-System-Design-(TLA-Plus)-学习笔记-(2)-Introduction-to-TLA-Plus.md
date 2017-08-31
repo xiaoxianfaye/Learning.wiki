@@ -123,7 +123,6 @@ x ≠ 2 y = 8     FALSE          TRUE                   TRUE
 
 这种在任何情况下都为真的表达式，称为Tautology(永真式)。
 
-
 ![Math propositional logic tautology 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/math_propositional_logic_tautology_2.jpg)
 
 这个式子很有用。
@@ -131,8 +130,72 @@ x ≠ 2 y = 8     FALSE          TRUE                   TRUE
 【Faye】可以对应到前面的解释：F=>G，F为假或者G为真(包括F和G均为真)；或者，只有在F为真、G为假时，F=>G才为假。
 
 ### 2.1.2 Sets
-#### 2.1.2.1 Notes
-![Math sets notes](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/math_sets_notes.jpg)
+#### 2.1.2.1 Concepts
+![Math sets concepts](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/math_sets_concepts.jpg)
+
+* “集合(set)”这个概念不能讲，一讲就会动摇基础。我们就认为“集合(set)”是一个非常基础的、已经定义好的概念。
+* “∈(属于)”是一个relation，x∈S是x与S之间的关系，代表x是S中的一个元素，也称为“x in S”。
+* 集合(set)可以有有限或无限个元素。所有自然数集合的元素是无限的，所有小于3的自然数集合的元素是有限的，{1, 2}。
+* 集合(set)完全由它的元素决定。元素唯一且顺序无关。如果两个集合相等当且仅当它们的元素完全一样(不用考虑顺序)。
+
+#### 2.1.2.2 Operations on Set
+![Math sets operations](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/math_sets_operations.jpg)
+
+### 2.1.3 Predicate Logic
+![Math predicate logic 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/math_predicate_logic_1.jpg)
+
+在命题逻辑的基础上增加两个修饰符就变成了谓词逻辑。
+* 任给：对于集合中的所有元素，...命题为真
+* 存在：集合中至少有一个元素，...命题为真
+因为是一阶逻辑，所以任给和存在只能修饰值(Value)，任给和存在里不能再出现谓词。例如，不能说存在一个谓词P，只能说存在一个值V。
+
+![Math predicate logic 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/math_predicate_logic_2.jpg)
+
+上图中的F就是前面讲的命题逻辑里的公式。
+
+* 对于S中的每一个元素，用元素替换F中的x，F都为真。
+    - F是x > 2，S是{1, 2, 3}，“任给x属于S、F为真”这句话为假。
+    - “任给n属于自然数(Nat)，n + 1 > n”这句话为真。
+* S中至少有一个元素，用元素替换F中的x，F为真。
+    - “存在n属于自然数(Nat), n * n = 2”这句话为假。因为无理数。
+* “存在x属于空集，F(不管F是什么)”为假。因为空集合没有任何元素。
+* “任给x属于空集，F(不管F是什么)”为真。因为空集合找不到元素，找不到反例。
+
+### 2.1.3 Tautologies
+看几个永真式。
+
+![Math tautologies](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/math_tautologies.jpg)
+
+第三个式子相对好理解一点。存在x使得F为真，任意x使得F为假是不对的，所以再“not”一下。
+
+“存在”和“任给”、“与”和“或”，称之为“对偶”关系。“对偶”是一种非常有趣的结构，把两个看似无关的东西通过触发器关联起来，例如，第三个式子中的not是触发器，用任给定义存在。
+
+【Faye】试着从直觉上理解一下第一个和第二个式子。  
+第一个式子左边的含义是“任给x属于S，使得F都为真”，式子右边的含义是“任给x，x属于S蕴含了F为真”。implies的真值表如下：
+```
+任给x   x ∈ S  F为真   x ∈ S => F为真
+        TRUE   TRUE           TRUE
+        TRUE  FALSE          FALSE
+       FALSE   TRUE           TRUE
+       FALSE  FALSE           TRUE
+```
+上面两行好理解。下面两行稍微解释一下，“任给x，x属于S”为FALSE的含义是“存在x，x不属于S”，这种情况下F可能为真也可能为假，蕴含关系始终为真。
+
+第二个式子左边的含义是“存在x属于S，使得F为真”，式子右边的含义是“存在x，使得x属于S和F同时为真”。
+
+![Math tautologies examples](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/math_tautologies_examples.jpg)
+
+这两个公式要了解一下，后面会用到。例如第二个式子，我们可以把很长的“或”用“存在”就搞定了。
+
+### 2.1.4 Set Constructor
+![Math set constructor](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/math_set_constructor.jpg)
+
+
+
+
+
+
+
 
 
 
