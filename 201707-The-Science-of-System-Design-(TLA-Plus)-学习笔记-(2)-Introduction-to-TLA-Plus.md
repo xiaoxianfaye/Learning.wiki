@@ -1,22 +1,22 @@
 # 2 Introduction to TLA+
-在前面的内容中，用Init和Next描述一个序列，对于简单的系统这样描述没有问题，对于复杂的系统是远远不够的，Init和Next里并没有时序逻辑，只是简单的序列公式。TLA是对Init和Next再做一个提升，更加优雅，能够以简单的方式去描述更复杂的系统。TLA只关心序列、序列的形态，但不关心一个Si里有哪些状态、这些状态如何描述，“+ (Plus)”就是解决这个问题的。TLA+一方面关注整个行为的描述，一方面关注一个Si里的状态如何定义，静态的，如何表达堆栈、如何表达复杂的业务数据结构等。其中Plus选用一阶逻辑、集合论、函数这样一些简单的概念，基于这些概念可以表达任意复杂的业务上所需要的数据结构。
+在前面的内容中，用Init和Next描述一个序列，对于简单的系统这样描述没有问题，对于复杂的系统是远远不够的，Init和Next里并没有时序逻辑，只是简单的序列公式。TLA是对Init和Next再做一个提升，更加优雅，能够以简单的方式去描述更复杂的系统。TLA只关心序列、序列的形态，但不关心一个Si里有哪些状态、这些状态如何描述，“+ (Plus)”就是解决这个问题的。TLA+一方面关注整个行为的描述，一方面关注一个Si里的状态如何定义，静态的，如何表达堆栈、如何表达复杂的业务数据结构等。其中“+ (Plus)”选用一阶逻辑、集合论、函数这样一些简单的概念，基于这些概念可以表达任意复杂的业务上所需要的数据结构。
 
 这一部分主要讲“+ (Plus)”，Data Logic和Data Operation。
 
 ```
-Writing is natures's way of letting you know how sloppy your thinking is.
+Writing is nature's way of letting you know how sloppy your thinking is.
                                                             Dick Guindon
 
 Mathematics is nature's way of letting you know how sloppy your writing is.
 
 ... Formal mathematics is nature's way of letting you know how sloppy your mathematics is.
-                                        Leslie Lamport, Specifying Systems
+                                                       Leslie Lamport, Specifying Systems
 ```
 
 Dick Guindon是一个漫画家，但Lamport很推崇他说的这句话。《Specifying Systems》是Lamport写的一本好书，看前80页就够了。
 
 如果不写你不知道你自己想得有多糟糕。  
-如果不学数学你不知道你自己写的有多糟糕。  
+如果不学数学你不知道你自己写得有多糟糕。  
 如果不用形式化的数学你不知道你的数学有多糟糕。
 
 用自然语言加公式描述其实也不清晰，只有形式化地写出来才真正的清楚了。
@@ -25,7 +25,7 @@ Dick Guindon是一个漫画家，但Lamport很推崇他说的这句话。《Spec
 
 ![TLA+ quixotic attempt](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_quixotic_attempt.jpg)
 
-TLA+是规格说明的语言，它是一种堂吉诃德式的尝试，帮助工程师克服对数学的恐惧和厌恶。把长期以来根深蒂固的情绪化的反应能够稍微压制一下，TLA+本身确实非常优美、简单、易于理解，而且确实能解决实际问题。
+TLA+是规格说明的语言，它是一种堂吉诃德式的尝试，帮助工程师克服对数学的恐惧和厌恶。把长期以来根深蒂固的情绪化的反应能够稍微压制一下。TLA+本身确实非常优美、简单、易于理解，而且确实能解决实际问题。
 
 ![TLA+ Math and programming language](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_math_and_programming_language.jpg)
 
@@ -48,20 +48,20 @@ F=>G，F为假或者G为真(包括F和G均为真)。implies(蕴含)的真值表�
 ![Math propositional logic implies truth table](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/math_propositional_logic_implies_truth_table.jpg)
 
 【Faye】我在网上搜索了一下资料，有些说法可以帮助理解记忆。  
-* 只有在F为真、G为假时，F => G才为假；或者，(要想F => G为真，那么)F为真时，G必须也为真。
-* 如果F => G，当F为真，G一定为真；当F为假，G可能为真也可能为假；当G为真，F可能为真也可能为假；当G为假，F一定为假。
+* 只有在F为真、G为假时，F=>G才为假；或者，(要想F=>G为真，那么)F为真时，G必须也为真。
+* 如果F=>G，当F为真，G一定为真；当F为假，G可能为真也可能为假；当G为真，F可能为真也可能为假；当G为假，F一定为假。
 
-举个例子，如果整数x大于4，那么x一定大于2，即 x > 4 => x > 2，这句话永远是对的。如果x=5，因为x大于4，那么x一定大于2。如果x=3，因为x小于4，那么x可能大于2可能小于2，这里x大于2。
+举个例子，如果整数x大于4，那么x一定大于2，即(x > 4) => (x > 2)这句话永远是对的。如果x=5，因为x大于4，那么x一定大于2。如果x=3，因为x小于4，那么x可能大于2可能小于2，这里x大于2。
 
 【Faye】我根据implies的真值表计算如下：
 ```
-F: x > 4  G: x > 2  F => G: x > 4 => x > 2
+F: x > 4  G: x > 2  F => G: (x > 4) => (x > 2)
 
-        x > 4   x > 2   x > 4 => x > 2
-x = 5    TRUE    TRUE        TRUE
-x = 3   FALSE    TRUE        TRUE
-x = 1   FALSE   FALSE        TRUE
-         TRUE   FALSE (IM)  FALSE
+        x > 4   x > 2   (x > 4) => (x > 2)
+x = 5    TRUE    TRUE          TRUE
+x = 3   FALSE    TRUE          TRUE
+x = 1   FALSE   FALSE          TRUE
+         TRUE   FALSE (IM)    FALSE
 
 IM: Impossible
 ```
@@ -71,10 +71,10 @@ IM: Impossible
 F：France  G: Europe  F => G: France => Europe
 
          France   Europe   France => Europe
-FRANCE    TRUE     TRUE         TRUE
-ENGLAND  FALSE     TRUE         TRUE
-CHINESE  FALSE    FALSE         TRUE
-          TRUE    FALSE (IM)   FALSE
+France    TRUE     TRUE          TRUE
+England  FALSE     TRUE          TRUE
+China    FALSE    FALSE          TRUE
+          TRUE    FALSE (IM)    FALSE
 
 IM: Impossible 
 ```
@@ -123,11 +123,12 @@ x ≠ 2 y = 8     FALSE          TRUE                   TRUE
 
 这种在任何情况下都为真的表达式，称为Tautology(永真式)。
 
+
 ![Math propositional logic tautology 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/math_propositional_logic_tautology_2.jpg)
 
 这个式子很有用。
 
-【Faye】可以对应到前面的解释：F => G，F为假或者G为真(包括F和G均为真)；或者，只有在F为真、G为假时，F => G才为假。
+【Faye】可以对应到前面的解释：F=>G，F为假或者G为真(包括F和G均为真)；或者，只有在F为真、G为假时，F=>G才为假。
 
 ### 2.1.2 Sets
 #### 2.1.2.1 Notes
