@@ -544,7 +544,7 @@ Lamport认为这些都可以描述成状态机，这样就统一了，特别是�
 
 沃尔夫综合症：混淆了语言和现实。本来是解决实际问题的，发明了语言，关注语言不管现实。现实明明有堆栈，语言不允许有堆栈。导致的结果就是，这些设备用不同的语言描述，它们肯定是不一样的，但其实它们都是一样的，可以用状态机描述。同理，从语言层面思考，并发系统和顺序系统不一样，但从状态机思考，它们没区别。
 
-![Whorfian syndrome wiki](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/whorfian_syndrome_wiki.jpg)
+![Whorfian syndrome wikipedia](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/whorfian_syndrome_wikipedia.jpg)
 
 一个是实物、一个是对实物的符号描述，经常混淆。例如，higher-order是一个非常政治正确的词，higher-order只是一种对系统的描述，系统本身不一定有higher-order。解决问题的时候，思考用什么工具，问题本身反倒被抛开了。即使用数学也可能会出现这个症状，只是降低了很多可能性，更关注数学本身而没有关注现实。要向物理学家学习，物理学家在研究问题的时候能够非常清楚地区分现实和解决现实的形式化部分。
 

@@ -188,9 +188,137 @@ x ≠ 2 y = 8     FALSE          TRUE                   TRUE
 这两个公式要了解一下，后面会用到。例如第二个式子，我们可以把很长的“或”用“存在”就搞定了。
 
 ### 2.1.4 Set Constructor
+如何构造一个集合。
+
 ![Math set constructor](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/math_set_constructor.jpg)
 
+都很简单，关键是如何用好，解决实际问题。
 
+* {}：空集合。
+* {1,2,3}：字面值作为元素。
+* {x∈S, P}：filter。
+* {E: x∈S}：map。真正的、原生的List Comprehension，List Comprehension来自于集合论。
+
+### 2.1.5 The Mathematical Definition of GCD
+GCD，最大公约数。
+
+![GCD wikipedia definition](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/gcd_wikipedia_definition.jpg)
+
+![GCD wikipedia example](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/gcd_wikipedia_example.jpg)
+
+这是Euclid在很早以前发明并且现在还在用的算法。
+
+GCD的数学定义的思考过程：  
+1) 什么叫整除(divide)？N和P两个数，N是P的因子，P除以N是一个整数，如何定义？  
+存在一个整数，乘以N，等于P。
+
+2) 什么叫一个整数的所有因子？  
+filter，所有整数过一遍，是整数的因子就过滤出来。  
+这样可以得到两个整数各自所有因子的集合。
+
+3) 什么叫两个数的共同因子？  
+两个整数各自所有因子的集合的交集。
+
+4) 什么叫共同因子里的最大值？  
+假设集合S，找到一个数x属于S，任给y属于S，y都小于等于x。
+
+![GCD informal mathematics](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/gcd_informal_mathematics.jpg)
+
+这不是算法，是数学定义，肯定是对的。为什么会有算法呢？因为算法效率性能更高。数学定义不管性能的，对于某些大规模M、N，实用性会打折扣，但肯定是对的。
+
+再来回顾一下这三句话：
+```
+Writing is nature's way of letting you know how sloppy your thinking is.
+                                                            Dick Guindon
+
+Mathematics is nature's way of letting you know how sloppy your writing is.
+
+... Formal mathematics is nature's way of letting you know how sloppy your mathematics is.
+                                                       Leslie Lamport, Specifying Systems
+```
+
+先不要急于考虑性能，先保证正确性。
+
+## 2.2 TLA+
+开始进入TLA。TLA就是数学。它不是编程语言，就是数学概念。
+
+### 2.2.1 ASCII Representation
+数学符号的ASCII表示法。
+
+![TLA+ ASCII representation](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_ascii_representation.jpg)
+
+== 是definition。  
+\div 是整数除。  
+-> Function Set会用到。
+
+### 2.2.2 CHOOSE
+![TLA+ CHOOSE](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_choose.jpg)
+
+假设一个集合S，CHOOSE一个x属于S，然后P(x)，很像“存在”。CHOOSE的意思是，如果集合里有一个或多个x，能够让P为真，就选一个出来。
+
+例如：  
+```
+CHOOSE x ∈ {1, 2, 3} : x > 1
+```
+2和3都可以，选哪一个呢？CHOOSE会选2或3，但它是一个确定性的，永远选2或者永远选3，不会一会儿选2、一会儿选3。
+
+CHOOSE名字起得不好，可以认为CHOOSE是一个sum，有一个拿出来就行。
+
+用CHOOSE实现求解GCD问题中的max，假设一个集合S：  
+```
+CHOOSE x \in S : \A y \in S : y <= x
+```
+这样CHOOSE会返回一个值。“存在”是一个布尔判断，CHOOSE是得到一个值。
+
+图片上方是Choose公理：  
+“存在x属于S，P(x)为真” 蕴含着   
+    “CHOOSE x属于S，P(x)为真，返回一个值，值属于S”
+ 且 “CHOOSE x属于S，P(x)为真，返回一个值，值是满足P的”。
+
+图片下方是两个恒等式：  
+第一个式子好理解。  
+第二个式子：CHOOSE永远选一样的值。  
+
+Right Uniqueness (右向唯一性)，就是说，CHOOSE不是一个非确定性的，是确定性的，可能有多个值，CHOOSE永远返回同样一个值。
+
+CHOOSE是TLA里的一个Operator，用来从集合里选出一个值。
+
+接下来看一下应用。
+![TLA+ CHOOSE app](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_choose_app.jpg)
+
+* ChooseOne(S, P(_))  
+定义了一个Operator，是一个Definition，有两个参数，一个是集合S，一个是谓词P。CHOOSE x属于S，“P(x)为真”并且“任给y属于S，P(y)为真”蕴含“y = x”。ChooseOne表示从S中选出唯一一个满足P为真的元素。
+
+举例：  
+S: {2, 3, 5} P: 选出集合里唯一的偶数，ChooseOne(S, P)返回2。
+S: {2, 3, 4, 5} P: 选出集合里唯一的偶数，ChooseOne(S, P)返回Undefined，或者写为“CHOOSE x ∈ S : FALSE”。
+
+可以用这个技巧来定义不属于某个集合的值。
+
+* AnyOf(S)  
+能选出一个确定的值，不用关心值具体是什么。具体选出哪一个值依赖于实现，但保证是确定的。
+
+* NotAnS  
+会选出一个值，但这个值肯定不属于S，不用关心值具体是什么。
+
+* Error  
+其实不是Error。找到一个不是Int的值。
+
+这都是一些技巧，在建模的时候定义一些特殊的值来表示概念。
+
+### 2.2.3 Integers
+![TLA+ integers](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_integers.jpg)
+
+在TLA里，1、2、3这些数都是有定义的。其实深挖一下，我们认为1、2、3是value，其实都是set，任何值都是set，这里不深究，我们认为它们都是值就行了。
+
+如果我们想用1、2、3这些值，并且用+、-、*、÷这些操作符的话，TLA里自带了integers module，用“EXTENDS”引进来才能用。
+
+Int是所有整数的集合。Nat是所有自然数的集合。..是set的快捷构造器，m..n是指大于等于m、小于等于n的整数的集合。÷是整数除，返回还是整数，用“\div”表示。
+
+前面的求解GCD问题需要EXTENDS integers。
+
+## 2.3 TLA+ Practice
+实际操作。
 
 
 
