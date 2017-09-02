@@ -284,6 +284,7 @@ Right Uniqueness (右向唯一性)，就是说，CHOOSE不是一个非确定性�
 CHOOSE是TLA里的一个Operator，用来从集合里选出一个值。
 
 接下来看一下应用。
+
 ![TLA+ CHOOSE app](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_choose_app.jpg)
 
 * ChooseOne(S, P(_))  
@@ -311,17 +312,127 @@ S: {2, 3, 4, 5} P: 选出集合里唯一的偶数，ChooseOne(S, P)返回Undefin
 
 在TLA里，1、2、3这些数都是有定义的。其实深挖一下，我们认为1、2、3是value，其实都是set，任何值都是set，这里不深究，我们认为它们都是值就行了。
 
-如果我们想用1、2、3这些值，并且用+、-、*、÷这些操作符的话，TLA里自带了integers module，用“EXTENDS”引进来才能用。
+如果我们想用1、2、3这些值，并且用+、-、*、÷这些操作符的话，TLA里自带了Integers module，用“EXTENDS”引进来才能用。
 
 Int是所有整数的集合。Nat是所有自然数的集合。..是set的快捷构造器，m..n是指大于等于m、小于等于n的整数的集合。÷是整数除，返回还是整数，用“\div”表示。
 
-前面的求解GCD问题需要EXTENDS integers。
+前面的求解GCD问题需要EXTENDS Integers。
 
-## 2.3 TLA+ Practice
-实际操作。
+### 2.2.4 TLA+ Toolbox
+#### 2.2.4.1 New Spec
+![TLA+ toolbox addnewspec](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_toolbox_addnewspec.jpg)
+
+打开TLA+ Toolbox，点击“File->OpenSpec->Add New Spec...”菜单项，找个目录，起个名字“Exam”，点击“Finish”后，如下图所示：
+
+![TLA+ toolbox exam 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_toolbox_exam_1.jpg)
+
+图中的“-”和“=”都是4个就够了，要求至少4个，写这么长是为了好看。MODULE是关键字，后面是Module的名字，名字必须跟文件名一样。目前是一个空的spec。
+
+#### 2.2.4.2 Typical Spec
+一个典型的spec由以下几部分组成：
+
+![TLA+ toolbox typical spec](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_toolbox_typical_spec.jpg)
+
+* EXTENDS：引入一些module，例如Integers、TLA工具库或者自己定义的模块。
+* CONSTANTS：对于序列来说，序列不允许变化，就是CONSTANTS。
+* VARIABLE：地球围着太阳转，一个position这样的量，不同的时刻不同的值。
+* ASSUME：假设，帮助我们做一些TLA的Check，如果定义了CONSTANTS C1，可以ASSUME C1是整数、C1是自然数或者C1属于某个集合。
+* TLA里没有类型：这里也是有争议的，很多人认为写规格说明的语言没有类型是不可接受的，但Lamport觉得有类型完全搞复杂了。类型有好处，但对于spec来说，首先整个spec不会很大，其次增加类型后会影响表达力，要通过增加复杂性来提升表达力，很别扭，得不偿失。Lamport认为类型其实也是Invariant。举个例子，我们说x1是整数，就是说可以定义一个Invariant：x1∈Int，可以Check“x1永远属于Int”。可以用这种方式解决类型的问题。
+* Definition：可以认为就是简便写法。可以有参数，可以没参数。也叫Operator，但Operator感觉更面向编程。在任何地方，“==”左边的都用右边的替换，而且替换是发生在spec运行之前，可以大概认为是“宏”。而且Operator支持递归。
+* Function：可以认为是完全数学意义上的Function，不是编程语言里的Function，完全不是一个概念。f\[\]中的S是函数的定义域(Domain)。函数有定义域(Domain)和值域(Range或Image)。两个集合S1、S2，f是从S1到S2映射，对f来说，S1就是定义域，S2就是值域，f有很多种：单射、满射、双射。例如：
+```
+f[x \in {1, 2, 3}] == x + 2
+```
+这就是一个函数，其实是一种关系，1跟3有关、2跟4有关，3跟5有关。定义域里的值跟值域里的值是一个pair。
+* \\\*是单行注释，(*...*)是块注释。
+* TLA+的所有关键字或保留字都是全大写的。
+
+#### 2.2.4.3 TLC
+TLA+ toolbox里包含了TLC，TLC是TLA+的Model Checker工具。可以不用写任何spec，点击“TLC Model Checker->New Model...”菜单项，输入Model名字(名字随意，缺省Model_1)，新建一个Model。
+
+![TLA+ toolbox newmodel](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_toolbox_newmodel.jpg)
+
+会产生一个Model_1的Tab页。选择“Model_1”的第一个子Tab页“Model Overview”：
+
+![TLA+ toolbox model overview](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_toolbox_model_overview.jpg)
+
+“Model Overview”中的Init、Next看着很熟悉，勾上“No Behavior Spec”(缺省就是勾上的)，不需要任何spec。
+
+再选择“Model Checking Results”子Tab页，找到“Evaluate Constant Expression”，在“Expression:”中可以写TLA+表达式，例如“2+2”，点击“Run”按钮，就会在“Value:”中显示运行结果。像一个Shell。需要注意的是，由于“+”属于Integers，需要在spec里写“EXTENDS integers”，否则会报错。
+
+![TLA+ toolbox exam 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_toolbox_exam_2.jpg)
+
+![TLA+ toolbox exam 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_toolbox_exam_3.jpg)
+
+还可以再试几个表达式：
+```
+Expression                  Value
+\A x \in {1,2,3} : x > 2    FALSE
+\E x \in {1,2,3} : x > 2    TRUE
+```
+
+### 2.2.5 Simple Operators
+![TLA+ simple operators](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_simple_operators.jpg)
+
+就是前面讲过的Definition。
+
+```
+id == a + b
+Op(a) == b * a + c
+F(x) == \E i \in S : x + 1 > i
+```
+前面两个是算术表达式，第三个是逻辑表达式。
+
+Write an operator that tests if two numbers are not equal.  
+写一个Operator测试两个值是否相等。
+```
+not_eq(a, b) == a /= b
+not_eq_2(a, b) == ~ (a = b)
+```
+这里的“=”就真的是数学的等号，不是赋值。
+
+![TLA+ simple operators noteq](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_simple_operators_noteq.jpg)
+
+现在还没有behavior spec，只有mathematics definition。
+
+用TLC测试：
+```
+Expression      Value
+not_eq(1, 2)    TRUE
+not_eq(2, 2)    FALSE
+```
+
+### 2.2.6 Higher-order Operators
+![TLA+ high order operators](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_high_order_operators.jpg)
+
+在定义Operator的时候，它接受的参数还可以是一个Operator，但一定要写上Operator接受几个参数。
+
+Operator支持递归。SetReduce是对集合进行reduce操作。首先要用“RECURSIVE”声明一下。因为是对集合的元素进行操作，所以SetReduce()的第一个参数是一个Operator，第二个参数是集合，第三个参数是初始值/累积值。如果集合已经是空集合了，就是value。如果集合不为空，...。
+
+先介绍一下LET...IN操作。Sum和Do这种Operator有点类似于全局性的、Global的Operator，但有些Operator只是针对一些局部的运算，避免写重复代码，这时就会引入LET...IN，用LET定义在IN后面的Fomula中要用到的一些局部的操作符。图中的LET...IN的意思是，从集合S中选出一个元素s，谓词逻辑是TRUE，就是从集合中选出一个，CHOOSE是一个确定性的操作，就是说只要是同样的集合，返回的都是同一个元素。S \ {s}是利用集合相减从集合S中去除元素s，Op(s, value)是在累积值value上做Op操作。
+
+写代码。。。
 
 
+<<>>其实是个函数
+DOMAIN：返回函数的定义域的集合
 
+<<"hello", "world", "!">> 在TLA中式一个Function f
+Function是从定义域Domain到值域Range的映射
+```
+f[1] = "hello"
+f[2] = "world"
+f[3] = "!"
+```
+
+DOMAIN是一个Operator，接受一个f，返回这个函数的定义域。
+
+chess
+
+\X 集合的笛卡尔积
+
+Structures/Records
+也是TLA中的Function
 
 
 
