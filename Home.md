@@ -34,6 +34,6 @@ Welcome to the Faye's Learning World!
 
 # Reading Notes
 * [201706 Java RESTful Web Service实战 (第2版) 读书笔记](https://github.com/xiaoxianfaye/Learning/wiki/201706-Java-RESTful-Web-Service%E5%AE%9E%E6%88%98-(%E7%AC%AC2%E7%89%88)-%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0)
-* [201711 Java安全编码标准 读书笔记]()
+* [201711 Java安全编码标准 读书笔记](https://github.com/xiaoxianfaye/Learning/wiki/201711-Java%E5%AE%89%E5%85%A8%E7%BC%96%E7%A0%81%E6%A0%87%E5%87%86-%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0)
 
 
