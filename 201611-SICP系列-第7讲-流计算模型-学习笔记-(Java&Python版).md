@@ -41,6 +41,7 @@
 13. 用Stream Class替换List<Object>表示流
 
 用Python语言写了上述所有程序，除了Stream Class。因为Python是弱类型的，所以List<Object>和Stream Class区别不大。
+
 14. Python版本
     
 # 1 用Cesaro方法估算PI值
