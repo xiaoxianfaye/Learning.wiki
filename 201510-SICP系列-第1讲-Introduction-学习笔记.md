@@ -12,7 +12,7 @@
       - [1.1.5.2 Imperative Knowledge](#1152-imperative-knowledge)
       - [1.1.5.3 Describing “How to” knowledge](#1153-describing-%E2%80%9Chow-to%E2%80%9D-knowledge)
       - [1.1.5.4 Scheme & Erlang](#1154-scheme--erlang)
-    - [1.1.6 Why Computer Science？](#116-why-computer-science%EF%BC%9F)
+    - [1.1.6 Why Computer Science?](#116-why-computer-science)
     - [1.1.7 Techniques for controlling Complexity](#117-techniques-for-controlling-complexity)
 
 <!-- /TOC -->
@@ -116,11 +116,11 @@ procedure是我们要施行的魔法，process是魔法起效后在计算机里�
 “How to”是一步一步地，按照每一步来做就能得到最终想要的那个特定的结果，就像菜谱(recipe)一样。
 
 #### 1.1.5.3 Describing “How to” knowledge
-*	Need a language to describing process
+* Need a language to describing process
   - Vocabulary
-  -	Rules for writing compound expression – syntax
-  -	Rules for assigning meaning to constructs – semantics
-  -	Rules for capturing process of evaluation – procedures
+  - Rules for writing compound expression – syntax
+  - Rules for assigning meaning to constructs – semantics
+  - Rules for capturing process of evaluation – procedures
 
 用一定形式组织起来的规则procedure去描述我们对process的期望，去指挥小精灵工作，所以需要一个程序语言来帮助我们把这些规则写出来，去描述我们对process的期望。
 
@@ -139,11 +139,11 @@ Lisp语言的语法规则简单、一致，只有很少的特殊规则，但却�
 
 但要注意的是，虽然语言简单、规则简单，但要理解规则背后的深意，并且要能够巧妙地运用这个深意，是自己成为一个好的程序员、master，这是一个非常难的过程。
 
-### 1.1.6 Why Computer Science？
-*	The key of CS
-  -	Techniques of control complexity
-*	Complexity of Physics System
-*	Computer science is like an abstract form of engineering
+### 1.1.6 Why Computer Science?
+* The key of CS
+  - Techniques of control complexity
+* Complexity of Physics System
+* Computer science is like an abstract form of engineering
 
 我们研究计算机科学，就是希望能够用计算机为我们现实世界中那些非常大的、超大规模的系统建模，帮助我们完成我们想让它去做的事情。但要知道，当系统特别大的时候，有没有一个人能够把所有代码都放在头脑中，并且还能在头脑中非常清楚地知道整个系统运行起来的动态视图和静态视图，整个流程是否还能够想得清楚？没有人能做到。如果我们做不到的话，又怎么去指挥计算机中的小精灵，让它们正确地为我们做事情呢？答案就在于**计算机科学里有很多技术，这些技术能够帮助我们控制构建大型软件系统的复杂性**。这个课程也会教授控制大型系统复杂性的这些技术。
 
