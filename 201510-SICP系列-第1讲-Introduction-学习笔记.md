@@ -1,5 +1,24 @@
+<!-- TOC -->
+
+- [0 Preface](#0-preface)
+- [1 Courses Overview](#1-courses-overview)
+  - [1.1 Geometry & Computer Science](#11-geometry--computer-science)
+    - [1.1.1 Not About Science](#111-not-about-science)
+    - [1.1.2 Not About Computer](#112-not-about-computer)
+    - [1.1.3 Geometry](#113-geometry)
+    - [1.1.4 What is Computer Science?](#114-what-is-computer-science)
+    - [1.1.5 Declarative Knowledge & Imperative Knowledge](#115-declarative-knowledge--imperative-knowledge)
+      - [1.1.5.1 Declarative Knowledge](#1151-declarative-knowledge)
+      - [1.1.5.2 Imperative Knowledge](#1152-imperative-knowledge)
+      - [1.1.5.3 Describing “How to” knowledge](#1153-describing-%E2%80%9Chow-to%E2%80%9D-knowledge)
+      - [1.1.5.4 Scheme & Erlang](#1154-scheme--erlang)
+    - [1.1.6 Why Computer Science？](#116-why-computer-science%EF%BC%9F)
+    - [1.1.7 Techniques for controlling Complexity](#117-techniques-for-controlling-complexity)
+
+<!-- /TOC -->
+
 # 0 Preface
-这一讲的主要内容有：课程内容总览、procedure和process、替换模型。
+这一讲的主要内容有：课程内容总览和几个编程练习。
 
 ![SICP book cover](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/sicp_book_cover.jpg)
 
@@ -37,7 +56,7 @@
 
 我们提到“Geometry”的时候，会马上想到圆规、尺子等测量测绘仪器或者工具。为什么会有这种说法呢？“Geometry”这个词最早起源于人类文明的发源地古埃及，古埃及靠近尼罗河流域，尼罗河每年都会发生洪水泛滥，古埃及人需要精确地知道洪水何时到来、何时退去，洪水到来时到达的田地边界，所以古埃及人发明了利用太阳的参照体系和天王星的参照体系一起来对时间做一个日历的估算，并发明了一些测绘工具，能够对田地进行一些测绘。这些就是我们说的一些测绘工具。
 
-为什么说“Computer Science”和“Geometry”有同样的误导意义呢？认为“Geometry”描述的是测绘工具，而“Computer Science”描述的是计算机。计算机最早开始是为了去解决一些复杂的数值运算。在我们做很多事情之初，我们往往会混淆做这件事情的本质和做这件事情所使用的工具。
+为什么说“Computer Science”和“Geometry”有同样的误导意义呢？认为“Geometry”描述的是测绘工具，而“Computer Science”描述的是计算机。计算机最早开始是为了去解决一些复杂的数值运算。在我们做很多事情之初，我们往往会**混淆做这件事情的本质和做这件事情所使用的工具**。
 
 ![Essence not equals tool](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/essence_not_equals_tool.jpg)
 
@@ -60,7 +79,7 @@ Geometry是“什么是真、是什么”，而Computer是“How to do、怎么�
 
 ### 1.1.5 Declarative Knowledge & Imperative Knowledge
 #### 1.1.5.1 Declarative Knowledge
-What is true “knowledge”?
+**What is true “knowledge”?**
 
 ![True knowledge](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/true_knowledge.jpg)
 
@@ -97,8 +116,45 @@ procedure是我们要施行的魔法，process是魔法起效后在计算机里�
 “How to”是一步一步地，按照每一步来做就能得到最终想要的那个特定的结果，就像菜谱(recipe)一样。
 
 #### 1.1.5.3 Describing “How to” knowledge
+*	Need a language to describing process
+  - Vocabulary
+  -	Rules for writing compound expression – syntax
+  -	Rules for assigning meaning to constructs – semantics
+  -	Rules for capturing process of evaluation – procedures
 
+用一定形式组织起来的规则procedure去描述我们对process的期望，去指挥小精灵工作，所以需要一个程序语言来帮助我们把这些规则写出来，去描述我们对process的期望。
 
-# 2 Procedure & Process
+程序语言要包括：
+* 首先，要有一些基本的“词汇(Vocabulary)”。这些词汇描述出一些基本的、简单的“How to”knowledge，简单的一些过程、内置的一些东西。
+* 只描述一些简单的“How to”，威力还不够大，希望能够描述一些更加复杂的“How to”。所以希望会有一些规则，这些规则能够把一些简单的表达式、简单的“How to”规则有机地组合起来，去描述一些更加复杂的复合表达式。这就是“语法(Syntax)”。
+* 有了“语法(Syntax)”以后，我们需要给程序语言中的一些特定的构造赋予一定的语义。语法组织起来还不够，到底是什么样的语义呢，这样的语法代表什么样的一个事情呢，所以还要有一些规则对这些语法构造给予一定的含义。这就是“语义(Semantics)”。
+* 最后我们还需要有一些规则能够捕获或者描述出我们对process的执行步骤、求值过程的每个规则的描述。这就是“函数过程(Procedure)”。
 
-# 3 替换模型
+#### 1.1.5.4 Scheme & Erlang
+《SICP》书中选择了Scheme语言，Scheme是Lisp语言的方言之一。“Lisp”的意思是“表处理(List Processor)”。Lisp是20世纪60年代由John McCarthy设计的，最早是用来做符号运算的，正因为如此，在Lisp语言中有当时比较新的两个数据结构：原子和表。Scheme语言是MIT为了教学由Harold Abelson在1975年设计出来的。
+
+Lisp语言的语法规则简单、一致，只有很少的特殊规则，但却能有无穷的变换。而且Lisp语言中有着非常强大的一点：我们通常会说传统意义上过程(函数过程)是主动的、数据是被动的，但在Lisp语言中，过程就是数据，可以把过程当作数据一样来进行操作。这使得Lisp语言的元编程能力非常强大。正是由于这个特性，很多强大的语言设计技术正是因为模糊了过程和数据的界限催生出来的。
+
+在我们的课程里，我们会使用Erlang语言。Erlang和Scheme语言有一些相通之处，它们都是符号化的语言，元编程能力都非常强，够柔软。好的语言有这样一个特性：每个人都会觉得这个语言就是为我量身打造的。
+
+但要注意的是，虽然语言简单、规则简单，但要理解规则背后的深意，并且要能够巧妙地运用这个深意，是自己成为一个好的程序员、master，这是一个非常难的过程。
+
+### 1.1.6 Why Computer Science？
+*	The key of CS
+  -	Techniques of control complexity
+*	Complexity of Physics System
+*	Computer science is like an abstract form of engineering
+
+我们研究计算机科学，就是希望能够用计算机为我们现实世界中那些非常大的、超大规模的系统建模，帮助我们完成我们想让它去做的事情。但要知道，当系统特别大的时候，有没有一个人能够把所有代码都放在头脑中，并且还能在头脑中非常清楚地知道整个系统运行起来的动态视图和静态视图，整个流程是否还能够想得清楚？没有人能做到。如果我们做不到的话，又怎么去指挥计算机中的小精灵，让它们正确地为我们做事情呢？答案就在于**计算机科学里有很多技术，这些技术能够帮助我们控制构建大型软件系统的复杂性**。这个课程也会教授控制大型系统复杂性的这些技术。
+
+控制复杂性在现实世界中无处不在，桥梁、轮船、火箭、电子线路等，为什么要专门成立一个计算机科学这样一个学科来控制复杂性呢？
+* 桥梁、轮船、火箭、电子线路等这些都是真实的物理系统。这些物理系统的复杂性来自于自然规律的约束，这些约束都是实实在在存在的，可以预见、可以列举出来的。
+* 而在软件系统中则不是这样的。在软件系统中，我们要处理的领域的复杂性、多样性和可能性远远超过现实中实实在在存在的物理系统。
+* 如果说物理系统中存在的那些约束来自于自然规律的约束的话，那么在软件系统中，构建大型软件系统的约束来自于程序员，受限于程序员的思维。因为在软件系统中，在软件世界中，在计算机的世界中，你所能想到的跟你实际能构建出来的，没有任何差别。你面对的都是理想化的组件，不受任何自然规律约束。
+
+不管你的梦想有多大，你的思想都要能hold住。——孙鸣
+
+计算机科学不是科学，更像是工程，更像是艺术，要有一点点魔法，才能去做。**计算机科学是抽象化形式的工程，不受物理界自然规律的约束**。
+
+### 1.1.7 Techniques for controlling Complexity
+
