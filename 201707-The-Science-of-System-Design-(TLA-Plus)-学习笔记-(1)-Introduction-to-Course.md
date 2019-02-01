@@ -1,3 +1,43 @@
+<!-- TOC -->
+
+- [1 Introduction to Course](#1-introduction-to-course)
+    - [1.1 Computer "SCIENCE"](#11-computer-%22science%22)
+    - [1.2 Leslie Lamport](#12-leslie-lamport)
+    - [1.3 CORRECTNESS](#13-correctness)
+    - [1.4 The Art of Debugging](#14-the-art-of-debugging)
+    - [1.5 Alan Turing](#15-alan-turing)
+    - [1.6 Robert Floyd & Tony Hoare](#16-robert-floyd--tony-hoare)
+    - [1.7 Lamport, 1977](#17-lamport-1977)
+    - [1.8 Amir Pnueli, Temporal Logic, 1977](#18-amir-pnueli-temporal-logic-1977)
+    - [1.9 TLA (Temporal Logic of Action), 1994](#19-tla-temporal-logic-of-action-1994)
+    - [1.10 Examples of TLA+ Application](#110-examples-of-tla-application)
+        - [1.10.1 Use of Formal Methods at Amazon Web Services](#1101-use-of-formal-methods-at-amazon-web-services)
+        - [1.10.2 A real-time operating system designed using TLA+](#1102-a-real-time-operating-system-designed-using-tla)
+        - [1.10.3 Cosmos DB](#1103-cosmos-db)
+        - [1.10.4 Good Response about TLA+](#1104-good-response-about-tla)
+    - [1.11 CORRECTNESS Driven Design](#111-correctness-driven-design)
+        - [1.11.1 Insertion Sort](#1111-insertion-sort)
+        - [1.11.2 Coffee Can Problem](#1112-coffee-can-problem)
+        - [1.11.3 Teaching Concurrency](#1113-teaching-concurrency)
+    - [1.12 Summary](#112-summary)
+    - [1.13 What is a COMPUTATION?](#113-what-is-a-computation)
+        - [1.13.1 Computation and State Machines](#1131-computation-and-state-machines)
+        - [1.13.2 Computation](#1132-computation)
+        - [1.13.3 Whorfian syndrome](#1133-whorfian-syndrome)
+        - [1.13.4 State Machine](#1134-state-machine)
+        - [1.13.5 Specifying a State Machine](#1135-specifying-a-state-machine)
+        - [1.13.6 An Example (Factorial)](#1136-an-example-factorial)
+        - [1.13.7 State Machines in Action (Two Programs)](#1137-state-machines-in-action-two-programs)
+            - [1.13.7.1 Program X](#11371-program-x)
+            - [1.13.7.2 Program Y](#11372-program-y)
+            - [1.13.7.3 Program X & Program Y](#11373-program-x--program-y)
+        - [1.13.8 Abstraction/Implementation](#1138-abstractionimplementation)
+    - [1.14 State Machines (Lamport's two classic papers)](#114-state-machines-lamports-two-classic-papers)
+    - [1.15 Lamport's sayings](#115-lamports-sayings)
+    - [1.16 Reference](#116-reference)
+    - [1.17 Faye's Summary](#117-fayes-summary)
+
+<!-- /TOC -->
 # 1 Introduction to Course
 ## 1.1 Computer "SCIENCE"
 天生对数学有一种恐惧，觉得数学难、没用、距离实际工作比较远？Lamport在很多场合采访中经常吐槽数学的教育，尤其在计算机科学领域，认为计算机科学领域的数学教育做得太糟糕了，如果做得好一点，整个计算机系统的可理解性会更高。

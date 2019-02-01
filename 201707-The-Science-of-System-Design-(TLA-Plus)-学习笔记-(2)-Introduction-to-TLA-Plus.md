@@ -1,3 +1,30 @@
+<!-- TOC -->
+
+- [2 Introduction to TLA+](#2-introduction-to-tla)
+    - [2.1 A Simple Math](#21-a-simple-math)
+        - [2.1.1 Propositional Logic](#211-propositional-logic)
+            - [2.1.1.1 Definition](#2111-definition)
+            - [2.1.1.2 Formula of Propositional Logic](#2112-formula-of-propositional-logic)
+            - [2.1.1.3 Tautology](#2113-tautology)
+        - [2.1.2 Sets](#212-sets)
+            - [2.1.2.1 Concepts](#2121-concepts)
+            - [2.1.2.2 Operations on Set](#2122-operations-on-set)
+        - [2.1.3 Predicate Logic](#213-predicate-logic)
+        - [2.1.3 Tautologies](#213-tautologies)
+        - [2.1.4 Set Constructor](#214-set-constructor)
+        - [2.1.5 The Mathematical Definition of GCD](#215-the-mathematical-definition-of-gcd)
+    - [2.2 TLA+](#22-tla)
+        - [2.2.1 ASCII Representation](#221-ascii-representation)
+        - [2.2.2 CHOOSE](#222-choose)
+        - [2.2.3 Integers](#223-integers)
+        - [2.2.4 TLA+ Toolbox](#224-tla-toolbox)
+            - [2.2.4.1 New Spec](#2241-new-spec)
+            - [2.2.4.2 Typical Spec](#2242-typical-spec)
+            - [2.2.4.3 TLC](#2243-tlc)
+        - [2.2.5 Simple Operators](#225-simple-operators)
+        - [2.2.6 Higher-order Operators](#226-higher-order-operators)
+
+<!-- /TOC -->
 # 2 Introduction to TLA+
 在前面的内容中，用Init和Next描述一个序列，对于简单的系统这样描述没有问题，对于复杂的系统是远远不够的，Init和Next里并没有时序逻辑，只是简单的序列公式。TLA是对Init和Next再做一个提升，更加优雅，能够以简单的方式去描述更复杂的系统。TLA只关心序列、序列的形态，但不关心一个Si里有哪些状态、这些状态如何描述，“+ (Plus)”就是解决这个问题的。TLA+一方面关注整个行为的描述，一方面关注一个Si里的状态如何定义，静态的，如何表达堆栈、如何表达复杂的业务数据结构等。其中“+ (Plus)”选用一阶逻辑、集合论、函数这样一些简单的概念，基于这些概念可以表达任意复杂的业务上所需要的数据结构。
 

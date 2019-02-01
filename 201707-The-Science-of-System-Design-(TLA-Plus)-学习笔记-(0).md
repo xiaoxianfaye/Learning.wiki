@@ -1,3 +1,19 @@
+<!-- TOC -->
+
+- [The Science of System Design](#the-science-of-system-design)
+  - [using TLA+, PlusCal and TLC](#using-tla-pluscal-and-tlc)
+- [0 Preface](#0-preface)
+  - [0.1 Introduction](#01-introduction)
+  - [0.2 Preparation](#02-preparation)
+  - [0.3 Outline](#03-outline)
+- [1 Introduction to Course](#1-introduction-to-course)
+- [2 Introduction to TLA+](#2-introduction-to-tla)
+- [3 Essence of Concurrency](#3-essence-of-concurrency)
+- [4 PlusCal](#4-pluscal)
+- [5 Summary](#5-summary)
+- [6 Readings](#6-readings)
+
+<!-- /TOC -->
 # The Science of System Design 
 ## using TLA+, PlusCal and TLC
 
