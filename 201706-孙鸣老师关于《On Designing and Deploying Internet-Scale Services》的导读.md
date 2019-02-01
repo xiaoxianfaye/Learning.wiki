@@ -1,6 +1,5 @@
 <!-- TOC -->
 
-            - [孙鸣老师 导读 2017.6    陈雅菲 整理 2017.6](#孙鸣老师-导读-20176----陈雅菲-整理-20176)
 - [Preface](#preface)
 - [Overview](#overview)
     - [Three Basic Principles](#three-basic-principles)
@@ -8,7 +7,7 @@
 - [Overall Application Design (总体设计)](#overall-application-design-%E6%80%BB%E4%BD%93%E8%AE%BE%E8%AE%A1)
 
 <!-- /TOC -->
-#### 孙鸣老师 导读 2017.6    陈雅菲 整理 2017.6
+孙鸣老师 导读 2017.6    陈雅菲 整理 2017.6
 
 # Preface
 接下来的一段时间，我会带着大家一起来读James Hamilton的《On Designing and Deploying Internet-Scale Services》，这篇论文可以说是非常经典，蕴含了作者的真知灼见。

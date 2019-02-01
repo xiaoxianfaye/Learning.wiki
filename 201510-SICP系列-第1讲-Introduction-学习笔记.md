@@ -2,21 +2,20 @@
 
 - [0 Preface](#0-preface)
 - [1 Courses Overview](#1-courses-overview)
-  - [1.1 Geometry & Computer Science](#11-geometry--computer-science)
-    - [1.1.1 Not About Science](#111-not-about-science)
-    - [1.1.2 Not About Computer](#112-not-about-computer)
-    - [1.1.3 Geometry](#113-geometry)
-    - [1.1.4 What is Computer Science?](#114-what-is-computer-science)
-    - [1.1.5 Declarative Knowledge & Imperative Knowledge](#115-declarative-knowledge--imperative-knowledge)
-      - [1.1.5.1 Declarative Knowledge](#1151-declarative-knowledge)
-      - [1.1.5.2 Imperative Knowledge](#1152-imperative-knowledge)
-      - [1.1.5.3 Describing “How to” knowledge](#1153-describing-%E2%80%9Chow-to%E2%80%9D-knowledge)
-      - [1.1.5.4 Scheme & Erlang](#1154-scheme--erlang)
-    - [1.1.6 Why Computer Science?](#116-why-computer-science)
-    - [1.1.7 Techniques for controlling Complexity](#117-techniques-for-controlling-complexity)
+    - [1.1 Geometry & Computer Science](#11-geometry--computer-science)
+        - [1.1.1 Not About Science](#111-not-about-science)
+        - [1.1.2 Not About Computer](#112-not-about-computer)
+        - [1.1.3 Geometry](#113-geometry)
+        - [1.1.4 What is Computer Science?](#114-what-is-computer-science)
+        - [1.1.5 Declarative Knowledge & Imperative Knowledge](#115-declarative-knowledge--imperative-knowledge)
+            - [1.1.5.1 Declarative Knowledge](#1151-declarative-knowledge)
+            - [1.1.5.2 Imperative Knowledge](#1152-imperative-knowledge)
+            - [1.1.5.3 Describing “How to” knowledge](#1153-describing-how-to-knowledge)
+            - [1.1.5.4 Scheme & Erlang](#1154-scheme--erlang)
+        - [1.1.6 Why Computer Science?](#116-why-computer-science)
+        - [1.1.7 Techniques for controlling Complexity](#117-techniques-for-controlling-complexity)
 
 <!-- /TOC -->
-
 # 0 Preface
 这一讲的主要内容有：课程内容总览和几个编程练习。
 
@@ -139,7 +138,7 @@ Lisp语言的语法规则简单、一致，只有很少的特殊规则，但却�
 
 但要注意的是，虽然语言简单、规则简单，但要理解规则背后的深意，并且要能够巧妙地运用这个深意，是自己成为一个好的程序员、master，这是一个非常难的过程。
 
-### 1.1.6 Why Computer Science?
+### 1.1.6 Why Computer Science? 
 * The key of CS
   - Techniques of control complexity
 * Complexity of Physics System

@@ -1,6 +1,5 @@
 <!-- TOC -->
 
-            - [孙鸣老师 导读 2017.3    陈雅菲 整理 2017.3-2017.5](#孙鸣老师-导读-20173----陈雅菲-整理-20173-20175)
 - [Preface](#preface)
 - [Overview of Handling Overload](#overview-of-handling-overload)
 - [Part 1 of Handling Overload](#part-1-of-handling-overload)
@@ -12,7 +11,7 @@
 - [Part 4 of Handling Overload](#part-4-of-handling-overload)
 
 <!-- /TOC -->
-#### 孙鸣老师 导读 2017.3    陈雅菲 整理 2017.3-2017.5
+孙鸣老师 导读 2017.3    陈雅菲 整理 2017.3-2017.5
 
 # Preface
 大家好，前段时间，我们展开了以翻译为手段、目的是精读的活动。这样的活动一般分为四个步骤：
