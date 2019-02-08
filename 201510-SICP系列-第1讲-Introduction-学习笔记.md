@@ -23,8 +23,12 @@
   - [2.3 Eval & Apply](#23-eval--apply)
 - [3 A General Thinking to Learn a New Language](#3-a-general-thinking-to-learn-a-new-language)
 - [4 Programming Exercises (SQRT)](#4-programming-exercises-sqrt)
-  - [4.1 Erlang Implementation](#41-erlang-implementation)
-    - [4.1.1 Implementation 1](#411-implementation-1)
+  - [4.1 To Find an Approximation to √X](#41-to-find-an-approximation-to-%E2%88%9Ax)
+  - [4.2 Erlang Implementation](#42-erlang-implementation)
+    - [4.2.1 Implementation 1](#421-implementation-1)
+    - [4.2.2 Implementation 2](#422-implementation-2)
+    - [4.2.3 Implementation 3](#423-implementation-3)
+- [5 Procedures & Processes: Substitution Model](#5-procedures--processes-substitution-model)
 
 <!-- /TOC -->
 # 0 Preface
@@ -334,6 +338,7 @@ Apply-Eval，LISP求值器。
 ![erlang language](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/erlang_language.jpg)
 
 # 4 Programming Exercises (SQRT)
+## 4.1 To Find an Approximation to √X
 * Make a guess G
 * Improving the Guess by averaging G and X/G
 * Keep improving the Guess until it is Good Enough
@@ -349,9 +354,148 @@ Apply-Eval，LISP求值器。
 
 ![sqrt derivation 2](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/sqrt_derivation_2.jpg)
 
-## 4.1 Erlang Implementation
-### 4.1.1 Implementation 1
+## 4.2 Erlang Implementation
+### 4.2.1 Implementation 1
+```erlang
+-module(sqrt).
+-compile(export_all).
 
+-define(TOLERANCE, 0.001).
 
+sqrt(X) -> 
+    my_try(1, X).
 
+my_try(Guess, X) ->
+    case good_enough(Guess, X) of
+        true ->
+            Guess;
+        false ->
+            my_try(improve(Guess, X), X)
+    end.
 
+good_enough(Guess, X) ->
+    abs(square(Guess) - X) < ?TOLERANCE.
+
+improve(Guess, X) ->
+    average(Guess, X / Guess).
+
+square(X) ->
+    X * X.
+
+average(X, Y) ->
+    (X + Y) / 2.
+
+test() ->
+    true = abs(sqrt(4) - 2) < ?TOLERANCE,
+    true = abs(sqrt(9) - 3) < ?TOLERANCE,
+    test_ok.
+```
+
+![sqrt implementation 1](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/sqrt_implementation_1.jpg)
+
+![sqrt implementation result](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/sqrt_implementation_result.jpg)
+
+### 4.2.2 Implementation 2
+可以把good_enough的判断条件修改一下，如果这一次的猜测值和上一次的猜测值足够接近了，也就是说足够收敛了，就足够好了。
+
+```erlang
+-module(sqrt_2).
+-compile(export_all).
+
+-define(TOLERANCE, 0.001).
+
+sqrt(X) ->
+    my_try(1, X).
+
+my_try(Guess, X) ->
+    NextGuess = average(Guess, X / Guess),
+    case good_enough(NextGuess, Guess) of
+        true ->
+            NextGuess;
+        false ->
+            my_try(NextGuess, X)
+    end.
+
+good_enough(NextGuess, Guess) ->
+    abs(NextGuess - Guess) < ?TOLERANCE.
+
+average(X, Y) ->
+    (X + Y) / 2.
+
+test() ->
+    true = abs(sqrt(4) - 2) < ?TOLERANCE,
+    true = abs(sqrt(9) - 3) < ?TOLERANCE,
+    test_ok.
+```
+
+注意my_try()函数第一行和第二行以及good_enough()函数的变化。
+
+### 4.2.3 Implementation 3
+在前面的“Black Box Abstraction”小节的内容中提到了求解函数不动点：函数F，给定一个输入Y，如果F(Y)的返回值还是Y的话，称Y是函数F的不动点。
+
+“求解平方根的“How to”是求解函数不动点的“How to” 都是第一步先给定一个猜测，第二步是改进这个猜测，然后是不断地改进猜测直到满足条件。“求解平方根的“How to”是求解函数不动点的“How to”的特例。
+
+![blackbox fixed point](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/blackbox_fixed_point.jpg)
+
+求解函数不动点，输入是一个函数F，输出是能够求解出函数F不动点的另外一个函数过程。求解平方根的“How to”是求解函数不动点的“How to”的特例，输入是“avg(Y, X/Y)”，输出就是SQRT。
+
+从这个角度写了一个实现。
+
+```erlang
+-module(fixedpoint).
+-compile(export_all).
+
+-define(TOLERANCE, 0.001).
+
+fixedpoint(F) ->
+    fun(Guess) ->
+        fun(X) ->
+            my_try(Guess, F, X)
+        end
+    end.
+
+my_try(Guess, F, X) ->
+    NextGuess = (F(Guess))(X),
+    case good_enough(NextGuess, Guess) of
+        true ->
+            NextGuess;
+        false ->
+            my_try(NextGuess, F, X)
+    end.
+
+good_enough(NextGuess, Guess) ->
+    abs(NextGuess - Guess) < ?TOLERANCE.
+
+test_sqrt() ->
+    F = fun(Y) ->
+            fun(X) ->
+                (Y + X / Y) / 2
+            end
+        end,
+    Sqrt = (fixedpoint(F))(1),
+    true = abs(Sqrt(4) - 2) < ?TOLERANCE,
+    true = abs(Sqrt(9) - 3) < ?TOLERANCE,
+    test_sqrt_ok.
+
+test_cuberoot() ->
+    F = fun(Y) ->
+            fun(X) ->
+                (X / (Y * Y) + 2 * Y) / 3
+            end
+        end,
+    Cuberoot = (fixedpoint(F))(1),
+    true = abs(Cuberoot(8) - 2) < ?TOLERANCE,
+    true = abs(Cuberoot(27) - 3) < ?TOLERANCE,
+    test_cuberoot_ok.
+
+test() ->
+    test_sqrt(),
+    test_cuberoot(),
+    test_ok.
+```
+
+可以看到，fixedpoint和sqrt_2的主要代码很类似，只是F是传进来的，Guess和X柯里化了一下。
+
+有了这样的黑盒抽象以后，实现立方根(Cuberoot)非常容易，只需要传入不同的改进函数即可，求函数不动点的过程完全不用动。
+
+# 5 Procedures & Processes: Substitution Model
