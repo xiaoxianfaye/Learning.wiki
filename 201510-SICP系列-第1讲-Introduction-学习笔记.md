@@ -15,14 +15,14 @@
     - [1.1.6 Why Computer Science?](#116-why-computer-science)
 - [2 Techniques for Controlling Complexity](#2-techniques-for-controlling-complexity)
   - [2.1 Black-Box Abstraction](#21-black-box-abstraction)
-    - [2.1.1	Hiding Implementation Details](#211-hiding-implementation-details)
-    - [2.1.2	Expressing Special Case](#212-expressing-special-case)
-    - [2.1.3	Black Box Abstraction](#213-black-box-abstraction)
-    - [2.1.4	Linear Combination](#214-linear-combination)
+    - [2.1.1 Hiding Implementation Details](#211-hiding-implementation-details)
+    - [2.1.2 Expressing Special Case](#212-expressing-special-case)
+    - [2.1.3 Black Box Abstraction](#213-black-box-abstraction)
+    - [2.1.4 Linear Combination](#214-linear-combination)
   - [2.2 Conventional Interface](#22-conventional-interface)
   - [2.3 Eval & Apply](#23-eval--apply)
 - [3 A General Thinking to Learn a New Language](#3-a-general-thinking-to-learn-a-new-language)
-- [4	Programming Exercises (SQRT)](#4-programming-exercises-sqrt)
+- [4 Programming Exercises (SQRT)](#4-programming-exercises-sqrt)
   - [4.1 Erlang Implementation](#41-erlang-implementation)
     - [4.1.1 Implementation 1](#411-implementation-1)
 
@@ -170,7 +170,7 @@ Lisp语言的语法规则简单、一致，只有很少的特殊规则，但却�
 控制大型软件系统复杂性的技术包括三大部分内容：黑盒抽象、通用接口和Eval&Apply。这里先做一个简单的介绍。
 
 ## 2.1 Black-Box Abstraction
-### 2.1.1	Hiding Implementation Details
+### 2.1.1 Hiding Implementation Details
 黑盒抽象并不是由于计算机科学出现才有的，在很多其他领域中都有黑盒抽象。**它的本意是能够隐藏实现细节、并能够用来构建更大、更复杂的函数过程和更大的盒子。**
 
 ![blackbox sqrt](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/blackbox_sqrt.jpg)
@@ -183,7 +183,7 @@ Lisp语言的语法规则简单、一致，只有很少的特殊规则，但却�
 
 SQUARE和SQRT这些盒子的存在都是为了能方便构建出更有复杂意义上的“How to”。这些盒子隐藏了细节，谁都可以来用它们。
 
-### 2.1.2	Expressing Special Case
+### 2.1.2 Expressing Special Case
 还有另外一种情况，也是一种黑盒抽象。
 
 在计算机科学中，我们想要去描述一些“How to”Knowledge。当我们描述一项“How to”的时候，我们发现这项“How to”是另外一项“How to”的特例的时候，我们希望在语言或工具中把这个知识描述出来。
@@ -219,19 +219,19 @@ SQRT虽然很小，但它也是一个抽象，给定一个值，返回另一个�
 
 可用黑盒抽象来表达一个“How to”是另一个“How to”的特例。
 
-### 2.1.3	Black Box Abstraction
+### 2.1.3 Black Box Abstraction
 * Primitive Objects
-  -	primitive procedures
-  -	primitive data
+  - primitive procedures
+  - primitive data
 * Means of Combination
-  -	procedure combination
-  -	construction of compound data
-*	Means of Abstraction
-  -	procedure definition
-  -	simple data abstraction
+  - procedure combination
+  - construction of compound data
+* Means of Abstraction
+  - procedure definition
+  - simple data abstraction
 * Capture Common Patterns
-  -	high order procedures
-  -	data as procedures
+  - high order procedures
+  - data as procedures
 
 上面是课程里会讲的与黑盒抽象相关的内容。
 
@@ -245,7 +245,7 @@ SQRT虽然很小，但它也是一个抽象，给定一个值，返回另一个�
 
 捕获通用模式，比如当我们描述一个“How to”是另外一个“How to”特例的时候。高阶过程是指函数过程本身接收的参数或者返回值也是一个过程。LISP程序中，函数过程就是数据，传统意义上有主动的过程和被动的数据，被动的数据是指保存了一些知识信息在数据里、等着别人来操作我，主动的过程是指描述了一些规则去操作、修改这些数据，但这都是传统意义上的。随着抽象层次越来越高，随着公共模式走得越来越远的时候，就会发现在计算机世界中真的需要有数据这个东西吗？数据可能就是一个函数过程。
 
-### 2.1.4	Linear Combination
+### 2.1.4 Linear Combination
 再来看一个“线性组合”的例子。线性组合的概念就是两个东西相加、或者各自放大以后再相加，意思都是一样的。
 
 ![blackbox liner combination](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/blackbox_liner_combination.jpg)
@@ -295,13 +295,17 @@ Generic Operations是泛型操作、泛型算子。
 ![y combinator](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/y_combinator.jpg)
 
 6. Meta-Linguistic Abstraction (元语言的抽象)
-* Interpretation：Apply-Eval
-LISP求值器。
+
+* Interpretation
+
+Apply-Eval，LISP求值器。
 
 * Example – Logic Programming
+
 所有语言的构建技术和关键要素都是一样的，我们会去做一个逻辑语言出来，在这个逻辑语言中，关注的是Relation(关系)。
 
 * Register Machines
+
 揭开神秘的面纱，看一下那些小精灵们在计算机中间到底是如何工作的。寄存器该如何操作，寄存器的语言，设计一个LISP程序的显式控制的求值器。在这个过程中，对寄存器机器的设计做一个抽象。我们是硬件设计师，站在把计算过程给机器具体执行的角度，把寄存器的机器设计出来，对寄存器的机器做一个抽象，对软件写的LISP求值器进行显式控制。
 
 对一个问题的认识分为三个部分：
@@ -315,17 +319,21 @@ LISP求值器。
 
 # 3 A General Thinking to Learn a New Language
 了解语言的关键要素对于设计、学习、看待语言都很有帮助。语言的三个要素包括：
+
 * 原生的元素(Primitive Elements)
+
 与生俱来的、内置在语言中间的这些元素。它们的丰富性决定了你可以写简单“How to”的能力。
+
 * 组合的手段(Means of Combination)
 * 抽象的手段(Means of Abstraction)
+
 抽象的手段一定要足够好，好到可以跟语言融为一体，形成一个闭包，再去做更大的计算。可以客观地评判语言的好坏，例如：LISP语言不是说适合做某个特定的东西，而是说适合你打造出你想要的东西。
 
 下面来看一下，在Erlang语言中，这三个元素是如何对应的：
 
 ![erlang language](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/erlang_language.jpg)
 
-# 4	Programming Exercises (SQRT)
+# 4 Programming Exercises (SQRT)
 * Make a guess G
 * Improving the Guess by averaging G and X/G
 * Keep improving the Guess until it is Good Enough
@@ -343,7 +351,6 @@ LISP求值器。
 
 ## 4.1 Erlang Implementation
 ### 4.1.1 Implementation 1
-
 
 
 
