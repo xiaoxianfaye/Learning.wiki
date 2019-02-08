@@ -363,14 +363,14 @@ Apply-Eval，LISP求值器。
 -define(TOLERANCE, 0.001).
 
 sqrt(X) -> 
-    my_try(1, X).
+    try_once(1, X).
 
-my_try(Guess, X) ->
+try_once(Guess, X) ->
     case good_enough(Guess, X) of
         true ->
             Guess;
         false ->
-            my_try(improve(Guess, X), X)
+            try_once(improve(Guess, X), X)
     end.
 
 good_enough(Guess, X) ->
@@ -405,15 +405,15 @@ test() ->
 -define(TOLERANCE, 0.001).
 
 sqrt(X) ->
-    my_try(1, X).
+    try_once(1, X).
 
-my_try(Guess, X) ->
+try_once(Guess, X) ->
     NextGuess = average(Guess, X / Guess),
     case good_enough(NextGuess, Guess) of
         true ->
             NextGuess;
         false ->
-            my_try(NextGuess, X)
+            try_once(NextGuess, X)
     end.
 
 good_enough(NextGuess, Guess) ->
@@ -428,7 +428,7 @@ test() ->
     test_ok.
 ```
 
-注意my_try()函数第一行和第二行以及good_enough()函数的变化。
+注意try_once()函数第一行和第二行以及good_enough()函数的变化。
 
 ### 4.2.3 Implementation 3
 在前面的“Black Box Abstraction”小节的内容中提到了求解函数不动点：函数F，给定一个输入Y，如果F(Y)的返回值还是Y的话，称Y是函数F的不动点。
@@ -450,17 +450,17 @@ test() ->
 fixedpoint(F) ->
     fun(Guess) ->
         fun(X) ->
-            my_try(Guess, F, X)
+            try_once(Guess, F, X)
         end
     end.
 
-my_try(Guess, F, X) ->
+try_once(Guess, F, X) ->
     NextGuess = (F(Guess))(X),
     case good_enough(NextGuess, Guess) of
         true ->
             NextGuess;
         false ->
-            my_try(NextGuess, F, X)
+            try_once(NextGuess, F, X)
     end.
 
 good_enough(NextGuess, Guess) ->
