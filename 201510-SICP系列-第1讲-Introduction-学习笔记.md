@@ -2,22 +2,33 @@
 
 - [0 Preface](#0-preface)
 - [1 Courses Overview](#1-courses-overview)
-    - [1.1 Geometry & Computer Science](#11-geometry--computer-science)
-        - [1.1.1 Not About Science](#111-not-about-science)
-        - [1.1.2 Not About Computer](#112-not-about-computer)
-        - [1.1.3 Geometry](#113-geometry)
-        - [1.1.4 What is Computer Science?](#114-what-is-computer-science)
-        - [1.1.5 Declarative Knowledge & Imperative Knowledge](#115-declarative-knowledge--imperative-knowledge)
-            - [1.1.5.1 Declarative Knowledge](#1151-declarative-knowledge)
-            - [1.1.5.2 Imperative Knowledge](#1152-imperative-knowledge)
-            - [1.1.5.3 Describing “How to” knowledge](#1153-describing-how-to-knowledge)
-            - [1.1.5.4 Scheme & Erlang](#1154-scheme--erlang)
-        - [1.1.6 Why Computer Science?](#116-why-computer-science)
-        - [1.1.7 Techniques for controlling Complexity](#117-techniques-for-controlling-complexity)
+  - [1.1 Geometry & Computer Science](#11-geometry--computer-science)
+    - [1.1.1 Not About Science](#111-not-about-science)
+    - [1.1.2 Not About Computer](#112-not-about-computer)
+    - [1.1.3 Geometry](#113-geometry)
+    - [1.1.4 What is Computer Science?](#114-what-is-computer-science)
+    - [1.1.5 Declarative Knowledge & Imperative Knowledge](#115-declarative-knowledge--imperative-knowledge)
+      - [1.1.5.1 Declarative Knowledge](#1151-declarative-knowledge)
+      - [1.1.5.2 Imperative Knowledge](#1152-imperative-knowledge)
+      - [1.1.5.3 Describing “How to” knowledge](#1153-describing-%E2%80%9Chow-to%E2%80%9D-knowledge)
+      - [1.1.5.4 Scheme & Erlang](#1154-scheme--erlang)
+    - [1.1.6 Why Computer Science?](#116-why-computer-science)
+- [2 Techniques for Controlling Complexity](#2-techniques-for-controlling-complexity)
+  - [2.1 Black-Box Abstraction](#21-black-box-abstraction)
+    - [2.1.1	Hiding Implementation Details](#211-hiding-implementation-details)
+    - [2.1.2	Expressing Special Case](#212-expressing-special-case)
+    - [2.1.3	Black Box Abstraction](#213-black-box-abstraction)
+    - [2.1.4	Linear Combination](#214-linear-combination)
+  - [2.2 Conventional Interface](#22-conventional-interface)
+  - [2.3 Eval & Apply](#23-eval--apply)
+- [3 A General Thinking to Learn a New Language](#3-a-general-thinking-to-learn-a-new-language)
+- [4	Programming Exercises (SQRT)](#4-programming-exercises-sqrt)
+  - [4.1 Erlang Implementation](#41-erlang-implementation)
+    - [4.1.1 Implementation 1](#411-implementation-1)
 
 <!-- /TOC -->
 # 0 Preface
-这一讲的主要内容有：课程内容总览和几个编程练习。
+这一讲的主要内容有：课程内容总览、控制软件复杂度的几项技术、如何学习一门新语言、替换模型和几个编程练习。
 
 ![SICP book cover](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/sicp_book_cover.jpg)
 
@@ -155,5 +166,185 @@ Lisp语言的语法规则简单、一致，只有很少的特殊规则，但却�
 
 计算机科学不是科学，更像是工程，更像是艺术，要有一点点魔法，才能去做。**计算机科学是抽象化形式的工程，不受物理界自然规律的约束**。
 
-### 1.1.7 Techniques for controlling Complexity
+# 2 Techniques for Controlling Complexity
+控制大型软件系统复杂性的技术包括三大部分内容：黑盒抽象、通用接口和Eval&Apply。这里先做一个简单的介绍。
+
+## 2.1 Black-Box Abstraction
+### 2.1.1	Hiding Implementation Details
+黑盒抽象并不是由于计算机科学出现才有的，在很多其他领域中都有黑盒抽象。**它的本意是能够隐藏实现细节、并能够用来构建更大、更复杂的函数过程和更大的盒子。**
+
+![blackbox sqrt](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/blackbox_sqrt.jpg)
+
+不管怎么求平方根，这里有一个求平方根的“SQRT”函数，把实现封在里面，每个人都能用。不针对特定数，把实现放在一个黑盒里，输入x，输出x的平方根，本身就是对这个求解过程的一个抽象。
+
+隐藏了实现细节，就能构建出更大的、更复杂的过程、更大的盒子。比如现在有了SQRT，给定直角三角形两个直边的长度，用SQRT和勾股定理来算一下斜边的长度。
+
+![blackbox pythagorean theorem](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/blackbox_pythagorean_theorem.jpg)
+
+SQUARE和SQRT这些盒子的存在都是为了能方便构建出更有复杂意义上的“How to”。这些盒子隐藏了细节，谁都可以来用它们。
+
+### 2.1.2	Expressing Special Case
+还有另外一种情况，也是一种黑盒抽象。
+
+在计算机科学中，我们想要去描述一些“How to”Knowledge。当我们描述一项“How to”的时候，我们发现这项“How to”是另外一项“How to”的特例的时候，我们希望在语言或工具中把这个知识描述出来。
+
+**Imperative Knowledge “How to”**
+
+To find an approximation of square root of x.
+* Make a guess G
+* Improve the guess by averaging G and x/G
+* Keep improving the guess until it is good enough
+
+这是求平方根的“How to”。
+
+Method for Finding a Fixed Point of a Function F (That is, A value Y such that F(Y)=Y)
+* Start with a guess for Y
+* Keep Apply F over and over until the result doesn’t change very much
+
+Example: To compute √X, Find a Fixed Point of the function Y -> average of Y and X/Y
+
+这是求函数不动点的“How to”。函数不动点是指：函数F，给定一个输入Y，如果F(Y)的返回值还是Y的话，称Y是函数F的不动点。
+
+思考一下求函数不动点的“How to”和求平方根的“How to”区别在哪里？
+
+都是第一步先给定一个猜测，第二步是改进这个猜测，然后是不断地改进猜测直到满足条件。求解平方根的“How to”是求解函数不动点的“How to”的特例。
+
+![blackbox fixed point](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/blackbox_fixed_point.jpg)
+
+求解函数不动点，输入是一个函数F，输出是能够求解出函数F不动点的另外一个函数过程。求解平方根的“How to”是求解函数不动点的“How to”的特例，输入是“avg(Y, X/Y)”，输出就是SQRT。
+
+可以看到，SQRT是一个“How to”的函数过程，“Fixed Point”也是一个“How to”的函数过程，这两个函数过程的联系是通过另外一个“avg(Y, X/Y)”函数过程。
+
+SQRT虽然很小，但它也是一个抽象，给定一个值，返回另一个值。“Fixed Point”是给定一个函数过程(Procedure)，返回另外一个函数过程(Procedure)。
+
+可用黑盒抽象来表达一个“How to”是另一个“How to”的特例。
+
+### 2.1.3	Black Box Abstraction
+* Primitive Objects
+  -	primitive procedures
+  -	primitive data
+* Means of Combination
+  -	procedure combination
+  -	construction of compound data
+*	Means of Abstraction
+  -	procedure definition
+  -	simple data abstraction
+* Capture Common Patterns
+  -	high order procedures
+  -	data as procedures
+
+上面是课程里会讲的与黑盒抽象相关的内容。
+
+原生对象包括原生函数过程和原生数据。是否觉得原生对象出现在黑盒抽象这里很奇怪？我们平常看到的、用到的那些数据真的就是数据吗？其实它们也是抽象，你不知道里面的实现细节，比如Number 1就是1吗？1其实只是一个符号，它代表数字，但1在计算机里面到底是什么。原生对象一般都是由编程语言来提供的，这些符号化的、代表的这些值的意思，其实是一个黑盒抽象把它描述出来。当我们写“1”的时候，写的是符号，想在程序中指示的是它的含义。
+
+光有这些原生对象还不够，在描述一些更加复杂的东西的时候，我们希望有一些组合的手段，包括函数过程的组合、复合数据的组合。函数过程的组合是为了能够去描述更加复杂的“How to”。会有些复合数据的组合，是因为我们对现实世界中的一些领域进行建模的时候，会发现有很多除了原生数据对象以外、更加复杂的对象，我们希望对它们也能进行一些概念的提取，能够对它们去进行建模。
+
+除了组合手段以外，我们还需要有一些抽象的手段，包括过程定义和简单数据抽象。过程定义其实就是给一个名字，给名字也是一个抽象，而且威力非常大，有了名字以后就可以像原生对象一样被组合，就和原生对象没有任何区别。简单数据抽象是用来控制复合数据复杂性的。
+
+有了组合以后，能够为更加复杂的东西建模了，可以描述更加复杂的过程，可以构建更加复杂的、复合的数据对象去描述领域中要处理的数据。有了组合手段以后，为什么还需要抽象手段呢？有了组合手段以后，我们所去描述的复杂的计算过程、要去处理的复杂的数据对象都是特定的，有了名字以后，就不再拘泥于处理的是Specific Domain，而是这个领域内所有的问题，不再是单独的“一个”问题。抽象手段是为了给一个名字，给一个真实存在的概念，使得我们在对问题领域建模的时候，能够提升语义层次，达到跟领域相匹配的这样一个层次去表述这些概念。
+
+捕获通用模式，比如当我们描述一个“How to”是另外一个“How to”特例的时候。高阶过程是指函数过程本身接收的参数或者返回值也是一个过程。LISP程序中，函数过程就是数据，传统意义上有主动的过程和被动的数据，被动的数据是指保存了一些知识信息在数据里、等着别人来操作我，主动的过程是指描述了一些规则去操作、修改这些数据，但这都是传统意义上的。随着抽象层次越来越高，随着公共模式走得越来越远的时候，就会发现在计算机世界中真的需要有数据这个东西吗？数据可能就是一个函数过程。
+
+### 2.1.4	Linear Combination
+再来看一个“线性组合”的例子。线性组合的概念就是两个东西相加、或者各自放大以后再相加，意思都是一样的。
+
+![blackbox liner combination](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/blackbox_liner_combination.jpg)
+
+上图中具备了线性组合概念的有：数值运算、多项式运算、向量运算、信号相加并放大。这些看似不相干的领域里的计算其实都有线性组合的概念。
+
+在我们目前所使用的通用语言里，无法表达线性组合的概念。如果现在由我们来构建一个系统，这个系统能够把支持线性组合概念的所有这些种类都囊括进来，并且还能加入新的种类，比如矩阵也支持线性组合要加进来，怎样才能做到把矩阵加进来以后，矩阵能工作且不影响其它的种类？
+
+在构建这个系统的时候，我们要考虑两类问题，把知识摆进去：
+* 有多少种类可以支持线性组合的概念？
+* 它们是如何支持线性组合的概念的？
+
+可以看到，在线性组合中，一个是相加、一个是放大。有哪些种类可以支持线性组合的概念。这些种类在支持这些操作、计算的时候是如何相加、如何放大的。在系统中如何组织，把它们放到合适的地方，模块化、结构化，怎么把这些知识摆进去。
+
+## 2.2 Conventional Interface
+通用接口。
+
+* Generic Operations
+* Large-Scale Structure and Modularity
+* Object-Oriented Programming
+* Operations on Aggregates
+
+Generic Operations是泛型操作、泛型算子。
+
+黑盒抽象能够帮助我们去描述更复杂的过程、更复杂的数据，也能有一些抽象的手段，使得我们不仅是解决一个特定的问题，而是解决一类问题。那为什么要有“Conventional Interface”呢？因为光有抽象还不够，在我们构建大型系统的时候，我们需要对大型系统的结构化和模块化的组织策略方面会有些要求、技巧。一般来说会有两种方式：
+* Object-Oriented Programming：面向对象：把所要构建的大型系统看作是一个小社会，这个小社会是由很多小个体组成的，这些小个体之间是通过发送消息来进行交互的。
+* Operations on Aggregates：把系统看作一个聚合类或者聚合物，一般称为“流(Stream)”。把系统看作一个整体，不再关注单个状态的变化，关注从这个系统上流过的信息流。
+
+面向对象是用有局部变量的这样一些模拟对象去模拟现实世界中那些有局部状态的那些实际对象，并且用计算机中间随着时间的变化模拟现实世界中随着时间的变化。那些被模拟对象的状态发生了变化，是由计算机里面那些被模拟对象的局部变量的赋值来体现的。这是面向对象看待系统的行为。换个角度，从纯数学意义上来看这样一个事情。如果把一个x随着时间变化的行为看作是一个t的函数：
+
+![conventional interface x t](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/conventional_interface_x_t.jpg)
+
+如果现在关注的是每一时刻x的值，得到的结果是状态在发生变化，这就是面向对象看待系统的思路。如果不这么看，不关注每一时刻x的值，关注的是x在整个时间上的时间史，是没有发生变化的，因为整个x随着t的变化就是这个函数本身，这个函数本身没有发生变化。同样一个数学函数，从不同的角度看，关注单个点的行为是OO的建模思维，关注整个时间史、整个函数变化(没有发生变化)是Stream的建模思维。
+
+## 2.3 Eval & Apply
+![eval and apply](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/eval_and_apply.jpg)
+
+我们的最终目标是设计一个新的语言。为什么要设计一个新的语言？设计新语言的目的是为了突出系统中不同层次的侧面，强调系统中的一些细节，忽略或者省却掉系统中的另外一些细节，这些都是为了控制系统的复杂性。不能平等地对待每一个细节，这样会让系统无比复杂。我们说设计的语言更加贴合领域规则、更加和领域匹配，其实是因为领域会强调一方面的关系，而弱化掉一些通用语言提供的关系。
+
+这部分内容包括：
+1. 构建一个语言的技术、以及一个语言组成的关键要素。很重要，不仅构建语言的时候需要，在衡量、看待、评价一个语言的好坏的时候也需要。
+2. 编写一个嵌入在Erlang语言中的图形操作语言，或者叫画家语言。把领域关系找出来，降到实现语言(Erlang语言)的层次。
+3. 把语言层次往上提，提到领域所要表达的层次，构建一个人工智能中要用到的模式匹配和基于规则替换的语言。
+4. 做一个LISP程序的求值器。在LISP程序的求值器中，可以看到Eval和Apply两个函数过程的相互规约，不断地你中有我、我中有你的过程。
+5. Y Combinator(YC)。在Alonzo Church的λ演算体系中没有循环、没有递归，但这个体系的计算能力和图灵机的计算能力是等价的，也是图灵完备的。既然要图灵完备，就要能支持无限循环。所以，会讲一下在只有函数过程的λ演算体系里怎样去做无限循环。
+
+![y combinator](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/y_combinator.jpg)
+
+6. Meta-Linguistic Abstraction (元语言的抽象)
+* Interpretation：Apply-Eval
+LISP求值器。
+
+* Example – Logic Programming
+所有语言的构建技术和关键要素都是一样的，我们会去做一个逻辑语言出来，在这个逻辑语言中，关注的是Relation(关系)。
+
+* Register Machines
+揭开神秘的面纱，看一下那些小精灵们在计算机中间到底是如何工作的。寄存器该如何操作，寄存器的语言，设计一个LISP程序的显式控制的求值器。在这个过程中，对寄存器机器的设计做一个抽象。我们是硬件设计师，站在把计算过程给机器具体执行的角度，把寄存器的机器设计出来，对寄存器的机器做一个抽象，对软件写的LISP求值器进行显式控制。
+
+对一个问题的认识分为三个部分：
+1. 先在头脑中想，想清楚；
+2. 用程序精确地描述出来；
+3. 计算过程的执行。
+
+自己定义一个寄存器的语言，自己对寄存器的机器做一个抽象，把计算过程执行起来。这个过程也有点像Eval & Apply，我们的思维过程从我们的头脑到我们的程序表达出来，交给计算机去执行。计算机为什么是这样，机器为什么设计成这样，其实机器虽然是硬件，但它的设计思想也是来自于软件的抽象。
+
+计算机科学描述的是“How to”，终极大招是设计一个新的语言。希望新的语言能够提升到和领域相匹配的层次，使得我们能够声明性地描述领域知识。即便是一些“How to”的Knowledge，也可以用声明性的方式把它们描述出来。而且在理想的层次上，我们希望无论是高层还是底层都能够用声明性的语言描述，高层的声明性的语言描述会被解释成下一层的“How to”，下一层的“How to”也可以用声明性的知识描述，这个声明性的知识在下下一层又被解释成“How to”，这是我们追求的终极目标，希望从上到下都是声明性地描述“How to”，一切皆解释。
+
+# 3 A General Thinking to Learn a New Language
+了解语言的关键要素对于设计、学习、看待语言都很有帮助。语言的三个要素包括：
+* 原生的元素(Primitive Elements)
+与生俱来的、内置在语言中间的这些元素。它们的丰富性决定了你可以写简单“How to”的能力。
+* 组合的手段(Means of Combination)
+* 抽象的手段(Means of Abstraction)
+抽象的手段一定要足够好，好到可以跟语言融为一体，形成一个闭包，再去做更大的计算。可以客观地评判语言的好坏，例如：LISP语言不是说适合做某个特定的东西，而是说适合你打造出你想要的东西。
+
+下面来看一下，在Erlang语言中，这三个元素是如何对应的：
+
+![erlang language](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/erlang_language.jpg)
+
+# 4	Programming Exercises (SQRT)
+* Make a guess G
+* Improving the Guess by averaging G and X/G
+* Keep improving the Guess until it is Good Enough
+* Use 1 as an Initial Guess
+
+如果用这个方法求解平方根，最重要的一点是“收敛(Convergency)”。下面来稍微证明一下，这个方法肯定能求解出来，是能收敛的。
+
+在这个算法中，我们在不断地改进猜测值，猜测无非两种情况，猜测值比平方根值小或者猜测值比平方根值大，如果这两种情况下，在下一次改进的过程中都能更加靠近平方根值，就说明这个过程是收敛的。
+
+以下推导过程中，假设y是猜测值：
+
+![sqrt derivation 1](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/sqrt_derivation_1.jpg)
+
+![sqrt derivation 2](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/sqrt_derivation_2.jpg)
+
+## 4.1 Erlang Implementation
+### 4.1.1 Implementation 1
+
+
+
+
 
