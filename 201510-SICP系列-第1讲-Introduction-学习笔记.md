@@ -29,10 +29,18 @@
     - [4.2.2 Implementation 2](#422-implementation-2)
     - [4.2.3 Implementation 3](#423-implementation-3)
 - [5 Procedures & Processes: Substitution Model](#5-procedures--processes-substitution-model)
+  - [5.1 Substitution Rule - To Evaluate an Application](#51-substitution-rule---to-evaluate-an-application)
+  - [5.2 Substitution Rule - To Evaluate an IF Expression](#52-substitution-rule---to-evaluate-an-if-expression)
+- [6 Iteration & Recursion](#6-iteration--recursion)
+  - [6.1 Peano Arithmetic](#61-peano-arithmetic)
+  - [6.2 Iteration & Recursion](#62-iteration--recursion)
+    - [6.2.1 Bureaucracy](#621-bureaucracy)
+    - [6.2.2 How much stuff is under the table?](#622-how-much-stuff-is-under-the-table)
+  - [6.3 Fibonacci](#63-fibonacci)
 
 <!-- /TOC -->
 # 0 Preface
-这一讲的主要内容有：课程内容总览、控制软件复杂度的几项技术、如何学习一门新语言、替换模型和几个编程练习。
+这一讲的主要内容有：课程内容总览、控制软件复杂度的几项技术、如何学习一门新语言、替换模型、迭代与递归，并穿插了几个编程练习。
 
 ![SICP book cover](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/sicp_book_cover.jpg)
 
@@ -499,3 +507,131 @@ test() ->
 有了这样的黑盒抽象以后，实现立方根(Cuberoot)非常容易，只需要传入不同的改进函数即可，求函数不动点的过程完全不用动。
 
 # 5 Procedures & Processes: Substitution Model
+Process是在计算机中间机器的一个执行步骤。Procedure是我们写出来的、去控制小精灵帮助我们完成事情的函数过程。程序员的日常工作就是写出这些Procedure，去指导小精灵完成计算机中的Process。
+
+我怎么知道我写出来的Procedure，它的Process是什么样子呢？替换模型是帮助大家理解我们写出来的函数过程、它产生的计算过程是什么样子，建立一个直观的认识。
+
+替换模型是一个“Mechanic Model”(机器工作机制模型)，为什么这么说呢？千万不要以为在计算机中间机器工作起来就是这个样子。这个替换模型是非常有用的。替换模型看上去比较简单，其实它真正严格的数学定义是非常复杂的。
+
+在Erlang语言中间一共有几种表达式(Kinds of Expression)：
+* Number：数字
+* Symbol：符号
+* Fun(Args)：函数定义，放到以后课上再说
+* Apply：过程调用
+* Cond：条件表达式
+
+这个机制模型到最后真正在计算过程中间：
+* Number：把看到的1就当做是数值1
+* Symbol：在计算过程中再也看不见了，会被符号本身所代表的那些东西替代
+* Fun(Args)：函数定义，放到以后课上再说
+* Apply：函数调用过程，一会儿讲
+* Cond：条件表达式，一会儿讲
+
+## 5.1 Substitution Rule - To Evaluate an Application
+To evaluate an application
+* Evaluate the operator to get procedure (Step 1)
+* Evaluate the operands to get arguments (Step 2)
+* Apply the procedure to the arguments   (Step 3)
+  - Copy the body of the procedure       (Step 3.1)
+  - Substituting the argument supplied for the formal parameters of the procedure (Step 3.2)
+  - Evaluate the resulting new body      (Step 3.3)
+
+先来看一下函数调用的替换规则。
+
+我们要去求值一个函数的调用。首先，求值操作符，求值操作符是为了获取一个函数过程；接着再求值操作数，求值操作数是为了获取参数；然后把函数过程应用到这些参数上。
+
+如何将函数过程应用到参数上呢？首先把函数过程中间的函数体拷贝出来，然后把所有形参用传进函数的实参替换，这时就会得到一个新的函数体，对这个新的函数体进行一个求值。
+
+下面简单地来看一个例子，定义一个函数过程Sum of Square：
+
+![substitution model sum of square 1](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/substitution_model_sum_of_square_1.jpg)
+
+![substitution model sum of square 2](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/substitution_model_sum_of_square_2.jpg)
+
+在上面这个小例子中，应用序和正则序的差别在于：在正则序中，(1+2)算了两遍。
+
+绝大多数的语言会选择应用序，一方面是出于性能方面的考虑，另一方面是在正则序中，引入对象或状态的时候，先展开再归约的行为会使得逻辑控制比较复杂。
+
+但也不是说正则序就丝毫没有用处。正则序的好处是直到碰到原生操作符才会进行计算，这是一种受限形式的懒式计算。这种懒式计算在模拟无限的情况下非常有用。
+
+一般来说，一个应用如果能够产生合法值，不管是使用应用序还是正则序，产生的值是一致的。但对于非法值，虽然都用替换规则，但应用序和正则序产生的值可能不一致。
+
+如果感兴趣的话，可以看一下《SICP》P13 练习1.5。
+
+## 5.2 Substitution Rule - To Evaluate an IF Expression
+To evaluate an IF expression
+* Evaluate the predicate expression
+  - If it yields TRUE
+    - Evaluate the consequent expression
+  - Otherwise
+    - Evaluate the alternative expression
+
+刚才提到过，表达式除了Number、Symbol、Apply，还有一些条件语句。在Erlang语言中，条件语句有好几种，类似于Pattern Matching、When这些都是条件语句，还有真正的条件表达式if、case等。
+
+来看一下if的替换规则。首先求值谓词，如果发现谓词为真，求值consequent表达式，否则求值alternative表达式。
+
+需要注意的是，刚才用Pattern Matching去做其实是一个函数的调用，函数调用的语义跟真正的特殊表达式(if、case)的语义还是不一样的。在某些情况下，它们是可以等价的，但有些情况不是。不是所有时候都能拿函数调用去模拟if表达式和case表达式。如果函数调用能够完全模拟if表达式和case表达式，那为什么还要存在这种特殊的表达式呢？《SICP》P14 练习1.6。(按应用序看，方便理解)
+
+程序员想要成为Master，我应该对我写的程序在计算机中能够产生什么样的计算过程要能有一个直觉的认识。这是需要训练的。有一些简单的过程能够帮助我们去了解什么样的Procedure产生什么样的Process，虽然看起来很微不足道，但它们能够帮助我们去内化这种直觉知识，帮助我们成为大师。
+
+# 6 Iteration & Recursion
+## 6.1 Peano Arithmetic
+皮亚诺算法，只用递增和递减求解两个整数之和。
+
+Two ways to add whole numbers:
+```erlang
+add(0, Y) -> Y;
+add(X, Y) -> add('-1'(X), '+1'(Y)).
+
+add(0, Y) -> Y;
+add(X, Y) -> '+1'(add('-1'(X), Y)).
+```
+
+这两种写法基本上是一样的，差别在于'+1'出现的位置不一样。我们用替换模型来看一下这两个Procedure会产生什么样的Process。
+
+![substitution model peano](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/substitution_model_peano.jpg)
+
+从直观上看，能看到第一种写法的形状是笔直到底、第二种写法的形状是先展开再归约。下面从三个方面来比较一下这两种写法的不同。
+
+假想机器按照替换模型工作，这个机器需要多少空间和多少时间。对机器来说，需要多少时间就是执行多少计算步骤。从上面画的例子来说，高度就是时间的复杂度，宽度就是空间复杂度。
+
+第一种写法的时间复杂度是O(X)、空间复杂度是O(1)(无论X多大，都是一个常量)。第二种写法的时间复杂度是O(2X)、就是O(X)，空间复杂度是O(X)。第一种写法是“Line Iteration (线性迭代)”，第二种写法是“Line Recursion (线性递归)”。
+
+从语法角度来说，函数直接或间接调用自身叫做一个递归的计算过程，需要的空间是正比于输入参数的，而迭代的计算过程所需要的空间与输入参数无关、常量空间即可完成。
+
+## 6.2 Iteration & Recursion
+上面是先有一个直观的认识，下面再从另外一个方面来看一下。
+
+### 6.2.1 Bureaucracy
+![substitution model iteration](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/substitution_model_iteration.jpg)
+
+图中，GJS是Gerald Jay Sussman的缩写。
+
+迭代的计算过程。GJS想算一个3+4，写了一个纸条“3,4 GJS”交给下一个人，说：“你算完以后把这个值交给我”。这个人拿到纸条以后，分解一下：“只要知道2+5不就能知道3+4吗？”(Peano算法加法的两种写法之所以都能工作，是因为它们都在缩小问题的规模，不管’+1’出现在什么位置。)，他对问题是这么分解的。他写了一个纸条“2,5 GJS”交给下一个人，说：“把2+5算出来以后直接交给GJS、我不想再看到这个纸条了”。类似步骤一直往下，直到最后一个人，拿到的纸条是“0,7 GJS”，太简单了，就是7，算完以后就直接交给了GJS。
+
+![substitution model recursive](https://github.com/xiaoxianfaye/Learning/blob/master/SICP/Lecture_1/Images/substitution_model_recursive.jpg)
+
+递归的计算过程。GJS想算一个3+4，写了一个纸条“3,4 GJS”交给JOE，JOE说：“要算3+4，把问题规模缩小，我要知道2+4的话，在此基础上加1就可以知道结果了”，他就写了一个纸条“2,4 JOE”交给HARRY，说：“你把2+4算完，但是别忘了要把结果还给我，因为我拿到结果以后还要再加1，才能交给GJS”。类似步骤一直往下，直到最终结果回来。在每次回来的过程中，当拿到返回结果的时候，这个人都会在这个结果上加一个刚才被延迟计算的1，最后返回给GJS。
+
+仔细体会一下这两幅图的差别：在ITERATION图中，除了GJS有名字以外，其他人都没有名字的；每张纸条都是要交给GJS，一个人把纸条交给下一个人以后，纸条就可以不要了。在RECURSION图中，除了GJS有名字以外，参与的任何人也都有名字；每张纸条要交给的人都是不一样的，一个人把纸条交给下一个人以后，还得拿着，返回的值要加1。
+
+如果把计算过程看作一个时间史(时间跨度)的话，在递归计算过程中，有更多的人、更多的纸条同时参与进来，而且参与的时间跨度，特别是对第一个人来说，是从初始到终止；但迭代计算过程则是一个转瞬即逝的过程。
+
+这两幅图也被形象地称为官僚模型(bureaucracy)。这两幅图的差别，是为了让大家体会一下迭代计算过程和递归计算过程的差异。
+
+### 6.2.2 How much stuff is under the table?
+到底有多少东西不在明面上？
+
+还是迭代和递归这两个计算过程，如果在其中的某一步喊一声“Stop!”，再“Resume”的时候，思考一下这两个计算过程需要多少信息才能Resume起来？
+
+对迭代计算过程来说，它Resume所需要的信息就是函数参数变量；对递归计算过程来说，无法根据函数参数变量知道前面pending了多少个'+1'。
+
+对于一个用替换模型来工作的机器，在迭代计算过程中，所有的状态信息和控制信息全部都被显式地数据化了，并保存在过程参数信息中，所以很容易恢复。在递归计算过程中，除了这些参数以外，所有pending '+1'信息是由执行递归计算过程的机器帮你保存的，stop了以后，状态信息可能会丢失。
+
+## 6.3 Fibonacci
+斐波纳契数列: 0 1 1 2 3 5 8 13 21 …
+          N: 0 1 2 3 4 5 6 7  8  …
+
+给定一个序号N，求解出斐波纳契数值。
+
+
