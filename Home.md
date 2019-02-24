@@ -12,7 +12,7 @@ Welcome to the Faye's Learning World!
 ## 201510 Lecture 1 Introduction
 [201510 SICP系列 第1讲 课程介绍 学习笔记](https://github.com/xiaoxianfaye/Learning/wiki/201510-SICP%E7%B3%BB%E5%88%97-%E7%AC%AC1%E8%AE%B2-%E8%AF%BE%E7%A8%8B%E4%BB%8B%E7%BB%8D-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0)
 ## 201511 Lecture 2 High-Order Procedures, Compound Data and Picture Language
-[201511 SICP系列 第2讲 高阶过程、复合数据和元数据抽象 学习笔记](https://github.com/xiaoxianfaye/Learning/wiki/201511-SICP%E7%B3%BB%E5%88%97-%E7%AC%AC2%E8%AE%B2-%E9%AB%98%E9%98%B6%E8%BF%87%E7%A8%8B,-%E5%A4%8D%E5%90%88%E6%95%B0%E6%8D%AE%E5%92%8C%E5%85%83%E8%AF%AD%E8%A8%80%E6%8A%BD%E8%B1%A1-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0)
+[201511 SICP系列 第2讲 高阶过程、复合数据和元数据抽象 学习笔记](https://github.com/xiaoxianfaye/Learning/wiki/201511-SICP%E7%B3%BB%E5%88%97-%E7%AC%AC2%E8%AE%B2-%E9%AB%98%E9%98%B6%E8%BF%87%E7%A8%8B%E3%80%81%E5%A4%8D%E5%90%88%E6%95%B0%E6%8D%AE%E5%92%8C%E5%85%83%E8%AF%AD%E8%A8%80%E6%8A%BD%E8%B1%A1-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0)
 ## 201512 Lecture 3 Symbolic Differentiation and Generic Operators
 ## 201601 Lecture 4 Pattern-Matching and Rule-Based Substitution
 ## 201602 Lecture 5 Assignment, State, and Side-effects Computational Objects
