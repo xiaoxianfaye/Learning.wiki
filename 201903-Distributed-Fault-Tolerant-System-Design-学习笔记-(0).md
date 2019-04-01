@@ -1,4 +1,3 @@
-- [Distributed Fault Tolerant System Design](#distributed-fault-tolerant-system-design)
 - [0 Overview](#0-overview)
   - [0.1 Elements of Distributed System Design](#01-elements-of-distributed-system-design)
   - [0.2 A Tour of Erlang](#02-a-tour-of-erlang)
@@ -12,8 +11,6 @@
 - [4 Paxos](#4-paxos)
 - [5 分布式容错KV存储服务的设计与实现](#5-%E5%88%86%E5%B8%83%E5%BC%8F%E5%AE%B9%E9%94%99kv%E5%AD%98%E5%82%A8%E6%9C%8D%E5%8A%A1%E7%9A%84%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%AE%9E%E7%8E%B0)
 - [6 Summary](#6-summary)
-
-# Distributed Fault Tolerant System Design
 
 # 0 Overview
 本次课程的授课时间从2019年3月27日到2019年3月30日，共三天半。这次培训的主题是“分布式容错系统设计”，主要包括以下几部分内容：
