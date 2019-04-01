@@ -13,9 +13,9 @@
 
 单体系统很痛苦、很麻烦，但是如果没有适应分布式领域的话，你会发现拆完之后更痛苦。因为在分布式领域中系统出问题后带来的麻烦要远远高于单体系统。可能原来只是编译慢一点、部署升级麻烦一点，拆成微服务以后，变小了，每个都能独立升级、编译也快、部署也快，这是优点。但如果没有对分布式系统的认识，优点没得到，问题可能比单体应用加倍增多。
 
-![microservice_goodbye](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/microservice_goodbye.jpg))
+![microservice_goodbye](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/microservice_goodbye.jpg)
 
-详见[https://segment.com/blog/goodbye-microservices/](https://segment.com/blog/goodbye-microservices/)。
+详见 [https://segment.com/blog/goodbye-microservices/](https://segment.com/blog/goodbye-microservices/)。
 
 并不是说微服务好或者不好，微服务只是一种架构风格，而且是一个分布式系统。如果没有把一个分布式系统设计好的基础的话，贸然到微服务，是一件非常可怕的事情，按下葫芦浮起瓢。
 
