@@ -6,10 +6,10 @@ Welcome to the Faye's Learning World!
 * [201707 The Science of System Design (TLA Plus) 学习笔记 (1) Introduction to Course](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Introduction-to-Course)
 * [201707 The Science of System Design (TLA Plus) 学习笔记 (2) Introduction to TLA+](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(2)-Introduction-to-TLA-Plus)
 
-<br/>
-
 ## 201903 Distributed Fault Tolerant System Design
-* [201903 Distributed Fault Tolerant System Design 学习笔记 (0)](https://github.com/xiaoxianfaye/Learning/wiki/201903 Distributed-Fault-Tolerant-System-Design -%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(0))
+* [201903 Distributed Fault Tolerant System Design 学习笔记 (0)](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(0))
+
+<br/>
 
 # SICP Series
 ## 201510 Lecture 1 Introduction
