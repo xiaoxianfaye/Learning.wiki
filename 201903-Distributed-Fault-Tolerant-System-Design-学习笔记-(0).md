@@ -49,19 +49,19 @@
 
 # 1 Elements of Distributed System Design
 
-详见[201903 Distributed Fault Tolerant System Design 学习笔记 (1) Elements of Distributed System Design](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Elements-of-Distributed-System-Design)。
+详见 [201903 Distributed Fault Tolerant System Design 学习笔记 (1) Elements of Distributed System Design](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Elements-of-Distributed-System-Design)。
 
 # 2 A Tour of Erlang
-详见[201903 Distributed Fault Tolerant System Design 学习笔记 (2) A Tour of Erlang](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(2)-A-Tour-of-Erlang)。
+详见 [201903 Distributed Fault Tolerant System Design 学习笔记 (2) A Tour of Erlang](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(2)-A-Tour-of-Erlang)。
 
 # 3 Bully Algorithm
-详见[201903 Distributed Fault Tolerant System Design 学习笔记 (3) Bully Algorithm](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(3)-Bully-Algorithm)。
+详见 [201903 Distributed Fault Tolerant System Design 学习笔记 (3) Bully Algorithm](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(3)-Bully-Algorithm)。
 
 # 4 Paxos
-详见[201903 Distributed Fault Tolerant System Design 学习笔记 (4) Paxos](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(4)-Paxos)。
+详见 [201903 Distributed Fault Tolerant System Design 学习笔记 (4) Paxos](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(4)-Paxos)。
 
 # 5 分布式容错KV存储服务的设计与实现
-详见[201903 Distributed Fault Tolerant System Design 学习笔记 (5) 分布式容错KV存储服务的设计与实现](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(5)-???)。
+详见 [201903 Distributed Fault Tolerant System Design 学习笔记 (5) 分布式容错KV存储服务的设计与实现](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(5)-???)。
 
 # 6 Summary
 
