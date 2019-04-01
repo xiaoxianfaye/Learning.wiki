@@ -8,6 +8,9 @@ Welcome to the Faye's Learning World!
 
 <br/>
 
+## 201903 Distributed Fault Tolerant System Design
+* [201903 Distributed Fault Tolerant System Design 学习笔记 (0)](https://github.com/xiaoxianfaye/Learning/wiki/201903 Distributed-Fault-Tolerant-System-Design -%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(0))
+
 # SICP Series
 ## 201510 Lecture 1 Introduction
 [201510 SICP系列 第1讲 课程介绍 学习笔记](https://github.com/xiaoxianfaye/Learning/wiki/201510-SICP%E7%B3%BB%E5%88%97-%E7%AC%AC1%E8%AE%B2-%E8%AF%BE%E7%A8%8B%E4%BB%8B%E7%BB%8D-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0)
