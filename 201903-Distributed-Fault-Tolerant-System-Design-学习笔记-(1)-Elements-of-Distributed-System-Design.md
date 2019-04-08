@@ -558,8 +558,8 @@ Faye：从这里开始往下，这篇笔记对应的视频没有了，只能根�
 ## 2.4 分布式系统两种基本技术——分区和复制
 ![partitioned and replicated](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/partitioned_and_replicated.jpg)
 
-分区：扩展能力
-复制：可靠性
+* 分区：扩展能力
+* 复制：可靠性
 
 ### 2.4.1 分区(Partition)
 * 提升性能
@@ -619,11 +619,11 @@ Faye：从这里开始往下，这篇笔记对应的视频没有了，只能根�
 
 共识问题：N个节点，每个节点提一个值，通过一个方法，达成一致。注意，目标是达成一致。
 
-Safety：正确性属性。
-Liveness：最终能正常工作。
+* Safety：正确性属性。
+* Liveness：最终能正常工作。
 
-Termination满足Liveness属性。
-Integrity和Agreement满足Safety属性。
+* Termination满足Liveness属性。
+* Integrity和Agreement满足Safety属性。
 
 数据一致性、复制一致性。
 
@@ -648,9 +648,8 @@ Safety和Liveness不能兼得。要么结果没错但一直不结束，要么结
 FLP Impossibility提供了边界。
 
 Paxos为什么可以？
-Paxos也是共识问题。
-理论和工程的区别，理论上不可行，工程上可以规避。出问题的可能性很小，工程上可以接受。
-理论上，Paxos可能不会终结(放弃Liveness，保证Safety)，通过Random算法把概率降低，保证现实中可用。
+
+Paxos也是共识问题。理论和工程的区别，理论上不可行，工程上可以规避。出问题的可能性很小，工程上可以接受。理论上，Paxos可能不会终结(放弃Liveness，保证Safety)，通过Random算法把概率降低，保证现实中可用。
 
 Faye引用：Paxos算法的场景比FLP的系统模型还要松散，除了异步通信，Paxos允许消息丢失（通信不健壮），但Paxos却被认为是最牛的一致性算法，其作者Lamport也获得2014年的图灵奖，这又是为什么？其实仔细回忆Paxos论文会发现，Paxos中存在活锁，理论上的活锁会导致Paxos算法无法满足Termination属性，也就不算一个正确的一致性算法。Lamport在自己的论文中也提到“FLP结果表明，不存在完全满足一致性的异步算法..."，因此他建议通过Leader来代替Paxos中的Proposer，而Leader则通过随机或其他方式来选定（Paxos中假如随机过程会极大降低FLP发生的概率）。也就是说Paxos算法其实也不算理论上完全正确的，只是在工程实现中避免了一些理论上存在的问题。但这丝毫不影响Paxos的伟大性！
 
