@@ -665,9 +665,10 @@ Faye引用：Paxos算法的场景比FLP的系统模型还要松散，除了异�
 ## 2.7 CAP
 ![cap theorem](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/cap_theorem.jpg)
 
+详见 [https://en.wikipedia.org/wiki/CAP_theorem](https://en.wikipedia.org/wiki/CAP_theorem)。
+
 英文参考：
 
-* [https://en.wikipedia.org/wiki/CAP_theorem](https://en.wikipedia.org/wiki/CAP_theorem)
 * [https://en.wikipedia.org/wiki/Two-phase_commit_protocol](https://en.wikipedia.org/wiki/Two-phase_commit_protocol)
 * [https://en.wikipedia.org/wiki/Gossip_protocol](https://en.wikipedia.org/wiki/Gossip_protocol)
 
@@ -682,8 +683,6 @@ Faye引用：Paxos算法的场景比FLP的系统模型还要松散，除了异�
 
 ![cap 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/cap_2.jpg)
 
-假设节点不会Crash、链路会Crash。
-
 * 在CAP里，这里的一致性是指强一致。
 * 可用性：任何时候都可以读写。
 * Partition Tolerance：链路会Crash。
@@ -694,9 +693,9 @@ Faye引用：Paxos算法的场景比FLP的系统模型还要松散，除了异�
 * Paxos：认为会分区，牺牲一点可用性。
 * Gossip：放弃强一致。
 
-网络分区是一定存在的。大部分情况下，网络分区是必选项。
+假设节点不会Crash、链路会Crash。
 
-某些情况下网络分区的可靠性高于节点可靠性。
+网络分区是一定存在的。大部分情况下，网络分区是必选项。某些情况下网络分区的可靠性高于节点可靠性。
 
 一致性不是0和1的问题，而是一个谱线，要多少一致性，多少可用性。
 
@@ -721,9 +720,7 @@ Faye引用：在CAP原理中，分别说了C(Consistency 一致性)、A(Availabi
   * Causal
   * Eventually
 
-英文参考：
-
-* [https://en.wikipedia.org/wiki/Consistency_model](https://en.wikipedia.org/wiki/Consistency_model)
+详见 [https://en.wikipedia.org/wiki/Consistency_model](https://en.wikipedia.org/wiki/Consistency_model)。
 
 中文参考：
 
@@ -770,9 +767,7 @@ FLP、CAP提供了边界，在框架内做选择，要知道放弃了什么。
 
 ![vector clock](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/vector_clock.jpg)
 
-英文参考：
-
-* [https://en.wikipedia.org/wiki/Vector_clock](https://en.wikipedia.org/wiki/Vector_clock)
+详见 [https://en.wikipedia.org/wiki/Vector_clock](https://en.wikipedia.org/wiki/Vector_clock)。
 
 没有全局时间。不需要真实时间，只需要逻辑时间轴。建立因果关系，是部分序的。
 
@@ -786,9 +781,10 @@ FLP、CAP提供了边界，在框架内做选择，要知道放弃了什么。
 * Weak Accuracy
   * Some correct process is never suspected.
 
+详见 [https://en.wikipedia.org/wiki/Failure_detector](https://en.wikipedia.org/wiki/Failure_detector)。
+
 英文参考：
 
-* [https://en.wikipedia.org/wiki/Failure_detector](https://en.wikipedia.org/wiki/Failure_detector)
 * [https://wenku.baidu.com/view/98d4c6e810661ed9ac51f3dc.html](https://wenku.baidu.com/view/98d4c6e810661ed9ac51f3dc.html)
 
 告诉我们边界。
