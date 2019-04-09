@@ -37,6 +37,16 @@
   - [2.6 FLP Impossibility](#26-flp-impossibility)
   - [2.7 CAP](#27-cap)
   - [2.8 Consistency](#28-consistency)
+  - [2.9 Time and Order](#29-time-and-order)
+  - [2.10 Failure Detector](#210-failure-detector)
+  - [2.11 Replication](#211-replication)
+    - [2.11.1 Synchronous](#2111-synchronous)
+    - [2.11.2 Asynchronous](#2112-asynchronous)
+    - [2.11.3 Strong Consistency](#2113-strong-consistency)
+    - [2.11.4 Weak Consistency](#2114-weak-consistency)
+    - [2.11.5 Summary](#2115-summary)
+- [3 分布式系统设计要素](#3-%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1%E8%A6%81%E7%B4%A0)
+  - [3.1 重试策略和数据共享策略](#31-%E9%87%8D%E8%AF%95%E7%AD%96%E7%95%A5%E5%92%8C%E6%95%B0%E6%8D%AE%E5%85%B1%E4%BA%AB%E7%AD%96%E7%95%A5)
 
 # 1 为何要引入分布式系统
 ## 1.1 微服务
@@ -593,7 +603,7 @@ Faye：从这里开始往下，这篇笔记对应的视频没有了，只能根�
 
 ### 2.4.3 抽象的层次
 * 系统模型
-  * 一组关于环境和工具的假设，分布式系统构建与这些假设之上
+  * 一组关于环境和工具的假设，分布式系统构建于这些假设之上
     * 节点的能力和失效方式
     * 通信链路的工作和失效方式
     * 时间和顺序
@@ -622,15 +632,13 @@ Faye：从这里开始往下，这篇笔记对应的视频没有了，只能根�
 * Safety：正确性属性。
 * Liveness：最终能正常工作。
 
-* Termination满足Liveness属性。
-* Integrity和Agreement满足Safety属性。
+* Termination说明了Liveness属性。
+* Integrity和Agreement说明了Safety属性。
 
-数据一致性、复制一致性。
-
-分布式系统里所有需要协调的问题都是共识问题，所以是基石。
+数据一致性、复制一致性，分布式系统里所有需要协调的问题都是共识问题，所以是基石。
 
 ## 2.6 FLP Impossibility
-论文 [https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf](https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf)
+论文 [https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf](https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf)。
 
 ![flp impossibility paper](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/flp_impossibility_paper.jpg)
 
@@ -638,6 +646,7 @@ Faye：从这里开始往下，这篇笔记对应的视频没有了，只能根�
 
 * [https://blog.csdn.net/chen77716/article/details/27963079](https://blog.csdn.net/chen77716/article/details/27963079)
 * [http://loopjump.com/flp_proof_note/](http://loopjump.com/flp_proof_note/)
+* [https://blog.csdn.net/qq_25870633/article/details/82705703](https://blog.csdn.net/qq_25870633/article/details/82705703)
 
 Faye引用：在异步通信场景，即使只有一个进程失败，也没有任何算法能保证非失败进程达到一致性！因为同步通信中的一致性被证明是可以达到的，因此在之前一直有人尝试各种算法解决以异步环境的一致性问题，有个FLP的结果，这样的尝试终于有了答案。
 
@@ -651,7 +660,7 @@ Paxos为什么可以？
 
 Paxos也是共识问题。理论和工程的区别，理论上不可行，工程上可以规避。出问题的可能性很小，工程上可以接受。理论上，Paxos可能不会终结(放弃Liveness，保证Safety)，通过Random算法把概率降低，保证现实中可用。
 
-Faye引用：Paxos算法的场景比FLP的系统模型还要松散，除了异步通信，Paxos允许消息丢失（通信不健壮），但Paxos却被认为是最牛的一致性算法，其作者Lamport也获得2014年的图灵奖，这又是为什么？其实仔细回忆Paxos论文会发现，Paxos中存在活锁，理论上的活锁会导致Paxos算法无法满足Termination属性，也就不算一个正确的一致性算法。Lamport在自己的论文中也提到“FLP结果表明，不存在完全满足一致性的异步算法..."，因此他建议通过Leader来代替Paxos中的Proposer，而Leader则通过随机或其他方式来选定（Paxos中假如随机过程会极大降低FLP发生的概率）。也就是说Paxos算法其实也不算理论上完全正确的，只是在工程实现中避免了一些理论上存在的问题。但这丝毫不影响Paxos的伟大性！
+Faye引用：Paxos算法的场景比FLP的系统模型还要松散，除了异步通信，Paxos允许消息丢失(通信不健壮)，但Paxos却被认为是最牛的一致性算法，其作者Lamport也获得2014年的图灵奖，这又是为什么？其实仔细回忆Paxos论文会发现，Paxos中存在活锁，理论上的活锁会导致Paxos算法无法满足Termination属性，也就不算一个正确的一致性算法。Lamport在自己的论文中也提到“FLP结果表明，不存在完全满足一致性的异步算法...”，因此他建议通过Leader来代替Paxos中的Proposer，而Leader则通过随机或其他方式来选定(Paxos中假如随机过程会极大降低FLP发生的概率)。也就是说Paxos算法其实也不算理论上完全正确的，只是在工程实现中避免了一些理论上存在的问题。但这丝毫不影响Paxos的伟大性！
 
 ## 2.7 CAP
 ![cap theorem](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/cap_theorem.jpg)
@@ -675,15 +684,15 @@ Faye引用：Paxos算法的场景比FLP的系统模型还要松散，除了异�
 
 假设节点不会Crash、链路会Crash。
 
-在CAP里，这里的一致性是指强一致。
-可用性：任何时候都可以读写。
-Partition Tolerance：链路会Crash。
+* 在CAP里，这里的一致性是指强一致。
+* 可用性：任何时候都可以读写。
+* Partition Tolerance：链路会Crash。
 
 三选二，不能兼得。
 
-2PC：两阶段提交协议，假设不会分区。
-Paxos：认为会分区，牺牲一点可用性。
-Gossip：放弃强一致。
+* 2PC：两阶段提交协议，假设不会分区。
+* Paxos：认为会分区，牺牲一点可用性。
+* Gossip：放弃强一致。
 
 网络分区是一定存在的。大部分情况下，网络分区是必选项。
 
@@ -693,8 +702,7 @@ Gossip：放弃强一致。
 
 业务需要什么，一定要理解业务。
 
-Faye引用：CAP原理
-在CAP原理中，分别说了C(Consistency 一致性)、A(Availability 可用性)、P(Partition tolerance 分区容错性)。在分布式系统中很难做到三者兼顾，一般我们只能做到其中两者完善。
+Faye引用：在CAP原理中，分别说了C(Consistency 一致性)、A(Availability 可用性)、P(Partition tolerance 分区容错性)。在分布式系统中很难做到三者兼顾，一般我们只能做到其中两者完善。
 
 * C(Consistency 一致性)：任何操作都是原子性的，后面的时间发生都能看到前面时间的结果，又或者说，任一节点上所看到的事件都应该是一样。
 * A(Availability 可用性)：在有限的时间内，任何非宕机节点都能应答。
@@ -705,3 +713,139 @@ Faye引用：CAP原理
 由于当前的网络硬件肯定会出现延迟丢包等问题，所以分区容忍性是我们必须需要实现的。所以我们只能在一致性和可用性之间进行权衡。
 
 ## 2.8 Consistency
+* Strong consistency
+  * Linearizable
+  * Sequential
+* Weak consistency
+  * Client-Centric
+  * Causal
+  * Eventually
+
+英文参考：
+
+* [https://en.wikipedia.org/wiki/Consistency_model](https://en.wikipedia.org/wiki/Consistency_model)
+
+中文参考：
+
+* [https://blog.csdn.net/chao2016/article/details/81149674](https://blog.csdn.net/chao2016/article/details/81149674)
+* [http://www.blogjava.net/hello-yun/archive/2012/04/27/376744.html](http://www.blogjava.net/hello-yun/archive/2012/04/27/376744.html)
+
+* 强一致性
+  * 线性一致性：每个进程内部是有序的，且进程之间的排序要满足全局时钟，很难达成。
+  * 顺序一致性：效果跟线性一致性一致，但更容易达成。每个进程内部是有序的，进程之间顺序一样就行了。
+  * 所有的强一致都是顺序一致性。
+
+不是强一致，就是弱一致。
+
+* 弱一致性
+  * Client-Centric
+  * Causal：因果关系，B的发生是因为A导致的。A2导致A5，A2在A5之前就行了，其他顺序不关心。
+  * Eventually：最终一致性，比较含糊，最终是多久，最后以谁为准。
+
+根据业务做谱线。顺序要求越强，性能就越低，要根据业务做权衡。
+
+FLP、CAP提供了边界，在框架内做选择，要知道放弃了什么。
+
+## 2.9 Time and Order
+* Global Clock
+* Local Clock
+* No Clock
+
+顺序很重要。程序为什么对，修改状态的顺序是对的。为什么不对，顺序不对。并发为什么难？并发顺序多。
+
+单进程里，顺序是自然保证的，不用关心。分布式系统里，顺序是要考虑的，要保证顺序，就要做协调，需要成本。不要顺序，并发性高，但可能出错。
+
+时间是保证顺序的手段。
+
+* 定时器：关心时间的间隔，不关心具体时间。
+* 语义解释：几点几分几秒，系统Crash。
+
+单进程是全序的，还有偏序、部分有序。全序很难达成，且影响性能。部分序需要权衡，跟业务相关。
+
+![global clock](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/global_clock.jpg)
+
+![local clock](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/local_clock.jpg)
+
+假设需要精确算法，两个时钟都不能用，所以有下面的时钟。
+
+![vector clock](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/vector_clock.jpg)
+
+英文参考：
+
+* [https://en.wikipedia.org/wiki/Vector_clock](https://en.wikipedia.org/wiki/Vector_clock)
+
+没有全局时间。不需要真实时间，只需要逻辑时间轴。建立因果关系，是部分序的。
+
+## 2.10 Failure Detector
+* Strong Completeness
+  * Every crashed process is eventually suspected by every correct process.
+* Weak Completeness
+  * Every crashed process is eventually suspected by come correct process.
+* Strong Accuracy
+  * No correct process is suspected ever.
+* Weak Accuracy
+  * Some correct process is never suspected.
+
+英文参考：
+
+* [https://en.wikipedia.org/wiki/Failure_detector](https://en.wikipedia.org/wiki/Failure_detector)
+* [https://wenku.baidu.com/view/98d4c6e810661ed9ac51f3dc.html](https://wenku.baidu.com/view/98d4c6e810661ed9ac51f3dc.html)
+
+告诉我们边界。
+
+强完备性、弱完备性、强精确性、弱精确性。
+
+ZAB：Zookeeper Atomic Broadcast
+
+在检测错误的时候，假设是什么，如果能这样检测错误，能够达成什么样的结果。
+
+![problem solvability](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/problem_solvability.jpg)
+
+## 2.11 Replication
+复制有很多协议，关注模式：同步和异步。
+
+### 2.11.1 Synchronous
+![replication synchronous](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/replication_synchronous.jpg)
+
+同步：最强的可靠性、性能差。S1要等到S2和S3都复制完，通知S1后才能结束。
+
+### 2.11.2 Asynchronous
+![replication asynchronous](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/replication_asynchronous.jpg)
+
+异步：快，可靠性降低。S1发完就完了。
+
+### 2.11.3 Strong Consistency
+* 1n messages (asynchronous primary/backup)
+* 2n messages (synchronous primary/backup)
+* 4n messages (2-phase commit, Multi-Paxos)
+* 6n messages (3-phase commit, Paxos with repeated leader election)
+
+N台机器像一台机器一样。越往下一致性越强，消息量越大。
+
+2PC：先准备，都准备好了再写。如果事务协调性和节点同时死了，就有问题了。
+
+真正强一致的算法只有一个——Paxos。
+
+### 2.11.4 Weak Consistency
+* Eventual consistency with probabilistic guarantee
+  * Partial quorums
+* Eventual consitency with strong guarantee
+  * CRDTs (convergent and commutative replicated datatypes)
+  * CALM (consistency as logic monotonicity)
+
+概率性地保证最终一致性，交给客户来处理了。
+
+CRDTs：根据领域，关注数据类型操作，如果数据类型满足交换律、结合律和幂等，顺序就没关系了，那么定义这样的数据结构就可以了。增量至少满足交换律。集合的交和并满足交换律、集合律和幂等，这样可以放松顺序，性能就提高了。
+
+CALM：SQL语言里没有顺序，但表达力有限。SQL是一种计算模型。根据业务涉及一个专用的计算模型，不用考虑顺序。
+
+### 2.11.5 Summary
+![replication summary](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/replication_summary.jpg)
+
+* Quorum：Paxos、Raft
+* 左边异步、右边同步
+
+# 3 分布式系统设计要素
+一切都是权衡，要知道权衡的结果，这是学习的目的。
+
+## 3.1 重试策略和数据共享策略
