@@ -47,6 +47,17 @@
     - [2.11.5 Summary](#2115-summary)
 - [3 分布式系统设计要素](#3-%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1%E8%A6%81%E7%B4%A0)
   - [3.1 重试策略和数据共享策略](#31-%E9%87%8D%E8%AF%95%E7%AD%96%E7%95%A5%E5%92%8C%E6%95%B0%E6%8D%AE%E5%85%B1%E4%BA%AB%E7%AD%96%E7%95%A5)
+    - [3.1.1 期望的性质](#311-%E6%9C%9F%E6%9C%9B%E7%9A%84%E6%80%A7%E8%B4%A8)
+    - [3.1.2 消息投递语义(重试策略)](#312-%E6%B6%88%E6%81%AF%E6%8A%95%E9%80%92%E8%AF%AD%E4%B9%89%E9%87%8D%E8%AF%95%E7%AD%96%E7%95%A5)
+    - [3.1.3 数据共享选择(复制策略)](#313-%E6%95%B0%E6%8D%AE%E5%85%B1%E4%BA%AB%E9%80%89%E6%8B%A9%E5%A4%8D%E5%88%B6%E7%AD%96%E7%95%A5)
+    - [3.1.4 权衡(可用性)](#314-%E6%9D%83%E8%A1%A1%E5%8F%AF%E7%94%A8%E6%80%A7)
+  - [3.2 容量规划](#32-%E5%AE%B9%E9%87%8F%E8%A7%84%E5%88%92)
+    - [3.2.1 Amdahl's Law](#321-amdahls-law)
+    - [3.2.2 权衡(伸缩性)](#322-%E6%9D%83%E8%A1%A1%E4%BC%B8%E7%BC%A9%E6%80%A7)
+    - [3.2.3 各种测试](#323-%E5%90%84%E7%A7%8D%E6%B5%8B%E8%AF%95)
+    - [3.2.4 A Balanced System](#324-a-balanced-system)
+    - [3.2.5 过载控制](#325-%E8%BF%87%E8%BD%BD%E6%8E%A7%E5%88%B6)
+  - [3.3 Operability](#33-operability)
 
 # 1 为何要引入分布式系统
 ## 1.1 微服务
@@ -537,9 +548,9 @@ Faye：从这里开始往下，这篇笔记对应的视频没有了，只能根�
 
 错误的构建原语，语义是假象——CORBA、EJB等很难用(很好的抽象，但不好用)。
 
-详见 [https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing)。
-
 ![fallacies of distributed computing](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/fallacies_of_distributed_computing.jpg)
+
+详见 [https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing](https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing)。
 
 以上都是错误的假设。
 
@@ -623,9 +634,9 @@ Faye：从这里开始往下，这篇笔记对应的视频没有了，只能根�
 建模的目的是为了研究问题。
 
 ## 2.5 Consensus Problem
-详见 [https://en.wikipedia.org/wiki/Consensus_(computer_science)](https://en.wikipedia.org/wiki/Consensus_(computer_science))。
-
 ![consensus problem](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/consensus_problem.jpg)
+
+详见 [https://en.wikipedia.org/wiki/Consensus_(computer_science)](https://en.wikipedia.org/wiki/Consensus_(computer_science))。
 
 共识问题：N个节点，每个节点提一个值，通过一个方法，达成一致。注意，目标是达成一致。
 
@@ -775,7 +786,7 @@ FLP、CAP提供了边界，在框架内做选择，要知道放弃了什么。
 * Strong Completeness
   * Every crashed process is eventually suspected by every correct process.
 * Weak Completeness
-  * Every crashed process is eventually suspected by come correct process.
+  * Every crashed process is eventually suspected by some correct process.
 * Strong Accuracy
   * No correct process is suspected ever.
 * Weak Accuracy
@@ -808,7 +819,7 @@ ZAB：Zookeeper Atomic Broadcast
 ### 2.11.2 Asynchronous
 ![replication asynchronous](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/replication_asynchronous.jpg)
 
-异步：快，可靠性降低。S1发完就完了。
+异步：快，可靠性降低。S1发了就完了。
 
 ### 2.11.3 Strong Consistency
 * 1n messages (asynchronous primary/backup)
@@ -825,15 +836,15 @@ N台机器像一台机器一样。越往下一致性越强，消息量越大。
 ### 2.11.4 Weak Consistency
 * Eventual consistency with probabilistic guarantee
   * Partial quorums
-* Eventual consitency with strong guarantee
+* Eventual consistency with strong guarantee
   * CRDTs (convergent and commutative replicated datatypes)
   * CALM (consistency as logic monotonicity)
 
 概率性地保证最终一致性，交给客户来处理了。
 
-CRDTs：根据领域，关注数据类型操作，如果数据类型满足交换律、结合律和幂等，顺序就没关系了，那么定义这样的数据结构就可以了。增量至少满足交换律。集合的交和并满足交换律、集合律和幂等，这样可以放松顺序，性能就提高了。
+CRDTs：根据领域，关注数据类型操作，如果数据类型满足交换律、结合律和幂等，顺序就没关系了，那么定义这样的数据结构就可以了。增量至少满足交换律。集合的交和并满足交换律、结合律和幂等，这样可以放松顺序，性能就提高了。
 
-CALM：SQL语言里没有顺序，但表达力有限。SQL是一种计算模型。根据业务涉及一个专用的计算模型，不用考虑顺序。
+CALM：SQL语言里没有顺序，但表达力有限。SQL是一种计算模型。根据业务设计一个专用的计算模型，不用考虑顺序。
 
 ### 2.11.5 Summary
 ![replication summary](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/replication_summary.jpg)
@@ -845,3 +856,135 @@ CALM：SQL语言里没有顺序，但表达力有限。SQL是一种计算模型�
 一切都是权衡，要知道权衡的结果，这是学习的目的。
 
 ## 3.1 重试策略和数据共享策略
+![retry policy and data share policy](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/retry_policy_and_data_share_policy.jpg)
+
+### 3.1.1 期望的性质
+* 一致性
+* 可靠性
+* 伸缩性
+* 可用性
+
+选择的基础就是前面讲的东西。
+
+### 3.1.2 消息投递语义(重试策略)
+* At Most Once
+* At Least Once
+* Exactly Once
+
+Exactly Once很难满足，但“At Least Once + 幂等”效果上可以满足。
+
+中文参考：
+
+* [http://www.360doc.com/content/18/0828/19/57820247_781938021.shtml](http://www.360doc.com/content/18/0828/19/57820247_781938021.shtml)
+
+### 3.1.3 数据共享选择(复制策略)
+* Share Nothing
+* Share Everything
+* Share Something
+
+Share Nothing：复制一切
+
+提高可靠性。
+
+![data share 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/data_share_1.jpg)
+
+![data share 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/data_share_2.jpg)
+
+![data share 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/data_share_3.jpg)
+
+### 3.1.4 权衡(可用性)
+![trade off messsage and data availability](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/trade_off_messsage_and_data_availability.jpg)
+
+对业务进行分析后，选择跟业务目标匹配的方案。
+
+一个有用的系统一定是有状态的，只是状态在哪里。能力强的小团队把困难的做完。分布式存储系统难做(有状态、数据复制)。
+
+## 3.2 容量规划
+* 了解业务节点对资源的要求，优化成本
+* 确保系统符合设计负载
+* 发现、消除瓶颈、建立平衡的系统
+* 确保系统在部分节点故障时依然可以应对设定的负载
+
+### 3.2.1 Amdahl's Law
+![amdahl law](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/amdahl_law.jpg)
+
+详见 [https://en.wikipedia.org/wiki/Amdahl%27s_law](https://en.wikipedia.org/wiki/Amdahl%27s_law)。
+
+### 3.2.2 权衡(伸缩性)
+![trade off messsage and data scalability](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/trade_off_messsage_and_data_scalability.jpg)
+
+### 3.2.3 各种测试
+![tests](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/tests.jpg)
+
+* Soak测试：基于平台的系统可靠性
+* Stress测试：找瓶颈
+* Spike测试：可恢复性
+* Load测试：高负载
+
+### 3.2.4 A Balanced System
+![system with bottleneck](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/system_with_bottleneck.jpg)
+
+会有局部点占用过大。
+
+![system without bottleneck](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/system_without_bottleneck.jpg)
+
+一个平衡的系统，高负载的情况下，吞吐量基本不变，延迟会大。长时间过高的话，需要反压、流控。
+
+系统的伸缩性和能力是由系统中串行部分决定的。要找到系统的瓶颈，并行化。把不是系统固有的瓶颈，并行化，消除掉。
+
+系统内在顺序保留，其他瓶颈全部消掉，提升系统伸缩性。
+
+Faye：从这里开始往下，这篇笔记对应的视频又有了。
+
+### 3.2.5 过载控制
+![little law](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/little_law.jpg)
+
+详见 [https://en.wikipedia.org/wiki/Little%27s_law](https://en.wikipedia.org/wiki/Little%27s_law)。
+
+我知道水的流速、水在管子里面的时间，肯定可以知道管的长度。同理，如果系统是一个稳态系统，我知道请求的负载情况，也知道延时(请求在系统里停留的时间)，肯定可以知道队列的长度。如果希望延时大一点，就要队列长一点；希望延时小一点，就要队列短一点。稳定的系统，进出一样。平衡系统，通过调整队列，控制响应时间。
+
+做分布式系统设计的时候，微服务系统一样，队列是非常重要的概念，是first-class设计要素。队列无处不在，不在这儿，就在那儿，可能是个显式队列，也可能是个隐式队列，我们一定要把隐式队列显式化。把队列显式化才能容易看出瓶颈，改后容易看到效果。一般来说，瓶颈一定是反映在队列长度上，只是队列可能是隐式的。因此能够很快地对系统目前的负载情况、处理是否有效等做一个判断。
+
+来看一个例子。
+
+![overload control 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/overload_control_1.jpg)
+
+有个用户发请求，系统处理请求，有个Cache，调用服务API，可以认为访问数据库，Cache就是把数据库的数据做一个Cache备份。目前几乎所有系统都是Reactive系统(系统的行为是由外部刺激的)，上网、打开手机App，包括电信系统里的打电话，摘机、听到拨号音等，单纯的批处理系统很少，目前跟人交互的都是Reactive系统。一个用户请求来了，怎么处理呢？一般的设计方法是，有一个线程池，可以配置线程的多少，线程池接收用户请求，线程拿到用户请求以后，先查Cache有没有，有的话直接返回，没有的话，调用服务API查询数据然后返回。
+
+线程池多大合适？太大，浪费资源，太小，处理能力可能会降低整个系统的性能，好多CPU利用不了。假设每秒500个请求，服务API这部分响应时间是30毫秒(一个请求在系统里待30ms)，根据Little's Law，系统队列长度是多少？0.03 * 500 = 15。没有显式队列就有隐式队列，队列在什么地方呢？线程池里的15个线程。
+
+![overload control 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/overload_control_2.jpg)
+
+基于线程的队列是隐式的，你看不见，不好衡量和控制。要控制一个系统的行为，就希望把队列显式化，这样就能看到排队的15个线程，可以根据增加处理能力的要求让队列短一点，或者发现队列很长，系统已经过载了，响应时间开始恶化。可以看到，只要是Reactive系统，里面一定是有队列的，只是说你是显式地把它设计出来，还是你也不知道它在什么地方。一旦把队列显式化，就可以很容易地看系统是否平衡、哪个地方是瓶颈。在系统监控与运维里，包括系统健康性，相当一部分工作就是看队列，队列越来越长肯定有地方出问题了。
+
+假设队列很长，系统响应时间越来越慢，吞吐的性能依赖于第三方服务，怎么办呢？
+
+![overload control 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/overload_control_3.jpg)
+
+分区。分成两个队列，这样队列就短了。
+
+可以把队列显式化，看看系统瓶颈在什么地方，一般情况下，瓶颈一定反映在队列长度上。队列可能是隐式的，内存队列的内存暴涨，线程池线程全部吊住等，都是队列，可以通过分区的方式来处理。
+
+通过这样一个衡量，可以明确知道系统目前的负载情况如何，改完之后是否有效。队列长度和希望的性能之间有很强的关系。
+
+很简单的思维，但是做设计的时候，要把这些关键点都拿出来，显式化出来。微服务之间全是message queue，当然也可以REST调用，适用于不同的场合，根据业务选择。在系统的关键部件里，包括系统内部、边界和外部的队列都要兼顾。
+
+如果发现系统过载了，怎么办？伸缩性，提升能力，但提升能力是有代价的，成本很高。云服务可以任意伸缩其实是假的，到一定能力它也伸缩不了了。这时，要做过载控制：
+
+* 反压：在源头上控制。你给我请求，我给你回应之后，你才给我下一个请求，把异步变成同步。
+* 卸载：假设我控制不了别人发的东西，那只能丢包、扔掉，减轻负载。
+
+过载控制的触发需要有负载监控机制，监控队列长度的变化，告诉我负载情况。CPU是一种非常差劲的度量方式，CPU很高照样能处理得很好，CUP很低照样堵得一塌糊涂。
+
+## 3.3 Operability
+系统上线之后都要运维，DevOps，讲一些里面最重要的、可能没有深入思考过的内容。
+
+详见 [https://ferd.ca/operable-software.html](https://ferd.ca/operable-software.html)。
+
+![operability simple architecture](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_simple_architecture.jpg)
+
+系统架构如图，一个WEB SERVER访问数据库，没问题，可以理解。但如果要求运维这个系统，那这个图就太简单了，没什么用，或容易误解，对运维完全没有帮助。
+
+![operability architecture](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_architecture.jpg)
+
+希望看到这张图。
