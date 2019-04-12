@@ -911,7 +911,7 @@ Share Nothing：复制一切
 详见 [https://en.wikipedia.org/wiki/Amdahl%27s_law](https://en.wikipedia.org/wiki/Amdahl%27s_law)。
 
 ### 3.2.2 权衡(伸缩性)
-![trade off messsage and data scalability](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/trade_off_messsage_and_data_scalability.jpg)
+![trade off message and data scalability](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/trade_off_messsage_and_data_scalability.jpg)
 
 ### 3.2.3 各种测试
 ![tests](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/tests.jpg)
@@ -941,7 +941,7 @@ Faye：从这里开始往下，这篇笔记对应的视频又有了。
 
 详见 [https://en.wikipedia.org/wiki/Little%27s_law](https://en.wikipedia.org/wiki/Little%27s_law)。
 
-我知道水的流速、水在管子里面的时间，肯定可以知道管的长度。同理，如果系统是一个稳态系统，我知道请求的负载情况，也知道延时(请求在系统里停留的时间)，肯定可以知道队列的长度。如果希望延时大一点，就要队列长一点；希望延时小一点，就要队列短一点。稳定的系统，进出一样。平衡系统，通过调整队列，控制响应时间。
+我知道水的流速、水在管子里面的时间，肯定可以知道管的长度。同理，如果系统是一个稳态系统，我知道请求的负载情况，也知道延时(请求在系统里停留的时间)，肯定可以知道队列长度。如果希望延时大一点，就要队列长一点；希望延时小一点，就要队列短一点。稳定的系统，进出一样。平衡系统，通过调整队列，控制响应时间。
 
 做分布式系统设计的时候，微服务系统一样，队列是非常重要的概念，是first-class设计要素。队列无处不在，不在这儿，就在那儿，可能是个显式队列，也可能是个隐式队列，我们一定要把隐式队列显式化。把队列显式化才能容易看出瓶颈，改后容易看到效果。一般来说，瓶颈一定是反映在队列长度上，只是队列可能是隐式的。因此能够很快地对系统目前的负载情况、处理是否有效等做一个判断。
 
@@ -969,12 +969,12 @@ Faye：从这里开始往下，这篇笔记对应的视频又有了。
 
 很简单的思维，但是做设计的时候，要把这些关键点都拿出来，显式化出来。微服务之间全是message queue，当然也可以REST调用，适用于不同的场合，根据业务选择。在系统的关键部件里，包括系统内部、边界和外部的队列都要兼顾。
 
-如果发现系统过载了，怎么办？伸缩性，提升能力，但提升能力是有代价的，成本很高。云服务可以任意伸缩其实是假的，到一定能力它也伸缩不了了。这时，要做过载控制：
+如果发现系统过载了，怎么办？伸缩性，提升能力，但能力提升是有代价的，成本很高。云服务可以任意伸缩其实是假的，到一定能力它也伸缩不了了。这时，要做过载控制：
 
 * 反压：在源头上控制。你给我请求，我给你回应之后，你才给我下一个请求，把异步变成同步。
 * 卸载：假设我控制不了别人发的东西，那只能丢包、扔掉，减轻负载。
 
-过载控制的触发需要有负载监控机制，监控队列长度的变化，告诉我负载情况。CPU是一种非常差劲的度量方式，CPU很高照样能处理得很好，CUP很低照样堵得一塌糊涂。
+过载控制的触发需要有负载监控机制，监控队列长度的变化，告诉我负载情况。CPU是一种非常差劲的度量方式，CPU很高照样能处理得很好，CPU很低照样堵得一塌糊涂。
 
 ## 3.3 Operability
 系统上线之后都要运维，DevOps，讲一些里面最重要的、可能没有深入思考过的内容。
@@ -988,3 +988,28 @@ Faye：从这里开始往下，这篇笔记对应的视频又有了。
 ![operability architecture](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_architecture.jpg)
 
 希望看到这张图。
+
+很多模型，包括框图，一定要知道它干什么用。要运维一个系统，不能仅仅理解我自己编写的那一部分，要把它整个依赖的环境全部纳入范围内。因为出问题的时候，不见得是你编的程序出问题。我要知道网卡，网卡驱动的结构，里面有RING Buf，要中断告诉CPU，有协议栈，有POLL SET(文件描述符，Socket上事件的订阅和发布)，有TCP，同步QUEUE，ACCEPT QUEUE。然后画条线，上面都是内核空间，下面才是用户空间，才到我的系统里。
+
+上线系统，必须要看到这张图，才可能把系统运维好。可以说，系统上线之后，绝大部分问题都是系统性问题，用户量大了以后，要调优TCP协议栈，要把内核的驱动优化一下等。这些跟我自己的系统没关系，但我要知道问题的存在。对于运维来说，不能简单地只理解自己的系统，要看整个运行环境。
+
+![operability layer abstract](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_layer_abstract.jpg)
+
+如果用抽象层次来看的话，看到这张图。APP是我们自己编的，可能用到FRAMEWORK、LIBS、标准库(STDLIB)、编程语言(LANG)、硬件(HARDWARE)、DRIVERS。这些东西，每一层都给我提供了一种抽象。运维的目的是保证系统正常运行。如果系统出了问题，我知道问题是什么，怎么解决。如果系统目前没出问题，我最好能够根据目前的数据来判定系统是不是要出问题。而且这些行为是在各个层次上的，有应用的行为、操作系统的行为、Driver的行为、FRAMEWORK的行为等。我们的运维，希望在每一个不同的抽象层次上去理解系统的行为，而不是简单地一些指标。
+
+什么是行为？行为就是状态的变化。每一个层次的状态是不一样的。在驱动层次上看到的、每个包什么业务，我不关心，在APP上看到的是业务的状态。每个层次上都有自己的抽象层次，每个抽象层次上都提供这个层次上的粒度的状态和状态的变化。在高层看到的状态，步骤很大，在底层看到的状态，步骤很小。举个例子，用C语言编个程序，在C语言层面上看到的都是定义的结构、函数，但在汇编层面上没有结构的概念，再往底层完全是bit。同理，每个层次都提供这个层次的抽象，越往下走，语义层次越低，解决问题的能力越大，但花的时间越多，因为语义层次低。越往上走，语义层次越高，解决问题的施展空间越小，但是越限定，越好理解。所以，我们解决问题都是从上往下解决，不会上来就抓包，抓包肯定是最底层的，先看行为，是在解决不了了，再抓包看看。每个层次都要提供合适的工具，工具的目的是提供理解这个层次行为的手段。log是很重要的一种方式，log就是要把这个层次的行为展现出来，供别人理解，而不是随便加的。你有了这个层次的行为，有了自己的一些假设和属性的判断，看属性是否满足。TLA+是我们理解一个抽象模型行为的一个很重要的手段。学习TLA+对做设计的好处在于，它能够帮我们更清晰地建立每个层次系统的抽象行为，对运维也是一样。
+
+举个例子，看这幅地图：
+
+![operability map 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_map_1.jpg)
+
+什么是地图？我们有一个真实的世界，地图是一个模型。我们有一个真实的系统，我们脑子里有一个系统的概念，是个模型。地图各种各样，这幅地图够详细了，跟真实也有区别。同理，我们脑子里再详细地理解我们的系统，其实也是有区别的，只是个模型。那真实的地图有用吗？
+
+![operability map 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_map_2.jpg)
+
+这是旅游地图，有用吗？
+
+![operability map 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_map_3.jpg)
+
+这是地铁地图，有用吗？
+

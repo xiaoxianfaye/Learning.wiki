@@ -48,7 +48,6 @@
 根据授课内容，整理出本次课程的学习笔记。
 
 # 1 Elements of Distributed System Design
-
 详见 [201903 Distributed Fault Tolerant System Design 学习笔记 (1) Elements of Distributed System Design](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Elements-of-Distributed-System-Design)。
 
 # 2 A Tour of Erlang
