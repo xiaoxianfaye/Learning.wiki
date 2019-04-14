@@ -893,7 +893,7 @@ Share Nothing：复制一切
 ![data share 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/data_share_3.jpg)
 
 ### 3.1.4 权衡(可用性)
-![trade off messsage and data availability](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/trade_off_messsage_and_data_availability.jpg)
+![trade off message and data availability](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/trade_off_message_and_data_availability.jpg)
 
 对业务进行分析后，选择跟业务目标匹配的方案。
 
@@ -911,7 +911,7 @@ Share Nothing：复制一切
 详见 [https://en.wikipedia.org/wiki/Amdahl%27s_law](https://en.wikipedia.org/wiki/Amdahl%27s_law)。
 
 ### 3.2.2 权衡(伸缩性)
-![trade off message and data scalability](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/trade_off_messsage_and_data_scalability.jpg)
+![trade off message and data scalability](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/trade_off_message_and_data_scalability.jpg)
 
 ### 3.2.3 各种测试
 ![tests](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/tests.jpg)
@@ -995,9 +995,9 @@ Faye：从这里开始往下，这篇笔记对应的视频又有了。
 
 ![operability layer abstract](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_layer_abstract.jpg)
 
-如果用抽象层次来看的话，看到这张图。APP是我们自己编的，可能用到FRAMEWORK、LIBS、标准库(STDLIB)、编程语言(LANG)、硬件(HARDWARE)、DRIVERS。这些东西，每一层都给我提供了一种抽象。运维的目的是保证系统正常运行。如果系统出了问题，我知道问题是什么，怎么解决。如果系统目前没出问题，我最好能够根据目前的数据来判定系统是不是要出问题。而且这些行为是在各个层次上的，有应用的行为、操作系统的行为、Driver的行为、FRAMEWORK的行为等。我们的运维，希望在每一个不同的抽象层次上去理解系统的行为，而不是简单地一些指标。
+如果用抽象层次来看的话，看到这张图。APP是我们自己编的，可能用到FRAMEWORK、LIBS、标准库(STDLIB)、编程语言(LANG)、硬件(HARDWARE)、DRIVERS。这些东西，每一层都给我提供了一种抽象。运维的目的是保证系统正常运行。如果系统出了问题，我知道问题是什么，怎么解决。如果系统目前没出问题，我最好能够根据目前的数据来判定系统是不是要出问题。而且这些行为是在各个层次上的，有应用的行为、操作系统的行为、Driver的行为、FRAMEWORK的行为等。我们的运维，希望在每一个不同的抽象层次上去理解系统的行为，而不是简单的一些指标。
 
-什么是行为？行为就是状态的变化。每一个层次的状态是不一样的。在驱动层次上看到的、每个包什么业务，我不关心，在APP上看到的是业务的状态。每个层次上都有自己的抽象层次，每个抽象层次上都提供这个层次上的粒度的状态和状态的变化。在高层看到的状态，步骤很大，在底层看到的状态，步骤很小。举个例子，用C语言编个程序，在C语言层面上看到的都是定义的结构、函数，但在汇编层面上没有结构的概念，再往底层完全是bit。同理，每个层次都提供这个层次的抽象，越往下走，语义层次越低，解决问题的能力越大，但花的时间越多，因为语义层次低。越往上走，语义层次越高，解决问题的施展空间越小，但是越限定，越好理解。所以，我们解决问题都是从上往下解决，不会上来就抓包，抓包肯定是最底层的，先看行为，是在解决不了了，再抓包看看。每个层次都要提供合适的工具，工具的目的是提供理解这个层次行为的手段。log是很重要的一种方式，log就是要把这个层次的行为展现出来，供别人理解，而不是随便加的。你有了这个层次的行为，有了自己的一些假设和属性的判断，看属性是否满足。TLA+是我们理解一个抽象模型行为的一个很重要的手段。学习TLA+对做设计的好处在于，它能够帮我们更清晰地建立每个层次系统的抽象行为，对运维也是一样。
+什么是行为？行为就是状态的变化。每一个层次的状态是不一样的。在驱动层次上看到的、每个包什么业务，我不关心，在APP上看到的是业务的状态。每个层次上都有自己的抽象层次，每个抽象层次上都提供这个层次上的粒度的状态和状态的变化。在高层看到的状态，步骤很大，在底层看到的状态，步骤很小。举个例子，用C语言编个程序，在C语言层面上看到的都是定义的结构、函数，但在汇编层面上没有结构的概念，再往底层完全是bit。同理，每个层次都提供这个层次的抽象，越往下走，语义层次越低，解决问题的能力越大，但花的时间越多，因为语义层次低。越往上走，语义层次越高，解决问题的施展空间越小，但是越限定，越好理解。所以，我们解决问题都是从上往下解决，不会上来就抓包，抓包肯定是最底层的，先看行为，实在解决不了，再抓包看看。每个层次都要提供合适的工具，工具的目的是提供理解这个层次行为的手段。log是很重要的一种方式，log就是要把这个层次的行为展现出来，供别人理解，而不是随便加的。你有了这个层次的行为，有了自己的一些假设和属性的判断，看属性是否满足。TLA+是我们理解一个抽象模型行为的一个很重要的手段。学习TLA+对做设计的好处在于，它能够帮我们更清晰地建立每个层次系统的抽象行为，对运维也是一样。
 
 举个例子，看这幅地图：
 
