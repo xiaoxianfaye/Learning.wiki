@@ -1059,46 +1059,61 @@ Faye：从这里开始往下，这篇笔记对应的视频又有了。
 
 # 5 Papers
 1. **Fallacies of Distributed Computing**, Fallacies of Distributed Computing
+
 [https://pages.cs.wisc.edu/~zuyu/files/fallacies.pdf](https://pages.cs.wisc.edu/~zuyu/files/fallacies.pdf)
 
 2. **A Note on Distributed Computing**, Jim Waldo
+
 [https://www.cc.gatech.edu/classes/AY2010/cs4210_fall/papers/smli_tr-94-29.pdf](https://www.cc.gatech.edu/classes/AY2010/cs4210_fall/papers/smli_tr-94-29.pdf)
 
 3. **Making reliable distributed systems in the presence of software errors**, Joe Armstrong
+
 [http://erlang.org/download/armstrong_thesis_2003.pdf](http://erlang.org/download/armstrong_thesis_2003.pdf)
 
 4. **On Designing and Deploying Internet-Scale Services**, James Hamilton
+
 [https://mvdirona.com/jrh/TalksAndPapers/JamesRH_Lisa.pdf](https://mvdirona.com/jrh/TalksAndPapers/JamesRH_Lisa.pdf)
 
 5. **End-to-End Arguments in System Design**, J.H.Saltzer
+
 [http://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf](http://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf)
 
 6. **There is No Now Problems with simultaneity in distributed systems**, Justin Sheehy
+
 [https://queue.acm.org/detail.cfm?id=2745385](https://queue.acm.org/detail.cfm?id=2745385)
 
 7. **Convenience over Correctness**, Steve Vinoski
+
 [http://steve.vinoski.net/pdf/IEEE-Convenience_Over_Correctness.pdf](http://steve.vinoski.net/pdf/IEEE-Convenience_Over_Correctness.pdf)
 
 8. **Overload Control for Scaling WeChat Microservices**, Hao Zhou etc
+
 [https://www.cs.columbia.edu/~ruigu/papers/socc18-final100.pdf](https://www.cs.columbia.edu/~ruigu/papers/socc18-final100.pdf)
 
 9. **Data on the Outside versus Data on the Inside**, Pat Helland
+
 [http://cidrdb.org/cidr2005/papers/P12.pdf](http://cidrdb.org/cidr2005/papers/P12.pdf)
 
 10. **Life Beyond Distributed Transactions**, Pat Helland
+
 [https://queue.acm.org/detail.cfm?id=3025012](https://queue.acm.org/detail.cfm?id=3025012)
 
 11. **Building on Quicksand**, Pat Helland
+
 [http://www-db.cs.wisc.edu/cidr/cidr2009/Paper_133.pdf](http://www-db.cs.wisc.edu/cidr/cidr2009/Paper_133.pdf)
 
 12. **Immutability Changes Everything**, Pat Helland
+
 [http://cidrdb.org/cidr2015/Papers/CIDR15_Paper16.pdf](http://cidrdb.org/cidr2015/Papers/CIDR15_Paper16.pdf)
 
 13. **Highly Available Transactions: Virtues and Limitations**, Peter Bailis
+
 [http://www.bailis.org/papers/hat-vldb2014.pdf](http://www.bailis.org/papers/hat-vldb2014.pdf)
 
 14. **Sagas**, Hector Garcia-Molina and Kenneth Salem
+
 [https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf)
 
 15. **Distributed Systems for fun and profit**
+
 [http://book.mixu.net/distsys/index.html](http://book.mixu.net/distsys/index.html)
