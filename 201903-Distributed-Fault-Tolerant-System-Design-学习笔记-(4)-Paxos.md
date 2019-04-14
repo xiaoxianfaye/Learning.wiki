@@ -13,7 +13,7 @@
   - [2.5 Summary](#25-summary)
   - [2.6 Optimistic Concurrency Control](#26-optimistic-concurrency-control)
   - [2.7 Paxos](#27-paxos)
-    - [2.7.1 Maping](#271-maping)
+    - [2.7.1 Mapping](#271-mapping)
     - [2.7.2 Proposal ID](#272-proposal-id)
     - [2.7.3 Practices](#273-practices)
 - [2 Implementation](#2-implementation)
@@ -35,7 +35,7 @@
 ## 2.5 Summary
 ## 2.6 Optimistic Concurrency Control
 ## 2.7 Paxos
-### 2.7.1 Maping
+### 2.7.1 Mapping
 ### 2.7.2 Proposal ID
 ### 2.7.3 Practices
 
