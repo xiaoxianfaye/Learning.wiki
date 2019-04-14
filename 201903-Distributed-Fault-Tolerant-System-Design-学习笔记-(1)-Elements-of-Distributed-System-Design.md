@@ -58,6 +58,8 @@
     - [3.2.4 A Balanced System](#324-a-balanced-system)
     - [3.2.5 过载控制](#325-%E8%BF%87%E8%BD%BD%E6%8E%A7%E5%88%B6)
   - [3.3 Operability](#33-operability)
+- [4 Summary](#4-summary)
+- [5 Papers](#5-papers)
 
 # 1 为何要引入分布式系统
 ## 1.1 微服务
@@ -1013,3 +1015,90 @@ Faye：从这里开始往下，这篇笔记对应的视频又有了。
 
 这是地铁地图，有用吗？
 
+地图是否有用，要看目的。同理，模型一定要知道服务于谁。我们做DevOps也一样，一定要知道这些DevOps工具、提供的这些log给谁用，不同的人希望看到不同的东西。地图也一样，如果只是想旅游的话，地铁地图肯定是最好的，但这个地图跟真实差别也是最大的。第一幅地图跟真实最接近，但最没用，后两幅地图都跟真实差别很大，但最有用。模型一定要服务于你的目的，你要知道这个东西给谁用的，在TA的观念里，哪些行为的展现方式是TA所关心的，是对TA解决问题有用的，这很重要。我们开发系统和做运维一定要提供这样的东西，不能随便打个log就结束。
+
+![operability devops tools](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_devops_tools.jpg)
+
+一个系统上线之后，很多人关心这个系统。开发人员代码要入库，有人关心这部分数据，要做CI、CD、Pipeline，这个过程也会产生数据，有人关心度量数据，有人关心告警数据，每个人关心的都不一样。即使关心告警数据的人，可能目的地也不一样，有些可能是定位问题的，有些只是看一下系统的运转情况。系统上线之后，想让系统能够让不同的人解决不同的问题，DevOps工具一定是各种各样的。不同的人有不同的模型，模型是把系统里TA关注的那些点放大，不关注的点抛掉，可能跟真实不相干，但没问题，只要解决问题就行。这是一种很重要的思考问题的方式。
+
+![operability log](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_log.jpg)
+
+假设一个程序跑起来之后，它的行为看不见摸不着，出问题也不知道，怎么知道它的行为？打log。log本质上可以认为是给没有窗户的房子上加窗户。如图，我们的程序就是这样，到处都是窗户，因为看不见，加窗户看一看。可以认为，这就是我们目前程序的可视化，一个黑箱运行的程序到处都是窗户，大家不觉得难看是因为看不见，现在觉得难看是因为看得见了。那么，加多少窗户合适呢？
+
+![operability apple headquaters](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_apple_headquaters.jpg)
+
+透明的窗户，所有都是窗户，一切都可以打出来，这是一种方式。注意，一定要有抽象层次。抽象层次越低，数据量越大，但代价越高，因为海量数据查找有效信息很困难。而且每个抽象层次上都有自己专用的工具，不会把系统里的包全log出来，没意义，因为有抓包工具。一定要在每个抽象层次上打造相应的工具给别人用，哪些工具已经有了，就直接用，哪些工具没有，就要提供，把它们串连成工具链，然后提供相应的培训。
+
+既不能乱加，也不能全透明，一定要有抽象层次，在每个层次上提供一个工具，能够看到这个层次你希望看到的、跟语义相匹配的行为，提供工具让TA能看到因果关系，出现这样的行为导致什么问题，出现那样的行为导致什么问题。
+
+![operability operator view](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_operator_view.jpg)
+
+如何做一个可运维的软件：
+
+* 首先，不能光考虑系统本身。
+* 其次，要考虑各种抽象层次，在每个层次上要考虑谁来用，有没有已有工具，有就用，没有就自己打造。
+
+# 4 Summary
+* 数据分类 (Essential/Derived)
+* 隔离 (自治)
+* 异步消息 (协议与格式)
+* 重试策略 (At Least Once/At Most Once/Exactly Once)
+* 数据共享策略 (Nothing/Something/Everything)
+* 容量规划
+  * 容量测试、消除瓶颈，平衡、反压和负载管控
+* 集群蓝图
+  * 节点类型、资源要求、网路结构、API、节点比例关系
+* 运维
+  * 业务、系统健康性指标，业务质量指标，系统、业务行为log，告警
+* 自动化、智能化
+  * 理解指标和系统、业务情况的关系，建立自动化闭环
+
+系统思维是我们都在做的事情，例如微服务，如何去做系统思维？考虑数据、分类、分层。考虑崩溃，目的在于希望系统的一些普通部件崩溃不影响，系统还能活，以这种方式出发去分割系统。考虑协议，它们之间的语言，就像程序思维考虑函数调用、面向对象方法调用一样。考虑容错机制，重试策略、数据共享策略。通过容量规划、各种测试，找到瓶颈、节点比例，得到一个可伸缩的系统。前提是要通过对业务的理解，把业务里不必要的顺序化全去掉，顺序化多一点点，整个伸缩性就会大打折扣。可能换个角度理解业务，就不需要串行。在业务层面上一点点深入的探讨，得到的成果要远远大于采用新的技术、新的工具方法。回到业务层面是根本，包括重试策略和数据共享策略完全是跟业务需要有关系的。运维有很多指标，要考虑各种抽象层次。智能化，可以从运维数据里发现模式(Pattern)，Pattern基于Action，Action再反馈回来，再形成闭环。智能化运维，这是一个美好的愿望，作为一个这么高智能的人对大系统的运维尚且有很多困难，怎么可能把困难交给机器，不可能的，最多辅助一下。微信的运维没有什么智能化，包括负载控制、流控，也没有智能化，就用了一个很简单、很不智能的算法，但效果非常好。
+
+一起都基于了解分布式系统，有哪些基本问题，边界在什么地方，可以做哪些选择，哪些能，哪些不能，我想要什么，我可以放弃什么，我们做哪些补偿，这些是我们能设计一个好的系统要考虑的问题以及必须具备的基础知识。
+
+# 5 Papers
+1. **Fallacies of Distributed Computing**, Fallacies of Distributed Computing
+[https://pages.cs.wisc.edu/~zuyu/files/fallacies.pdf](https://pages.cs.wisc.edu/~zuyu/files/fallacies.pdf)
+
+2. **A Note on Distributed Computing**, Jim Waldo
+[https://www.cc.gatech.edu/classes/AY2010/cs4210_fall/papers/smli_tr-94-29.pdf](https://www.cc.gatech.edu/classes/AY2010/cs4210_fall/papers/smli_tr-94-29.pdf)
+
+3. **Making reliable distributed systems in the presence of software errors**, Joe Armstrong
+[http://erlang.org/download/armstrong_thesis_2003.pdf](http://erlang.org/download/armstrong_thesis_2003.pdf)
+
+4. **On Designing and Deploying Internet-Scale Services**, James Hamilton
+[https://mvdirona.com/jrh/TalksAndPapers/JamesRH_Lisa.pdf](https://mvdirona.com/jrh/TalksAndPapers/JamesRH_Lisa.pdf)
+
+5. **End-to-End Arguments in System Design**, J.H.Saltzer
+[http://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf](http://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf)
+
+6. **There is No Now Problems with simultaneity in distributed systems**, Justin Sheehy
+[https://queue.acm.org/detail.cfm?id=2745385](https://queue.acm.org/detail.cfm?id=2745385)
+
+7. **Convenience over Correctness**, Steve Vinoski
+[http://steve.vinoski.net/pdf/IEEE-Convenience_Over_Correctness.pdf](http://steve.vinoski.net/pdf/IEEE-Convenience_Over_Correctness.pdf)
+
+8. **Overload Control for Scaling WeChat Microservices**, Hao Zhou etc
+[https://www.cs.columbia.edu/~ruigu/papers/socc18-final100.pdf](https://www.cs.columbia.edu/~ruigu/papers/socc18-final100.pdf)
+
+9. **Data on the Outside versus Data on the Inside**, Pat Helland
+[http://cidrdb.org/cidr2005/papers/P12.pdf](http://cidrdb.org/cidr2005/papers/P12.pdf)
+
+10. **Life Beyond Distributed Transactions**, Pat Helland
+[https://queue.acm.org/detail.cfm?id=3025012](https://queue.acm.org/detail.cfm?id=3025012)
+
+11. **Building on Quicksand**, Pat Helland
+[http://www-db.cs.wisc.edu/cidr/cidr2009/Paper_133.pdf](http://www-db.cs.wisc.edu/cidr/cidr2009/Paper_133.pdf)
+
+12. **Immutability Changes Everything**, Pat Helland
+[http://cidrdb.org/cidr2015/Papers/CIDR15_Paper16.pdf](http://cidrdb.org/cidr2015/Papers/CIDR15_Paper16.pdf)
+
+13. **Highly Available Transactions: Virtues and Limitations**, Peter Bailis
+[http://www.bailis.org/papers/hat-vldb2014.pdf](http://www.bailis.org/papers/hat-vldb2014.pdf)
+
+14. **Sagas**, Hector Garcia-Molina and Kenneth Salem
+[https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf)
+
+15. **Distributed Systems for fun and profit**
+[http://book.mixu.net/distsys/index.html](http://book.mixu.net/distsys/index.html)
