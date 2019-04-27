@@ -9,8 +9,8 @@ Welcome to the Faye's Learning World!
 ## 201903 Distributed Fault Tolerant System Design
 * [201903 Distributed Fault Tolerant System Design 学习笔记 (0)](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(0))
 * [201903 Distributed Fault Tolerant System Design 学习笔记 (1) Elements of Distributed System Design](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Elements-of-Distributed-System-Design)
-
 * [201903 Distributed Fault Tolerant System Design 学习笔记 (2) A Tour of Erlang] (https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(2)-A-Tour-of-Erlang)
+* [201903 Distributed Fault Tolerant System Design 学习笔记 (3) Bully Algorithm](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(3)-Bully-Algorithm)
 
 <br/>
 
