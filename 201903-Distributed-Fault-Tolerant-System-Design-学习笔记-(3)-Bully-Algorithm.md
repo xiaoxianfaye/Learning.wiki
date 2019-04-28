@@ -163,8 +163,76 @@ test(N) ->
 ```
 
 * start(I, N)：start一个进程，I是第几号进程，N是总共几个进程。
-* send_to(ProcNos, Msg)：给一组进程发一个消息。
 * stop(I)：给某一个进程发stop消息。
-* proc_name(I)：返回进程名，才能注册。
-* init(I, N)：打印第几个进程启动起来了，接着注册自己的名字，目的在于别人可以给它发消息，不用传Pid了，然后进入idle状态。
-* idle(I, N)：在Idle状态收到start消息，可以认为进程重启了。
+* send_to(ProcNos, Msg)：给一组进程发一个消息。whereis是根据进程名找Pid，进程死了注册就没有了，如果找不到发消息会挂，从安全性考虑。
+* proc_name(I)：把进程号变成atom，才能注册。
+* init(I, N)：打印第几个进程启动起来了，接着注册自己的名字，注册名字的目的在于别人可以给它发消息，不用传Pid了，然后进入idle状态。
+
+现在开始是针对每一个进程：
+
+* idle(I, N)：一个进程在idle状态收到start消息，可以认为进程重启了。进程刚刚启动或者Crash之后重启，收到start消息。
+  * I =:= N：如果我是最大的，直接给除我之外的其他进程(0~N-1)发victory消息，把我的Pid带上，别人知道我是Leader。这是协议的一部分。然后进入working状态，就不用再选了。
+  * I < N：如果I小于N，证明我不是最大的，根据协议，给所有比我大的进程(I+1~N)发election消息，带上我的号和Pid。然后起一个定时器，等answer。send_after()第一个参数是等多长时间，第二个参数是消息发给谁，第三个参数是发什么消息。2秒钟以后给我发一个waiting_answers_timeout消息。然后进入election状态。election()的第三个参数是收到answer的计数。
+
+* election(I, N, Answers)：发送election消息以后进入election状态。
+  * waiting_answers_timeout：超时了，判断一下Answers等于0，证明没有一个人回answer，那我就是Leader，给除我之外的所有其他进程发victory消息。然后进入working状态。
+  * answer：如果有人给我回answer，我就啥也不干，等victory消息。如果victory消息等不到，就要重启发起，不然会死锁。如果没有重新发起的过程，死锁的情况经常会发生。假设0、1、2三个进程，2是Leader，2死了之后1当选，1已经给0回了answer，但还没有回victory的时候，1死了，0就只能永远等着了，所以这里需要保证Liveness。如果answer来了，我啥也不干，等victory消息，超时等不到就重新来，保证不会再这里死等。
+  * victory：收到victory结束，监控新Leader，选举结束进入working状态。
+  * election：如果有人给我发了election，号比我小，你就歇着吧，你肯定当不了Leader。
+
+* waiting(I, N, Leader)：
+  * victory：waiting状态就是等vicotry消息，等到了就monitor新Leader，然后进入working状态。
+  * waiting_victory_timeout：如果超时等不到victory消息，就重来，重新发起选举。等同于把进程杀了重启，因为进程也没什么数据。
+  * election：如果有人给我发了election，号比我小，回answer。
+  * answer：其他情况下不动，因为answer我已经收到过了，再收到answer不理就行了。
+
+* working(I, N, Leader)：
+  * election when I =:= N：working状态下收到election，发现我就是最大的，不用折腾，回一个answer选举就结束了。
+  * election when ProcNo < I：working状态下收到election，我不是最大，要回一个answer，因为它比我小，然后发起选举。
+  * victory：收到victory消息，发现Leader变化了，monitor新的Leader。
+  * 'DOWN'：如果Leader down了，重新选举。发start消息进入idle状态就是重新发起选举。
+  * stop：为了实验，杀死看看会不会生成新的Leader。
+  * _：其他消息不处理，可能是非选举协议的消息，working即可。
+
+* test(N)：起N个process，起来之后就可以做实验了。
+
+```
+1> c(bully).
+{ok,bully}
+2> bully:test(5).
+process 0 started
+process 1 started
+process 2 started
+process 3 started
+process 4 started
+process 5 started
+process 5 is leader
+ok
+3> bully:stop(5).
+process 5 stopped
+process 0 found leader down
+process 2 found leader down
+process 1 found leader down
+process 4 found leader down
+process 3 found leader down
+[stop]
+4> process 4 is leader
+4> bully:stop(4).
+process 4 stopped
+process 0 found leader down
+process 2 found leader down
+process 3 found leader down
+process 1 found leader down
+[stop]
+5> process 3 is leader
+5> bully:start(5, 5).
+process 5 started
+process 5 is leader
+start
+6>
+```
+
+* 起5个进程，跑完之后选举出一个Leader 5。
+* stop 5，选出新Leader 4。
+* stop 4，选出新Leader 3。
+* 重新启动5，5成为Leader。
