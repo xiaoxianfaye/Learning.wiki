@@ -1025,7 +1025,7 @@ Faye：从这里开始往下，这篇笔记对应的视频又有了。
 
 假设一个程序跑起来之后，它的行为看不见摸不着，出问题也不知道，怎么知道它的行为？打log。log本质上可以认为是给没有窗户的房子上加窗户。如图，我们的程序就是这样，到处都是窗户，因为看不见，加窗户看一看。可以认为，这就是我们目前程序的可视化，一个黑箱运行的程序到处都是窗户，大家不觉得难看是因为看不见，现在觉得难看是因为看得见了。那么，加多少窗户合适呢？
 
-![operability apple headquaters](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_apple_headquaters.jpg)
+![operability apple headquarters](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/operability_apple_headquarters.jpg)
 
 透明的窗户，所有都是窗户，一切都可以打出来，这是一种方式。注意，一定要有抽象层次。抽象层次越低，数据量越大，但代价越高，因为海量数据查找有效信息很困难。而且每个抽象层次上都有自己专用的工具，不会把系统里的包全log出来，没意义，因为有抓包工具。一定要在每个抽象层次上打造相应的工具给别人用，哪些工具已经有了，就直接用，哪些工具没有，就要提供，把它们串成工具链，然后提供相应的培训。
 
