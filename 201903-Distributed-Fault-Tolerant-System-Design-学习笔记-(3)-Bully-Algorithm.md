@@ -176,12 +176,12 @@ test(N) ->
 
 * election(I, N, Answers)：发送election消息以后进入election状态。
   * waiting_answers_timeout：超时了，判断一下Answers等于0，证明没有一个人回answer，那我就是Leader，给除我之外的所有其他进程发victory消息。然后进入working状态。
-  * answer：如果有人给我回answer，我就啥也不干，等victory消息。如果victory消息等不到，就要重启发起，不然会死锁。如果没有重新发起的过程，死锁的情况经常会发生。假设0、1、2三个进程，2是Leader，2死了之后1当选，1已经给0回了answer，但还没有回victory的时候，1死了，0就只能永远等着了，所以这里需要保证Liveness。如果answer来了，我啥也不干，等victory消息，超时等不到就重新来，保证不会再这里死等。
+  * answer：如果有人给我回answer，我就啥也不干，等victory消息。如果victory消息等不到，就要重新发起，不然会死锁。如果没有重新发起的过程，死锁的情况经常会发生。假设0、1、2三个进程，2是Leader，2死了之后1当选，1已经给0回了answer，但还没有回victory的时候，1死了，0就只能永远等着了，所以这里需要保证Liveness。如果answer来了，我啥也不干，等victory消息，超时等不到就重新来，保证不会在这里死等。
   * victory：收到victory结束，监控新Leader，选举结束进入working状态。
   * election：如果有人给我发了election，号比我小，你就歇着吧，你肯定当不了Leader。
 
-* waiting(I, N, Leader)：
-  * victory：waiting状态就是等vicotry消息，等到了就monitor新Leader，然后进入working状态。
+* waiting(I, N)：
+  * victory：waiting状态就是等victory消息，等到了就monitor新Leader，然后进入working状态。
   * waiting_victory_timeout：如果超时等不到victory消息，就重来，重新发起选举。等同于把进程杀了重启，因为进程也没什么数据。
   * election：如果有人给我发了election，号比我小，回answer。
   * answer：其他情况下不动，因为answer我已经收到过了，再收到answer不理就行了。
@@ -232,7 +232,7 @@ start
 6>
 ```
 
-* 起5个进程，跑完之后选举出一个Leader 5。
+* 起5个进程，跑完之后选出一个Leader 5。
 * stop 5，选出新Leader 4。
 * stop 4，选出新Leader 3。
 * 重新启动5，5成为Leader。
