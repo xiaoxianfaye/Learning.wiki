@@ -1,8 +1,9 @@
-- [1 Introduction](#1-introduction)
+- [1 Preface](#1-preface)
   - [1.1 Consensus Problem](#11-consensus-problem)
   - [1.2 The Part-Time Parliament](#12-the-part-time-parliament)
   - [1.3 Opinions on Paxos](#13-opinions-on-paxos)
-  - [1.4 一致性决策机制](#14-%E4%B8%80%E8%87%B4%E6%80%A7%E5%86%B3%E7%AD%96%E6%9C%BA%E5%88%B6)
+- [2 Paxos](#2-paxos)
+  - [2.1 一个简单的问题](#21-%E4%B8%80%E4%B8%AA%E7%AE%80%E5%8D%95%E7%9A%84%E9%97%AE%E9%A2%98)
     - [1.4.1 一致性决策机制](#141-%E4%B8%80%E8%87%B4%E6%80%A7%E5%86%B3%E7%AD%96%E6%9C%BA%E5%88%B6)
     - [1.4.2 容错的一致性决策机制](#142-%E5%AE%B9%E9%94%99%E7%9A%84%E4%B8%80%E8%87%B4%E6%80%A7%E5%86%B3%E7%AD%96%E6%9C%BA%E5%88%B6)
 - [2 Basic Paxos](#2-basic-paxos)
@@ -16,14 +17,114 @@
     - [2.7.1 Mapping](#271-mapping)
     - [2.7.2 Proposal ID](#272-proposal-id)
     - [2.7.3 Practices](#273-practices)
-- [2 Implementation](#2-implementation)
-- [3 Summary](#3-summary)
+- [3 Implementation](#3-implementation)
+- [4 Summary](#4-summary)
 
-# 1 Introduction
+# 1 Preface
+只要去了解分布式系统，都要知道Paxos算法，算法本身的描述很简单。
+
+真正掌握一个东西，得要知道它为什么要这样做，这样就不用记住协议本身了，可能自己就能推导出来。
+
 ## 1.1 Consensus Problem
+![consensus problem 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/consensus_problem_2.jpg)
+
+详见 [https://en.wikipedia.org/wiki/Consensus_(computer_science)](https://en.wikipedia.org/wiki/Consensus_(computer_science))。
+
+共识问题是分布式领域一个非常根本的问题。一组自治并发的实体(进程、代理、节点、服务器、微服务等)之间对一个单个的数值达成一致。有些进程可能会失效、出故障。
+
+会不会出现一些虚假的信息呢？会不会说假话呢？这是另外一个假设，拜占庭问题。区块链也是一个共识问题，但它是拜占庭问题。
+
+一般的分布式领域里，节点要么故障Crash掉，死了重启就完了，这样一种假设，非拜占庭。
+
+因为节点、进程会故障，所以设计的协议算法一定要能容错。所有进程都不能死，可以的，但是适用性就窄了，要求高了，一旦出问题就不能用了，所以还是希望能够容错。
+
+每个进程都可以发起提议，希望是这个值，然后它们之间互相通信，最终达成都是一个值。
+
+分布式系统里所有问题都可以化为共识问题，它是一个非常基础的问题。
+
+Lamport就是因为他在分布式系统中的贡献(vector clock(lamport clock)、Paxos算法)获得图灵奖。这些都是云计算的基石。
+
+因为问题很基础很根本，所以Paxos算法很重要。
+
+算法本身有一些属性，Safety属性和Liveness属性。Liveness属性是指算法一定会结束。Safety属性是指没有Bug，结束时答案是正确的。最终肯定要结束并且达成一个一致的值。不能随便搞一个值，必须是这几个提议的进程的某一个值。
+
 ## 1.2 The Part-Time Parliament
+![the part time parliament](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/the_part_time_parliament.jpg)
+
+详见
+
+* [http://lamport.azurewebsites.net/pubs/lamport-paxos.pdf](http://lamport.azurewebsites.net/pubs/lamport-paxos.pdf)
+* [https://www.microsoft.com/en-us/research/uploads/prod/2016/12/The-Part-Time-Parliament.pdf](https://www.microsoft.com/en-us/research/uploads/prod/2016/12/The-Part-Time-Parliament.pdf)
+* [https://www.microsoft.com/en-us/research/publication/part-time-parliament/](https://www.microsoft.com/en-us/research/publication/part-time-parliament/)
+
+怎么能够更高级地去学习这个协议呢？当然要了解它的历史、一些有趣的事情，这样能够帮助我们理解，说起来也会比较有趣。
+
+这是一篇Lamport于1989年发表的论文。不是全时制议会，可能一会儿组建，一会儿拆了。这很像一个隐喻，一个集群，一会儿节点来了，一会儿节点没了。这篇论文是解决共识问题的。在一个分布式系统里，如果有节点会宕掉，那么共识问题到底有没有解，如果有解，它的条件是什么。Lamport是一个非常有趣的人，他讲了一个寓言故事。
+
+![the part time parliament 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/the_part_time_parliament_2.jpg)
+
+这个想法怎么来的呢？有一个实验室，叫SRC，大概是80年代的时候，他们想做一个文件的容错系统。实验室的人说我们这个系统很厉害，可以容忍任意数目的节点，只要是非拜占庭错误，都可以保持一致，只要超过半数的节点活过来，系统就可以继续工作。如果系统本身不出错的话，保持一致性很简单。Lamport就想你这个问题到底行还是不行，他考虑了一下，认为肯定不可能，然后还去证明，在证明的过程里发明了Paxos算法，然后写了一篇论文。
+
+![the part time parliament 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/the_part_time_parliament_3.jpg)
+
+他不喜欢呆板的论文写法，就写了一个寓言，杜撰了一个在希腊的小岛上有一个失落的文明，有一个议会，议员在选举，议员比较懒散，一会儿来一会儿不来，……。写完之后，他专门找了一个朋友，那位朋友是一个语言专家。小岛上的人原来都是用计算机科学家的名字起名，这个语言专家就帮他翻译成了另外一种语言。他讲的是算法，但别人对算法无感，就记得他讲的故事了。
+
+![the part time parliament 4](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/the_part_time_parliament_4.jpg)
+
+这个算法本身是一个比较难的问题，别说一般的听众了，他把论文发给了业界几位分布式领域的顶级学者，这些人看完之后没反应，过了几个月他又给他们发邮件问了一个问题，你们能不能实现一个分布式数据库能够容忍任意数目节点的失效而且不丧失一致性，而且当超过半数的进程节点恢复之后，系统还能正常工作，没有数据丢失。邮件发完之后也没什么回应。没有任何人发现论文和问题之前的关联。可以看到，他的论文故事性有多强。
+
+![the part time parliament 5](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/the_part_time_parliament_5.jpg)
+
+在1989年论文写完之后，审稿人说你这个文章写得很有趣，但不知道你想说什么，你能不能把寓言都去掉。Lamport没管。1989年论文就提交了，但是没有通过。过了近10年，另外一帮SRC的人开发另外一个分布式系统，要解决同样的问题，跟别人聊天，别人说私下里听Lamport说过他有一篇论文可以解决这个问题，这帮人一看这个就是我们要解决的问题。他们是带着问题的，所以一看寓言就知道这是我的事。如果没有问题，看了也不知道在说什么。这是很重要的一点。他们就把它拿来用，很好。这帮人又去跟别人说这件事，别人重新把论文拿出来看，才看懂论文说的是什么。1989年写的论文，十年之后才发表。
+
 ## 1.3 Opinions on Paxos
-## 1.4 一致性决策机制
+![opinions on paxos](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/opinions_on_paxos.jpg)
+
+业界对Paxos的认识。可以看到，虽然目前有很多共识协议、共识算法，真正正确的共识算法只有一个——Paxos。现实环境有很多不同的约束，是可以做裁剪的，因为大家都觉得这个算法太难懂了，很容易实现错误，这是事实。Paxos算法即使你理解了，要能实现一个完全正确的、工程里没有问题的，也是很难的。Raft协议其实就是一个改良版的Paxos，让大家更好理解，但做了不同的假设，这些假设理论上可能有些缺点，但在现实里是完全可用的，没有任何问题。在工程层面上，好理解比什么都重要。这个东西我能理解的话就知道哪个地方会出问题，这个问题我能不能接受，能不能去补偿。如果不好理解，对错我也不知道，我不理解还去用这个东西，这是最可怕的事情，何况它是整个分布式系统的基石。
+
+这个算法协议的地位是很高的。
+
+# 2 Paxos
+从问题出发，这些问题大家都碰到过，你是怎么解决问题的，能否进一步延伸一下，是否能导出同样的结论。
+
+## 2.1 一个简单的问题
+为了深入理解问题本身，先来看一个简单的问题。
+
+![consistency decision making mechanism](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/consistency_decision_making_mechanism.jpg)
+
+绿框可以认为是一致性决策机制，黑箱，不知道怎么实现的。三个蓝框可以认为是三个Process、或三个客户端。它们要同时写一个值，分别是X = 3、X = 5、X = 8，可以认为是并发的，X到底等于几呢？这里是一轮，一轮只解决一个一致性问题。先看单值，先把单值问题解决好了，就可以看多值。现在考虑一个值。
+
+假设只有一个进程来负责一致性决策机制的话，问题好解决，都发给我，我随便选一个就完了。三个并发进程给我一个进程发，我可以收到第一个就决策，后面两个扔掉就完了。举个例子，“X = 3”先发给我，就是3了，后面“X = 5”告诉你是3，“X = 8”也告诉你是3，那大家就都是3了。
+
+问题好解决，但这有什么问题呢？不容错。
+
+![consistency decision making mechanism 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/consistency_decision_making_mechanism_2.jpg)
+
+来说一下，一致性问题为什么是一个基础问题？
+
+多个计算机的数据一致性问题。
+
+一致性模型，线性一致性、顺序一致性等，一致性跟共识问题有什么区别和关联？
+
+共识是一个手段，一致性是目标，通过共识手段可以达成一致性目标。不同的一致性只是达到不同的目的。达到目的的手段有很多，但强一致里容错本质上只有一个，就是Paxos协议，通过共识协议达到这个目标。
+
+现在把问题稍微泛化一下。假设我能解决共识问题，那我是不是能够解决所有一致性问题呢？
+
+
+
+把计算机当成一个状态机，有自己的状态，输入，修改，产生新的状态。
+
+目前的计算机都是确定有限状态机。
+只要输入一样，初始状态一样，无论几台计算机，所有状态都一样。
+
+都是在做计算，计算的根就是状态，只要把状态机问题一致性解决了。
+
+Replicated Log
+
+指令日志中具体顺序不要紧，但节点间的指令日志要一致。
+——Sequential Consistency
+
+
 ### 1.4.1 一致性决策机制
 ### 1.4.2 容错的一致性决策机制
 
@@ -39,8 +140,8 @@
 ### 2.7.2 Proposal ID
 ### 2.7.3 Practices
 
-# 2 Implementation
+# 3 Implementation
 
-# 3 Summary
+# 4 Summary
 
 
