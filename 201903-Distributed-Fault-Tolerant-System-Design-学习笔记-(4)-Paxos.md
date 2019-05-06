@@ -4,9 +4,7 @@
   - [1.3 Opinions on Paxos](#13-opinions-on-paxos)
 - [2 Paxos](#2-paxos)
   - [2.1 一个简单的问题](#21-%E4%B8%80%E4%B8%AA%E7%AE%80%E5%8D%95%E7%9A%84%E9%97%AE%E9%A2%98)
-    - [1.4.1 一致性决策机制](#141-%E4%B8%80%E8%87%B4%E6%80%A7%E5%86%B3%E7%AD%96%E6%9C%BA%E5%88%B6)
-    - [1.4.2 容错的一致性决策机制](#142-%E5%AE%B9%E9%94%99%E7%9A%84%E4%B8%80%E8%87%B4%E6%80%A7%E5%86%B3%E7%AD%96%E6%9C%BA%E5%88%B6)
-- [2 Basic Paxos](#2-basic-paxos)
+  - [2.2 Basic Paxos](#22-basic-paxos)
   - [2.1 Roles](#21-roles)
   - [2.2 Assumptions](#22-assumptions)
   - [2.3 Safety and Liveness Properties](#23-safety-and-liveness-properties)
@@ -98,8 +96,6 @@ Lamport就是因为他在分布式系统中的贡献(vector clock(lamport clock)
 
 问题好解决，但这有什么问题呢？不容错。
 
-![consistency decision making mechanism 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/consistency_decision_making_mechanism_2.jpg)
-
 来说一下，一致性问题为什么是一个基础问题？
 
 多个计算机的数据一致性问题。
@@ -110,25 +106,25 @@ Lamport就是因为他在分布式系统中的贡献(vector clock(lamport clock)
 
 现在把问题稍微泛化一下。假设我能解决共识问题，那我是不是能够解决所有一致性问题呢？
 
+![consistency decision making mechanism 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/consistency_decision_making_mechanism_2.jpg)
+
+有多个节点、多个进程，希望它们的数据状态一样。那么数据状态是怎么产生的呢？肯定是计算机做计算。我们把问题再一般化一下，就把一个计算机当成一个状态机。状态机是什么？它有自己的状态，输入，然后产生一个新的状态，可能做一些修改。目前的计算机都是确定有限状态机(量子计算机可能是非确定的)，只要输入一样、初始状态一样，无论几台计算机，所有的状态完全都一模一样。这是我们讲的一致性更基础的问题。Lamport曾经写过一篇论文，以状态机为基础。因为只要把状态机的一致性问题解决了，所有问题就都解决了，因为所有计算机都是计算，不管是写数据库也好、选Leader也好、Atomic Broardcast也好，其实都是在做计算，计算的根就是状态机。所以只要所有的计算机的状态机的初始状态、代码一样，能让指令日志大家都能够完全一致的话，所有的结果都是一样的。
+
+这就是我们讲的更基础的问题。假设有3个节点，给3个节点发不同的指令，第1个发“X=X-100”，第2个发“X=X\*2”，第3个发“X=X+100”，3个节点的代码是一样的，只要每个机器上执行的顺序是一样的，结果肯定一样，不管想达到什么样的共识。Lamport论文里，叫“Replicated Log”，计算机当中的状态机，只要让Log一致了，肯定是一致的，所有问题都可以解决了。就像通用图灵机一样，不用关注特殊问题，只要关注一般化的问题就可以了。
+
+3个客户发了3条指令，3条指令顺序执行。假设第1台机器先执行“X=X-100”、再执行“X=X\*2”、再执行“X=X+100”，第2台机器先执行“X=X\*2”、再执行“X=X-100”、再执行“X=X+100”，第3台机器先执行“X=X+100”、再执行“X=X-100”、再执行“X=X\*2”，顺序不一样，结果肯定错了。通过共识协议，第1条指令都是“X=X\*2”，第2条指令都是“X=X+100”，第3条指令都是“X=X-100”，结果肯定一致了。或者反过来，第1条指令都是“X=X-100”，第2条指令都是“X=X+100”，第3条指令都是“X=X\*2”，结果也是一致的。顺序不要紧，结果要一致。并发问题，顺序本来就没法保证，只关心Order是否一致，而不关心具体什么Order。这就是前面讲的“Sequential Consistency”。单台机器上一定是有序的，多台机器上大家一致就行。
+
+所有的更改无非就是操作，操作就是状态机的变迁，日志一样，计算结果肯定是一致的。
+
+## 2.2 Basic Paxos
+![basic paxos terms](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/basic_paxos_terms.jpg)
+
+引入几个术语。
 
 
-把计算机当成一个状态机，有自己的状态，输入，修改，产生新的状态。
-
-目前的计算机都是确定有限状态机。
-只要输入一样，初始状态一样，无论几台计算机，所有状态都一样。
-
-都是在做计算，计算的根就是状态，只要把状态机问题一致性解决了。
-
-Replicated Log
-
-指令日志中具体顺序不要紧，但节点间的指令日志要一致。
-——Sequential Consistency
 
 
-### 1.4.1 一致性决策机制
-### 1.4.2 容错的一致性决策机制
 
-# 2 Basic Paxos
 ## 2.1 Roles
 ## 2.2 Assumptions
 ## 2.3 Safety and Liveness Properties
