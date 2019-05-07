@@ -4,17 +4,16 @@
   - [1.3 Opinions on Paxos](#13-opinions-on-paxos)
 - [2 Paxos](#2-paxos)
   - [2.1 一个简单的问题](#21-%E4%B8%80%E4%B8%AA%E7%AE%80%E5%8D%95%E7%9A%84%E9%97%AE%E9%A2%98)
-  - [2.2 Basic Paxos](#22-basic-paxos)
-  - [2.1 Roles](#21-roles)
-  - [2.2 Assumptions](#22-assumptions)
-  - [2.3 Safety and Liveness Properties](#23-safety-and-liveness-properties)
-  - [2.4 How Many Acceptors?](#24-how-many-acceptors)
-  - [2.5 Summary](#25-summary)
-  - [2.6 Optimistic Concurrency Control](#26-optimistic-concurrency-control)
-  - [2.7 Paxos](#27-paxos)
-    - [2.7.1 Mapping](#271-mapping)
-    - [2.7.2 Proposal ID](#272-proposal-id)
-    - [2.7.3 Practices](#273-practices)
+  - [2.2 Basic Paxos Roles](#22-basic-paxos-roles)
+  - [2.3 Assumptions](#23-assumptions)
+  - [2.4 Safety and Liveness Properties](#24-safety-and-liveness-properties)
+  - [2.5 How Many Acceptors?](#25-how-many-acceptors)
+  - [2.6 Summary](#26-summary)
+  - [2.7 Optimistic Concurrency Control](#27-optimistic-concurrency-control)
+  - [2.8 Paxos](#28-paxos)
+    - [2.8.1 Mapping](#281-mapping)
+    - [2.8.2 Proposal ID](#282-proposal-id)
+    - [2.8.3 Practices](#283-practices)
 - [3 Implementation](#3-implementation)
 - [4 Summary](#4-summary)
 
@@ -85,6 +84,8 @@ Lamport就是因为他在分布式系统中的贡献(vector clock(lamport clock)
 # 2 Paxos
 从问题出发，这些问题大家都碰到过，你是怎么解决问题的，能否进一步延伸一下，是否能导出同样的结论。
 
+详见 [https://en.wikipedia.org/wiki/Paxos_(computer_science)](https://en.wikipedia.org/wiki/Paxos_(computer_science))。
+
 ## 2.1 一个简单的问题
 为了深入理解问题本身，先来看一个简单的问题。
 
@@ -116,25 +117,55 @@ Lamport就是因为他在分布式系统中的贡献(vector clock(lamport clock)
 
 所有的更改无非就是操作，操作就是状态机的变迁，日志一样，计算结果肯定是一致的。
 
-## 2.2 Basic Paxos
-![basic paxos terms](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/basic_paxos_terms.jpg)
+## 2.2 Basic Paxos Roles
+![basic paxos roles](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/basic_paxos_roles.jpg)
 
-引入几个术语。
+为了更好地说明“几个进程达成一致”这个问题，我们把角色明确一下。
+
+* Client：发起请求。
+* Proposer：提议者。
+* Acceptor：做决策。
+* Learner：结果通知给Learner。
+
+都是不同的角色，上图红方框里的角色可以是一个进程，当然也可以是不同的进程，不影响正确性。可以让Proposer、Acceptor和Learner是不同的进程，也可以让它们是一个进程，可任意组合。
+
+Client把提议交给Proposer，Proposer可以认为是一个客户代理，把提议交给一组Acceptor，一组Acceptor达成一致后，把结果通知Learner。
+
+椭圆框表示Proposer、平行四边形框表示Acceptor。
+
+Proposer是多个，Proposer和Client是对应的，并发地请求，在这次请求里达成一个结果，再请求达成第二个结果，……。
+
+![consistency decision making mechanism 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/consistency_decision_making_mechanism_2.jpg)
+
+上图中3个进程，第1次先定一个，第2次再定一个，第3次再定一个。有3个Paxos实例，每个实例解决一次，每个Paxos对应日志中的一个序号。
+
+一次Paxos得到一个值。可以认为指令都是有编号的，0、1、2、……，第1次只对0号位置的值达成一致，再对1号位置的值达成一致,再对2号位置的值达成一致。上图中，要通过3轮Paxos协议得到第0、1和2位置的值。
+
+对于指令日志中的0号位置，第1个Client告诉2、3说0号位置应该是“X=X-100”，第2个Client告诉1、3说0号位置应该是“X=X\*2”，第3个Client告诉1、2说0号位置应该是“X=X+100”，那0号位置到底应该是什么呢？通过Paxos协议定下来0号位置都是“X=X-100”。再来一轮，定下1号位置都是“X=X\*2”。再来一轮，定下2号位置都是“X=X-100”。
+
+在不同的节点之间对某个值达成一致。这是一种技术，可以用它来做数据一致性，比如主备，我们的主备只有主能写、备不能写，问题就简单多了。
+
+现在的场景是3个节点都可以写。第1个节点收到消息要做“X=X-100”，第2个节点收到消息要做“X=X\*2”，第3个节点收到消息要做“X=X+100”。X初值大家都一样，最终3个指令都要执行，每个节点上都有指令日志，希望3个指令日志一模一样，应该怎么解决呢？就是这样一个问题，这个问题更具一般性。所有其他问题都是它的特例或者简化。
+
+3台机器，每台机器都可以接受请求，每台机器都有Log。一台机器收到请求以后，会把请求同步到另外两台机器上。第1台机器收到“X=X-100”的请求，它会把这个请求同步到另外2台机器上去。第2台机器收到“X=X\*2”的请求，它会把这个请求同步到另外2台机器上去。第3台机器收到“X=X+100”的请求，它会把这个请求同步到另外2台机器上去。最终每台机器上都有3条Log，问题在于这3台机器上的3条Log怎么才能达成一致。
+
+一致性决策机制可以任意实现，结果是希望大家的Log一致，3条Log的具体顺序不重要，但3台机器的3条Log顺序要一致。
+
+## 2.3 Assumptions
+![paxos assumptions](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/paxos_assumptions.jpg)
 
 
+## 2.4 Safety and Liveness Properties
+![paxos safety and liveness properties](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/paxos_safety_and_liveness_properties.jpg)
 
 
-
-## 2.1 Roles
-## 2.2 Assumptions
-## 2.3 Safety and Liveness Properties
-## 2.4 How Many Acceptors?
-## 2.5 Summary
-## 2.6 Optimistic Concurrency Control
-## 2.7 Paxos
-### 2.7.1 Mapping
-### 2.7.2 Proposal ID
-### 2.7.3 Practices
+## 2.5 How Many Acceptors?
+## 2.6 Summary
+## 2.7 Optimistic Concurrency Control
+## 2.8 Paxos
+### 2.8.1 Mapping
+### 2.8.2 Proposal ID
+### 2.8.3 Practices
 
 # 3 Implementation
 
