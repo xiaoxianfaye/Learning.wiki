@@ -3,11 +3,12 @@
   - [1.2 The Part-Time Parliament](#12-the-part-time-parliament)
   - [1.3 Opinions on Paxos](#13-opinions-on-paxos)
 - [2 Paxos](#2-paxos)
-  - [2.1 一个简单的问题](#21-%E4%B8%80%E4%B8%AA%E7%AE%80%E5%8D%95%E7%9A%84%E9%97%AE%E9%A2%98)
-  - [2.2 Basic Paxos Roles](#22-basic-paxos-roles)
+  - [2.1 A Simple Problem](#21-a-simple-problem)
+  - [2.2 Roles](#22-roles)
   - [2.3 Assumptions](#23-assumptions)
   - [2.4 Safety and Liveness Properties](#24-safety-and-liveness-properties)
-  - [2.5 How Many Acceptors?](#25-how-many-acceptors)
+  - [2.5 Protocol](#25-protocol)
+    - [2.5.1 How Many Acceptors?](#251-how-many-acceptors)
   - [2.6 Summary](#26-summary)
   - [2.7 Optimistic Concurrency Control](#27-optimistic-concurrency-control)
   - [2.8 Paxos](#28-paxos)
@@ -86,7 +87,7 @@ Lamport就是因为他在分布式系统中的贡献(vector clock(lamport clock)
 
 详见 [https://en.wikipedia.org/wiki/Paxos_(computer_science)](https://en.wikipedia.org/wiki/Paxos_(computer_science))。
 
-## 2.1 一个简单的问题
+## 2.1 A Simple Problem
 为了深入理解问题本身，先来看一个简单的问题。
 
 ![consistency decision making mechanism](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/consistency_decision_making_mechanism.jpg)
@@ -117,7 +118,7 @@ Lamport就是因为他在分布式系统中的贡献(vector clock(lamport clock)
 
 所有的更改无非就是操作，操作就是状态机的变迁，日志一样，计算结果肯定是一致的。
 
-## 2.2 Basic Paxos Roles
+## 2.2 Roles
 ![basic paxos roles](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/basic_paxos_roles.jpg)
 
 为了更好地说明“几个进程达成一致”这个问题，我们把角色明确一下。
@@ -154,18 +155,132 @@ Proposer是多个，Proposer和Client是对应的，并发地请求，在这次�
 ## 2.3 Assumptions
 ![paxos assumptions](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/paxos_assumptions.jpg)
 
+学习一个算法，一定要知道它的假设，否则算法没法用。
+
+Processor，可以认为是Process：
+
+* 是异步的，没有同步时钟，每一步时间不确定。
+* 会失败，但失败是非拜占庭的，即不能篡改、要么死要么重启。
+* 有持久化存储，重启之后应该记住之前的序号和信息。如果没有持久化存储，这个协议是达不成的。
+* 不会做假，不会两个Processor商量一下做个假。
+
+Network：
+
+* 网络是互通的，任何一个Processor都可以给另外一个Processor发消息。
+* 消息是异步发送的，时延可以任意长。
+* 消息可能会丢、重排、乱序、重复。这才是现实。
+* 消息不能被篡改，所以要加校验，保证消息不会被篡改。
+
+这是一个很典型的现实问题，所以这个协议完全可以在现实里用。
 
 ## 2.4 Safety and Liveness Properties
 ![paxos safety and liveness properties](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/paxos_safety_and_liveness_properties.jpg)
 
+只能选一个值，而且是提议的值，而且一定有结果。
 
-## 2.5 How Many Acceptors?
+## 2.5 Protocol
+### 2.5.1 How Many Acceptors?
+![paxos protocol 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/paxos_protocol_1.jpg)
+
+有很多proposer，通过某种协议，提议一个值发给下面的框，由框中的acceptor来做决策，所有的acceptor达成一致了，就达成一致了。先来看看Acceptor数目的问题。
+
+![paxos protocol 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/paxos_protocol_2.jpg)
+
+当acceptor数目为1时，好办，有proposer发1， 有proposer发2，那这个acceptor说几就是几。说是3，告诉Learner，就结束了。但是不容错，acceptor一死就没法用了。
+
+所以acceptor数目一定要大于1。
+
+![paxos protocol 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/Distributed%20Fault%20Tolerant%20System%20Design/Images/paxos_protocol_3.jpg)
+
+假设有3个acceptor，第1个proposer给第1个acceptor提议“X=1”，第2个proposer给第3个acceptor提议“X=3”。假设第1个acceptor收到“X=1”了，第3个acceptor收到“X=3”了，这两个消息都到第2个acceptor了(第1个acceptor和第3个acceptor都会给第2个acceptor发消息)，第2个acceptor该怎么办呢，它的X是几呢，冲突了。
+
+
+
+数目 > 1 加锁
+
+数组：要么全1，要么全3
+
+3把锁
+
+两类锁，违反Safety属性，要么做不了，但做了错了不能忍受。
+
+不能借助全局锁。
+
+超过半数就有原子性。
+保证不会出错，不一定有结果。
+
+通过半数，把锁编程atomic锁。
+
+但是，锁了，设值，过程中acceptor挂了，怎么办？
+
+悲观锁、乐观锁
+
+把锁抢占了再说。
+
+超时：定时器、同步，违反假设。
+
+Paxos里不能有定时器。
+
+要加锁，锁必须是可抢占的。
+
+假设后来的锁比之前的锁优先级高，可以抢占。
+
+要加锁，可抢占锁，看是否Accepted过。
+
+acceptor内部是不并发的。
+
 ## 2.6 Summary
+
+奇数：单个独立的锁形成一个大锁。
+
+锁加到全部，就不容错了。
+
+锁怎么保证全局有序。
+
 ## 2.7 Optimistic Concurrency Control
+
+获得锁 -> 改数据 -> 释放锁
+
+先读数据和版本号 -> 改数据的时候，看一下数据有没有改掉，
+
+CAS：Compare and swap
+
+写冲突少的情况下，极大提升性能。
+
+把version当锁，锁是资源决定的、acceptor决定的。
+
+反过来想，proposer生成version，不同的proposer之间version是可以比较的，而且越来越大。
+
+要做一把可抢占的锁，新锁淘汰老锁。
+
+只要是我的锁，或者更新的锁，都能设置值。但值可能是你给我的(Accepted)。
+加锁时，如果成功了，Accepted的时候，会把值给我。
+
 ## 2.8 Paxos
+换一个名词
+
+在各种容易出错的情况下解决容错、原子性、收敛的问题。
+
 ### 2.8.1 Mapping
 ### 2.8.2 Proposal ID
+
+设计一个东西，要先考虑希望他具有什么样的性质，然后再看具体实现。
+
 ### 2.8.3 Practices
+
+两个Client，值分别是X和Y
+
+S1-5是服务器
+
+P是lock ok
+A是Acceptor消息
+
+假设集群的个数是知道的。
+
+Livelock
+不会错，但会出现Livelock。
+
+两篇论文：Lamport
 
 # 3 Implementation
 
