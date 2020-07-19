@@ -1,8 +1,8 @@
 Welcome to the Faye's Learning World!
 
 # Code Complete
-## 201306 Language, Interpreter and Function Composition (The Way to be a Master Programmer)
-
+## 201306 Language, Interpreter and Function Composition
+* [201306 Language, Interpreter and Function Composition 学习笔记](https://github.com/xiaoxianfaye/Learning/wiki/201306-Language,-Interpreter-and-Function-Composition-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0)
 ## 201707 The Science of of System Design (using TLA+, PlusCal and TLC)
 * [201707 The Science of System Design (TLA Plus) 学习笔记 (0)](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(0))
 * [201707 The Science of System Design (TLA Plus) 学习笔记 (1) Introduction to Course](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Introduction-to-Course)
