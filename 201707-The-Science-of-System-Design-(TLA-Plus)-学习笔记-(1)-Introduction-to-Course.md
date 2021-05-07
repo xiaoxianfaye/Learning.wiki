@@ -57,7 +57,7 @@
 ## 1.2 Leslie Lamport
 ![Leslie Lamport](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/leslie_lamport.jpg)
 
-![Leslie Lamport wikipedia](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/leslie_lamport_wiki.jpg)
+![Leslie Lamport wikipedia](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/leslie_lamport_wikipedia.jpg)
 
 这个课程的核心TLA+是Leslie Lamport发明的。Leslie Lamport目前是微软首席研究员，2013年获得图灵奖。云计算、云平台最核心的部分都是基于他的两篇论文，一篇是关于事件时间顺序，一篇是Paxos算法(容错、数据一致性)。Lamport是一位应用数学家，但他的研究领域则是在计算机科学领域。他有一个特点，不像其他学者，他的研究课题都来自于软件工业里的实际问题。一个实际的问题，经过他的思考，把问题的细节剥掉，把最本质的地方拿出来，来做研究。他自己也说，我并不是说对这个问题能给出多么好的解决方案，而是说我能识别出最好的问题。这得益于他的清晰思考，他一直把他的这种能力归结于自己能够长时间地深入地做清晰思考。这也是为什么他的文章即使过了四十年、五十年，完全不过时的原因。他能够剥掉问题纷繁的细节得到最本质的东西呈现出来。
 
