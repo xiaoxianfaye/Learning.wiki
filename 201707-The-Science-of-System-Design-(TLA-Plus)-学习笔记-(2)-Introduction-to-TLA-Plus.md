@@ -17,13 +17,28 @@
   - [2.2 TLA+ Syntax](#22-tla-syntax)
     - [2.2.1 ASCII Representation](#221-ascii-representation)
     - [2.2.2 CHOOSE](#222-choose)
+      - [2.2.2.1 Definition](#2221-definition)
+      - [2.2.2.2 Application](#2222-application)
     - [2.2.3 Integers](#223-integers)
     - [2.2.4 TLA+ Toolbox](#224-tla-toolbox)
       - [2.2.4.1 New Spec](#2241-new-spec)
       - [2.2.4.2 Typical Spec](#2242-typical-spec)
       - [2.2.4.3 TLC](#2243-tlc)
     - [2.2.5 Simple Operators](#225-simple-operators)
-    - [2.2.6 Higher-order Operators](#226-higher-order-operators)
+    - [2.2.6 Exercise 1](#226-exercise-1)
+    - [2.2.7 Higher-order Operators](#227-higher-order-operators)
+    - [2.2.8 IF/THEN/ELSE](#228-ifthenelse)
+    - [2.2.9 CASE](#229-case)
+    - [2.2.10 LET-IN](#2210-let-in)
+    - [2.2.11 Exercise 2](#2211-exercise-2)
+    - [2.2.12 Tuples](#2212-tuples)
+    - [2.2.13 Sequences](#2213-sequences)
+    - [2.2.14 Exercise 3](#2214-exercise-3)
+    - [2.2.15 Sets of Tuples](#2215-sets-of-tuples)
+    - [2.2.16 Structures/Records](#2216-structuresrecords)
+    - [2.2.17 Sets - Filtering](#2217-sets---filtering)
+    - [2.2.18 Sets - Mapping](#2218-sets---mapping)
+    - [2.2.19 Exercise 4](#2219-exercise-4)
 
 <!-- /TOC -->
 # 2 Introduction to TLA+
@@ -293,66 +308,57 @@ TLA+就是数学，不是编程语言，它就是数学概念。
 
 数学符号的ASCII表示法。
 
-
-
-
-
-== 是definition。
-\div 是整数除。
--> Function Set会用到。
+* == 是definition。
+* \div 是整数除。
+* -> Function Set会提到。
 
 ### 2.2.2 CHOOSE
+#### 2.2.2.1 Definition
 ![TLA+ CHOOSE](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_choose.jpg)
 
-假设一个集合S，CHOOSE一个x属于S，然后P(x)，很像"存在"。CHOOSE的意思是，如果集合里有一个或多个x，能够让P为真，就选一个出来。
+```CHOOSE x∈S : P(x)```：假设一个集合S，CHOOSE一个x属于S，然后P(x)，很像"存在"。CHOOSE的意思是，如果集合里有一个或多个值，能够让P为真，就选一个出来。
 
-例如：
-```
-CHOOSE x ∈ {1, 2, 3} : x > 1
-```
-2和3都可以，选哪一个呢？CHOOSE会选2或3，但它是一个确定性的，永远选2或者永远选3，不会一会儿选2、一会儿选3。
+```CHOOSE x∈{1, 2, 3} : x > 1```：2和3都可以，选哪一个呢？CHOOSE会选2或3，但它是一个确定性的，永远选2或者永远选3，不会一会儿选2、一会儿选3。
 
 CHOOSE名字起得不好，可以认为CHOOSE是一个sum，有一个拿出来就行。
 
 用CHOOSE实现求解GCD问题中的max，假设一个集合S：
 ```
-CHOOSE x \in S : \A y \in S : y <= x
+CHOOSE x∈S : ∀y∈S : y <= x
 ```
-这样CHOOSE会返回一个值。"存在"是一个布尔判断，CHOOSE是得到一个值。
+这样CHOOSE会返回一个值。"存在"是一个布尔判断，CHOOSE是得到一个值，注意区分。
 
-图片上方是Choose公理：
+Choose Axiom(公理)：
+```
 "存在x属于S，P(x)为真" 蕴含着
     "CHOOSE x属于S，P(x)为真，返回一个值，值属于S"
  且 "CHOOSE x属于S，P(x)为真，返回一个值，值是满足P的"。
+```
 
-图片下方是两个恒等式：
-第一个式子好理解。
-第二个式子：CHOOSE永远选一样的值。
+两个恒等式：
+* 第一个恒等式好理解。
+* 第二个恒等式的意思是CHOOSE永远选一样的值。这里体现了Right Uniqueness(右向唯一性)，就是说，CHOOSE不是一个非确定性的，是确定性的，可能有多个值，CHOOSE永远返回同样一个值。
 
-Right Uniqueness (右向唯一性)，就是说，CHOOSE不是一个非确定性的，是确定性的，可能有多个值，CHOOSE永远返回同样一个值。
+CHOOSE是TLA里的一个Operator，是找值的，用来从集合里选出一个值。
 
-CHOOSE是TLA里的一个Operator，用来从集合里选出一个值。
-
-接下来看一下应用。
-
+#### 2.2.2.2 Application
 ![TLA+ CHOOSE app](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_choose_app.jpg)
 
-* ChooseOne(S, P(_))
-定义了一个Operator，是一个Definition，有两个参数，一个是集合S，一个是谓词P。CHOOSE x属于S，"P(x)为真"并且"任给y属于S，P(y)为真"蕴含"y = x"。ChooseOne表示从S中选出唯一一个满足P为真的元素。
+1. ```ChooseOne(S, P(_))```是一个Definition，定义了一个Operator。有两个参数，一个是集合S，一个是谓词P。"CHOOSE一个x属于S，P(x)为真"并且"任给y属于S，P(y)为真"蕴含"y = x"。ChooseOne表示从S中选出唯一一个满足P为真的元素。
 
 举例：
-S: {2, 3, 5} P: 选出集合里唯一的偶数，ChooseOne(S, P)返回2。
-S: {2, 3, 4, 5} P: 选出集合里唯一的偶数，ChooseOne(S, P)返回Undefined，或者写为"CHOOSE x ∈ S : FALSE"。
+* ```S: {2, 3, 5} P```: 选出集合里唯一的偶数，ChooseOne(S, P)返回2。
+* ```S: {2, 3, 4, 5} P```: 选出集合里唯一的偶数，```y = x```是FALSE，"蕴含"的状态是"如果是TRUE，但是是FALSE"的意思是FALSE，可以写为```CHOOSE x∈S : FALSE```，或者写为```CHOOSE x∈{}```，ChooseOne(S, P)返回Undefined，什么都不是。
 
 可以用这个技巧来定义不属于某个集合的值。
 
-* AnyOf(S)
+2. AnyOf(S)
 能选出一个确定的值，不用关心值具体是什么。具体选出哪一个值依赖于实现，但保证是确定的。
 
-* NotAnS
+3. NotAnS
 会选出一个值，但这个值肯定不属于S，不用关心值具体是什么。
 
-* Error
+4. Error
 其实不是Error。找到一个不是Int的值。
 
 这都是一些技巧，在建模的时候定义一些特殊的值来表示概念。
@@ -364,7 +370,11 @@ S: {2, 3, 4, 5} P: 选出集合里唯一的偶数，ChooseOne(S, P)返回Undefin
 
 如果我们想用1、2、3这些值，并且用+、-、*、÷这些操作符的话，TLA里自带了Integers module，用"EXTENDS"引进来才能用。
 
-Int是所有整数的集合。Nat是所有自然数的集合。..是set的快捷构造器，m..n是指大于等于m、小于等于n的整数的集合。÷是整数除，返回还是整数，用"\div"表示。
+* Int是所有整数的集合。
+* Nat是所有自然数的集合。
+* ..是set的快捷构造器，m..n是指大于等于m、小于等于n的整数的集合。
+* ÷是整数除，返回还是整数，用"\div"表示。
+* %是模。
 
 前面的求解GCD问题需要EXTENDS Integers。
 
@@ -379,26 +389,21 @@ Int是所有整数的集合。Nat是所有自然数的集合。..是set的快捷
 图中的"-"和"="都是4个就够了，要求至少4个，写这么长是为了好看。MODULE是关键字，后面是Module的名字，名字必须跟文件名一样。目前是一个空的spec。
 
 #### 2.2.4.2 Typical Spec
-一个典型的spec由以下几部分组成：
-
 ![TLA+ toolbox typical spec](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_toolbox_typical_spec.jpg)
 
-* EXTENDS：引入一些module，例如Integers、TLA工具库或者自己定义的模块。
+一个典型的Spec由以下几部分组成：
+* EXTENDS：引入一些Module，例如Integers、TLA工具库或者自己定义的模块。
 * CONSTANTS：对于序列来说，序列不允许变化，就是CONSTANTS。
-* VARIABLE：地球围着太阳转，一个position这样的量，不同的时刻不同的值。
-* ASSUME：假设，帮助我们做一些TLA的Check，如果定义了CONSTANTS C1，可以ASSUME C1是整数、C1是自然数或者C1属于某个集合。
-* TLA里没有类型：这里也是有争议的，很多人认为写规格说明的语言没有类型是不可接受的，但Lamport觉得有类型完全搞复杂了。类型有好处，但对于spec来说，首先整个spec不会很大，其次增加类型后会影响表达力，要通过增加复杂性来提升表达力，很别扭，得不偿失。Lamport认为类型其实也是Invariant。举个例子，我们说x1是整数，就是说可以定义一个Invariant：x1∈Int，可以Check"x1永远属于Int"。可以用这种方式解决类型的问题。
-* Definition：可以认为就是简便写法。可以有参数，可以没参数。也叫Operator，但Operator感觉更面向编程。在任何地方，"=="左边的都用右边的替换，而且替换是发生在spec运行之前，可以大概认为是"宏"。而且Operator支持递归。
-* Function：可以认为是完全数学意义上的Function，不是编程语言里的Function，完全不是一个概念。f\[\]中的S是函数的定义域(Domain)。函数有定义域(Domain)和值域(Range或Image)。两个集合S1、S2，f是从S1到S2映射，对f来说，S1就是定义域，S2就是值域，f有很多种：单射、满射、双射。例如：
-```
-f[x \in {1, 2, 3}] == x + 2
-```
-这就是一个函数，其实是一种关系，1跟3有关、2跟4有关，3跟5有关。定义域里的值跟值域里的值是一个pair。
+* VARIABLE：地球围着太阳转，一个position这样的量，在不同的时刻有不同的值。
+* ASSUME：假设，帮助我们做一些TLA的Check。如果定义了CONSTANTS C1，可以ASSUME C1是整数、C1是自然数或者C1属于某个集合。不写不影响，写了更清楚，可以知道这些常量有什么要求。
+* TLA里没有类型：这里也是有争议的，很多人认为写规格说明的语言没有类型是不可接受的，但Lamport觉得有类型完全搞复杂了。类型有好处，但对于Spec来说，首先整个Spec不会很大，其次增加类型后会影响表达力，要通过增加复杂性来提升表达力，很别扭，得不偿失。Lamport认为类型其实也是Invariant。举个例子，我们说x1是整数，就是说可以定义一个Invariant：x1∈Int，可以Check"x1永远属于Int"。可以用这种方式解决类型的问题。
+* Definition：可以认为就是简便写法。可以有参数，可以没参数。也叫Operator，但Operator感觉更面向编程。在任何地方，"=="左边的都用右边的替换，而且替换是发生在Spec运行之前，可以大概认为是"宏"。而且Operator支持递归。
+* Function：可以认为是完全数学意义上的Function，不是编程语言里的Function，完全不是一个概念。f\[\]中的S是函数的定义域(Domain)。函数有定义域(Domain)和值域(Range或Image)。两个集合S1、S2，f是从S1到S2映射，对f来说，S1就是定义域，S2就是值域。f有很多种：单射、满射、双射。例如：```f[x \in {1, 2, 3}] == x + 2```就是一个函数，其实是一种关系，1跟3有关、2跟4有关，3跟5有关。定义域里的值跟值域里的值是一个pair。
 * \\\*是单行注释，(*...*)是块注释。
 * TLA+的所有关键字或保留字都是全大写的。
 
 #### 2.2.4.3 TLC
-TLA+ toolbox里包含了TLC，TLC是TLA+的Model Checker工具。可以不用写任何spec，点击"TLC Model Checker->New Model..."菜单项，输入Model名字(名字随意，缺省Model_1)，新建一个Model。
+TLA+ toolbox里包含了TLC，TLC是TLA+的Model Checker工具。可以不用写任何Spec，点击"TLC Model Checker->New Model..."菜单项，输入Model名字(名字随意，缺省Model_1)，新建一个Model。
 
 ![TLA+ toolbox newmodel](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_toolbox_newmodel.jpg)
 
@@ -406,9 +411,9 @@ TLA+ toolbox里包含了TLC，TLC是TLA+的Model Checker工具。可以不用写
 
 ![TLA+ toolbox model overview](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_toolbox_model_overview.jpg)
 
-"Model Overview"中的Init、Next看着很熟悉，勾上"No Behavior Spec"(缺省就是勾上的)，不需要任何spec。
+"Model Overview"中的Init、Next看着很熟悉，勾上"No Behavior Spec"(缺省就是勾上的)，不需要任何Spec。
 
-再选择"Model Checking Results"子Tab页，找到"Evaluate Constant Expression"，在"Expression:"中可以写TLA+表达式，例如"2+2"，点击"Run"按钮，就会在"Value:"中显示运行结果。像一个Shell。需要注意的是，由于"+"属于Integers，需要在spec里写"EXTENDS integers"，否则会报错。
+再选择"Model Checking Results"Tab页，找到"Evaluate Constant Expression"，在"Expression:"中可以写TLA+表达式，例如"2+2"，点击"Run"按钮，就会在"Value:"中显示运行结果。像一个Shell。需要注意的是，由于"+"属于Integers，需要在Spec里写"EXTENDS integers"，否则会报错。
 
 ![TLA+ toolbox exam 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_toolbox_exam_2.jpg)
 
@@ -427,14 +432,20 @@ Expression                  Value
 就是前面讲过的Definition。
 
 ```
-id == a + b
-Op(a) == b * a + c
-F(x) == \E i \in S : x + 1 > i
+id ≜ a + b
+Op(a) ≜ b * a + c
+F(x) ≜ ∃i∈S : x + 1 > i
 ```
-前面两个是算术表达式，第三个是逻辑表达式。
+1. 没有参数，算术表达式
+2. 一个参数a，算术表达式
+3. 逻辑表达式。
 
+### 2.2.6 Exercise 1
+```
 Write an operator that tests if two numbers are not equal.
+```
 写一个Operator测试两个值是否相等。
+
 ```
 not_eq(a, b) == a /= b
 not_eq_2(a, b) == ~ (a = b)
@@ -443,7 +454,7 @@ not_eq_2(a, b) == ~ (a = b)
 
 ![TLA+ simple operators noteq](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_simple_operators_noteq.jpg)
 
-现在还没有behavior spec，只有mathematics definition。
+现在还没有behavior spec，只有mathematic definition。
 
 用TLC测试：
 ```
@@ -452,7 +463,7 @@ not_eq(1, 2)    TRUE
 not_eq(2, 2)    FALSE
 ```
 
-### 2.2.6 Higher-order Operators
+### 2.2.7 Higher-order Operators
 ![TLA+ high order operators](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_high_order_operators.jpg)
 
 在定义Operator的时候，它接受的参数还可以是一个Operator，但一定要写上Operator接受几个参数。
@@ -461,31 +472,123 @@ Operator支持递归。SetReduce是对集合进行reduce操作。首先要用"RE
 
 先介绍一下LET...IN操作。Sum和Do这种Operator有点类似于全局性的、Global的Operator，但有些Operator只是针对一些局部的运算，避免写重复代码，这时就会引入LET...IN，用LET定义在IN后面的Fomula中要用到的一些局部的操作符。图中的LET...IN的意思是，从集合S中选出一个元素s，谓词逻辑是TRUE，就是从集合中选出一个，CHOOSE是一个确定性的操作，就是说只要是同样的集合，返回的都是同一个元素。S \ {s}是利用集合相减从集合S中去除元素s，Op(s, value)是在累积值value上做Op操作。
 
-写代码。。。
+需要注意的是，LET...IN的LET中是定义局部操作符，所以是两个等号"=="。
 
+### 2.2.8 IF/THEN/ELSE
+![TLA+ if then else](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_ifthenelse.jpg)
 
-<<>>其实是个函数
-DOMAIN：返回函数的定义域的集合
+这里的"="就是真的等号，含义是相等，不是赋值。
 
-<<"hello", "world", "!">> 在TLA中式一个Function f
-Function是从定义域Domain到值域Range的映射
+Operator的名字无所谓大小写，但大小写不一样。
+
+### 2.2.9 CASE
+![TLA+ case](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_case.jpg)
+
+OTHER是缺省分支。中括号一定要加，是否对齐没关系。
+
+### 2.2.10 LET-IN
+![TLA+ let-in](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_letin.jpg)
+
+前面High-order Operators已经讲过了，LET-IN定义局部Operator，可以定义多个，还可以嵌套。
+
+### 2.2.11 Exercise 2
+![TLA+ operators exercise 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_2.jpg)
+
 ```
+IsCommutative(f(_,_), a, b) == f(a, b) = f(b, a)
+```
+
+IsCommutative是High-order Operator，注意占位符。
+
+用TLC测试时，注意用可以交换的测试一下，再用不能交换的测试一下。
+
+Operator一定要定义在Module中，不能定义在Constants Expression中，但运行时可以在Constants Expression中调用Operator。
+
+### 2.2.12 Tuples
+![TLA+ tuples](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_tuples.jpg)
+
+* Tuple可以认为是一个顺序的列表，只不过长度是固定的，元素允许重复。前面讲的Set是没有顺序的、且元素不能重复。
+* 访问元素下标从1开始，不是从0开始。
+* 支持DOMAIN(定义域)操作符，返回Tuple的下标集合，即1..Tuple Length的Set。
+* Tuple可以认为是语法糖，它其实是函数，Tuple的定义域是1..Tuple Length的Set，值域是Tuple中的值。DOMAIN是一个Operator，接受一个f，返回这个函数的定义域。
+* 函数应用到定义域的某个值上，也是f\[x\]这种写法，注意是中括号。
+
+```
+<<"hello", "world", "!">>
+
 f[1] = "hello"
 f[2] = "world"
 f[3] = "!"
 ```
 
-DOMAIN是一个Operator，接受一个f，返回这个函数的定义域。
+* Tuple，例如```<<"hello", "world", "!">>```，在TLA中就是一个函数(Function)f，Function是从定义域Domain到值域Range的映射。这个函数给1返回"hello"、给2返回"world"、给3返回"!"。
+* DOMAIN也是一个Operator，这个Operator接受一个函数，它会把函数的定义域作为一个集合返回回来。对函数的调用是"函数名\[参数\]"，返回一个到值域的映射。
 
-chess
+### 2.2.13 Sequences
+![TLA+ sequences](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_sequences.jpg)
 
-\X 集合的笛卡尔积
+EXTENDS Sequences以后，就可以引入表格中的Operator。
 
-Structures/Records
-也是TLA中的Function
+### 2.2.14 Exercise 3
+![TLA+ operators exercise 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_3.jpg)
 
+```
+Reverse(Twople) == IF Len(Twople) = 2
+                       THEN <<Twople[2], Twople[1]>>
+                       ELSE Assert(FALSE, "invalid tuple")
+```
 
+使用Assert需要引入TLC，如果是raise一个error，Assert第一个参数一定是FALSE。在调试Spec的时候特别有用。
 
+### 2.2.15 Sets of Tuples
+![TLA+ sets of tuples](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_sets_of_tuples.jpg)
 
+由Tuples组成的Sets。
 
+* chessboard_squares定义了一个国际象棋的棋盘。
+* "\X"是集合的笛卡尔积。
+* "1..8"要加上圆括号，即"(1..8)"。
+* 笛卡尔积的括号可能会导致不同的结果。
+
+关于集合的笛卡尔积，百度百科定义如下：
+```
+笛卡尔乘积是指在数学中，两个集合X和Y的笛卡尔积(Cartesian product)，又称直积，表示为X×Y，第一个对象是X的成员而第二个对象是Y的所有可能有序对的其中一个成员。
+
+假设集合A={a, b}，集合B={0, 1, 2}，则两个集合的笛卡尔积为{(a, 0), (a, 1), (a, 2), (b, 0), (b, 1), (b, 2)}。
+
+笛卡尔积的符号化为：
+A×B={(x,y)|x∈A∧y∈B}
+
+例如，A={a,b}, B={0,1,2}，则
+A×B={(a, 0), (a, 1), (a, 2), (b, 0), (b, 1), (b, 2)}
+B×A={(0, a), (0, b), (1, a), (1, b), (2, a), (2, b)}
+```
+
+### 2.2.16 Structures/Records
+![TLA+ structures records](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_structures_records.jpg)
+
+* Structures和Records也是TLA中的Function。
+* 注意"|->"符号。
+* 可以用".属性名"访问属性，也可以用函数式的访问，即"\[定义域的值\]"，返回值域的值。
+* 因为它们是函数，所以也可以用DOMAIN返回定义域。
+* 注意应该没有";"，纯的TLA不要";"，PlusCal有";"。
+
+如果在TLA中写，"="要换成"=="，如果直接在CONSTANTS Expression中写，要写成```[a |->1, b-> {2, 3}].a```。
+
+```
+x = [a : {1}, b : {2, 3}]
+x = { [a |-> 1, b |-> 2], [a |-> 1, b |-> 3]}
+```
+* 第一个式子中，是":"，":"右边必须是Set。
+* 第一个式子返回的是第二个式子，首先最外层是{}，说明返回的是一个Set，Set中每一个都是前面提到的Function(中括号都是Function)，也是Record。
+* 所以，第一个式子返回的是从定义域到值域的所有可能的函数的组成的集合。
+
+### 2.2.17 Sets - Filtering
+![TLA+ sets filtering](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_sets_filtering.jpg)
+
+### 2.2.18 Sets - Mapping
+![TLA+ sets mapping](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_sets_mapping.jpg)
+
+### 2.2.19 Exercise 4
+![TLA+ exercise 4](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_4.jpg)
 
