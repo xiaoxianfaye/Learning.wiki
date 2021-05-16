@@ -39,6 +39,33 @@
     - [2.2.17 Sets - Filtering](#2217-sets---filtering)
     - [2.2.18 Sets - Mapping](#2218-sets---mapping)
     - [2.2.19 Exercise 4](#2219-exercise-4)
+    - [2.2.20 Set Operators 1](#2220-set-operators-1)
+    - [2.2.21 Exercise 5](#2221-exercise-5)
+    - [2.2.22 Set Operators 2](#2222-set-operators-2)
+    - [2.2.23 Exercise 6](#2223-exercise-6)
+    - [2.2.24 FiniteSets](#2224-finitesets)
+    - [2.2.25 Exercise 7](#2225-exercise-7)
+    - [2.2.26 Logic 1](#2226-logic-1)
+    - [2.2.27 Exercise 8](#2227-exercise-8)
+    - [2.2.28 Logic 2](#2228-logic-2)
+    - [2.2.29 Exercise 9](#2229-exercise-9)
+    - [2.2.30 CHOOSE Again](#2230-choose-again)
+    - [2.2.31 Functions](#2231-functions)
+    - [2.2.32 Exercise 10](#2232-exercise-10)
+    - [2.2.33 Function Set](#2233-function-set)
+    - [2.2.34 Exercise 11](#2234-exercise-11)
+    - [2.2.35 Exercise 12](#2235-exercise-12)
+    - [2.2.36 Exercise 13](#2236-exercise-13)
+    - [2.2.37 Why Don't Computer Scientists Learn Math?](#2237-why-dont-computer-scientists-learn-math)
+    - [2.2.38 Exercise 14](#2238-exercise-14)
+    - [2.2.39 Exercise 15](#2239-exercise-15)
+    - [2.2.40 Summary](#2240-summary)
+    - [2.2.41 Function Definitions](#2241-function-definitions)
+    - [2.2.42 Examples](#2242-examples)
+    - [2.2.43 Paper: How to Write a Long Formula](#2243-paper-how-to-write-a-long-formula)
+    - [2.2.44 EXCEPT](#2244-except)
+    - [2.2.45 GCD](#2245-gcd)
+    - [2.2.46 CarTalkPuzzle](#2246-cartalkpuzzle)
 
 <!-- /TOC -->
 # 2 Introduction to TLA+
@@ -573,7 +600,7 @@ B×A={(0, a), (0, b), (1, a), (1, b), (2, a), (2, b)}
 * 因为它们是函数，所以也可以用DOMAIN返回定义域。
 * 注意应该没有";"，纯的TLA不要";"，PlusCal有";"。
 
-如果在TLA中写，"="要换成"=="，如果直接在CONSTANTS Expression中写，要写成```[a |->1, b-> {2, 3}].a```。
+如果在TLA中写，"="要换成"=="，如果直接在CONSTANTS Expression中写，要写成```[a |-> 1, b |-> {2, 3}].a```。
 
 ```
 x = [a : {1}, b : {2, 3}]
@@ -586,9 +613,426 @@ x = { [a |-> 1, b |-> 2], [a |-> 1, b |-> 3]}
 ### 2.2.17 Sets - Filtering
 ![TLA+ sets filtering](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_sets_filtering.jpg)
 
+* ":"后面是谓词。
+* "S \X S"是两个集合的笛卡尔积。
+
 ### 2.2.18 Sets - Mapping
 ![TLA+ sets mapping](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_sets_mapping.jpg)
+
+* ":"前面是表达式。
+* 第三个表达式，x是0..9，y是0..9，map以后是0..90。x和y之间打了","以后，产生类似于笛卡尔积的组合，只不过因为是Set操作，中间的重复元素会去掉，例如第二个表达式。
 
 ### 2.2.19 Exercise 4
 ![TLA+ exercise 4](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_4.jpg)
 
+```
+Range(T) = {T[x] : x \in DOMAIN T}
+```
+
+* 用DOMAIN在Tuple上运用一下，得到Tuple的定义域。
+* 然后，在定义域的每个元素上都应用一下函数，就得到了对应的值域的值。
+
+### 2.2.20 Set Operators 1
+![TLA+ set operators 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_set_operators_1.jpg)
+
+### 2.2.21 Exercise 5
+![TLA+ exercise 5](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_5.jpg)
+
+```
+IsDoubleSubset(S1, S2) == {s1 * 2 : s1 \in S1} \subseteq S2
+```
+
+### 2.2.22 Set Operators 2
+![TLA+ set operators 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_set_operators_2.jpg)
+
+### 2.2.23 Exercise 6
+![TLA+ exercise 6](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_6.jpg)
+
+```
+InSeqSets(elem, Seq) == x \in UNION Range(Seq)
+```
+
+### 2.2.24 FiniteSets
+![TLA+ finitesets](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_finitesets.jpg)
+
+* 注意引入FiniteSets。
+* Cardinality用来计算有限集合的基，即元素个数。
+
+### 2.2.25 Exercise 7
+![TLA+ exercise 7](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_7.jpg)
+
+```
+Op(S) == { subset \in SUBSET S : Cardinality(subset) = 2 }
+```
+
+### 2.2.26 Logic 1
+谓词逻辑，Predicate Logic。
+
+```
+HasEvenNumber(S) == \E x \in S : IsEven(x)
+```
+
+* "\E"是"存在"。
+* 集合中是否有偶数存在。
+* 用编程语言来写的话，肯定有个for循环，遍历看是否是偶数。
+
+### 2.2.27 Exercise 8
+![TLA+ exercise 8](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_8.jpg)
+
+```
+Add(a, b) == a + b
+
+RECURSIVE SetReduce(_, _, _)
+
+SetReduce(Op(_, _), S, value) == IF S = {} THEN value
+                                 ELSE
+                                    LET s == CHOOSE s \in S : TRUE
+                                    IN SetReduce(Op, S \ {s}, Op(s, value))
+
+Sum(S) == SetReduce(Add, S, 0)
+
+NSubsets(S, N) == {subset \in SUBSET S : Cardinality(subset) = N}
+
+SumsToZero(S, N) == \E s \in SUBSET S:
+                         /\ Cardinality(s) = N
+                         /\ Sum(s) = 0
+```
+
+* Cardinality前面的"/\"起到括号和对齐的作用。
+
+### 2.2.28 Logic 2
+```
+OnlyEvenNumber(S) == \A x \in S : IsEven(x)
+
+\A x \in {} : FALSE = TRUE
+```
+
+* 第一个式子：判断集合中是否只有偶数。
+* 第二个式子：因为集合是空集，也不会违反，所以都满足。
+
+### 2.2.29 Exercise 9
+![TLA+ exercise 9](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_9.jpg)
+
+```
+IsCommutative(Op(,), S) == \A x \in S :
+                           \A y \in S : Op(x, y) = Op(y, x)
+```
+
+### 2.2.30 CHOOSE Again
+![TLA+ choose again 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_choose_again_1.jpg)
+
+* 第一个式子：求集合中最大的元素。
+* 第二个式子：求素数，除了1和它自己、没有其他的因子。
+* 第三个式子：求集合中最大的素数。这里有一个蕴含(imply)。如果y是素数的话，那么y一定小于等于x；如果不是，则无所谓。换句话说，这个集合中可能有素数、可能没有素数，但如果有，肯定小于等于x。
+
+体会一下写TLA和写程序有什么区别。
+
+![TLA+ choose again 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_choose_again_2.jpg)
+
+* 注意对齐的/\和\/，依然起到括号和对齐的作用。
+
+这里的训练会用在写Next，因为写Next就是在写Logic Formula。
+
+![TLA+ choose again 3](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_choose_again_3.jpg)
+
+* 全是逻辑公式，TLA用数学表达，所以表达力非常强，可以考虑一下如果编程怎么写。
+* 如果把"=>"改为"/\"一样吗？如果是"=>"的话，"\A"到"=>"中间这一段有可能是FALSE，但整个还是TRUE；如果是"/\"的话，整个就是FALSE了。
+* 用自然语言描述、用数学语言描述、用逻辑形式化描述有很大差别。如果形式化表达出你的想法，肯定是最清楚的、没有歧义的，而且强迫你做深入思考，否则你写不出来或者写出来是错的。
+* TLA+的形式化数学部分的内容跟其他的形式化数学相比是非常少的，而且选了最好理解的、经典的逻辑，加上集合论一些非常初步的知识，但非常强大，足够描述计算机系统里所有的逻辑问题，Next的部分。
+* 这种思考是需要大量训练的，平时这样思考得不多。在平时工作中，强迫自己多做这种训练，当你习惯这种思维之后，你就会发现，思考的清晰度和深度跟原来完全不一样。
+
+![TLA+ imply conjunction](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_imply_conjunction.jpg)
+
+LargestPrime和LargestPrime2的语义不一样。因为我们的本意是，y如果不是素数无所谓、没影响；只有y是素数的时候，才看是不是比x大，如果大就是FALSE，x就不是我希望的x。但在LargestPrime2中，任给y都是素数，这个条件更强，强了之后就会导致问题，因为我们不需要这么强。如果x是素数，y不是素数的话，整个就是FALSE。如果S是{3, 5, 7}，LargestPrime和LargestPrime2的结果是一样的。但如果S是{3, 4, 7}，LargestPrime是TRUE，LargestPrime2是FALSE。分析这种问题的方法是，找个小一点的S，列出来，看看结果。
+
+从这个例子可以看到，=>和and非常微妙，有时候是对的，有时候不对，正确性是错误的。如果用自然语言表达的话，可能会造成误导。
+
+### 2.2.31 Functions
+![TLA+ functions](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_functions.jpg)
+
+* 在TLA+中，所有复杂的数据结构都是函数表达的。
+* 函数在TLA+中有两种表示法：
+  * 第一个式子："=="左边是函数名称、标识符，右边的含义是，S是函数的定义域，foo是一个表达式。例如，Doubles是一个函数，它的定义域是自然数，把所有自然数都乘以2，用数学表达可以写成"f(x) = x * 2, x属于自然数"。这里的函数完全是数学意义上的函数，不是编程语言里的函数，编程语言里的函数不可能定义出所有自然数的函数。Sum也是一样，函数有2个参数，x和y都是集合S的元素，表达式是"x + y"。调用就是"Doubles\[2\]"。
+  * 第二个式子：这样写可能更舒服一点。一般情况下两种写法是一样的，但在定义递归的时候得用第二种写法。
+  * 可以把TLA+里的函数理解成为编程语言里的HashMap，Key就是Domain，Value是Range。
+
+### 2.2.32 Exercise 10
+![TLA+ exercise 10](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_10.jpg)
+
+因为要返回每个token对应的出现的次数，所以要定义一个函数(Map)。怎么知道Tuple中有哪些字符呢？Tuple本身也是Function，所以其实是想看到它的值域。这个值域就是要返回的Function的定义域。现在要求每个token出现的次数。提示一下，token出现的次数就是它在tuple中出现的位置的个数。
+
+```
+<<a, b, c, c>>
+Domain Range
+  a      1
+  b      1
+  c      2
+```
+
+```
+Counter(str) == [c \in Range(str) |-> Cardinality({n \in 1..Len(str) : str[n] = c})]
+```
+
+编程是为了让程序在计算机上跑得更快，现在是为了把概念表达得更全、简洁，即概念本身的定义。这是完全不同的。
+
+函数的定义域是Tuple的值域。什么叫字符在Tuple中出现的次数？数它有几个位置。怎么把这个位置表示出来呢？Tuple也是一个函数，位置是这个函数的定义域{1, 2, 3, 4}，值域是{a, b, c, c}。```n \in 1..Len(str)```也可以用DOMAIN写。判断这个函数(str、Tuple)在它的定义域的位置的值是c的，这些位置是一个集合，集合的Cardinality就是字符在Tuple中出现的次数。
+
+### 2.2.33 Function Set
+![TLA+ function set](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_function_set.jpg)
+
+这部分有点烧脑，但可以看到用数学表达的强大。正因为有了Function Set，很多问题觉得要用递归做的，完全不用递归，可以轻易地描述出来。
+
+第一个式子：SetOfFunctions是一个Set，Set里的每个元素都是Function。A是一个集合，B也是一个集合。如果一个函数的定义域是A，它的值域是B的非空子集，那么这个函数就在"[A -> B]"中。
+
+看一下例子，如果S为{1, 2}：
+* ```[s \in S |-> S]```是一个函数，这个函数的定义域是S，定义域的字面量是1或2，函数的值域只有1个，即{1, 2}，S是一个常量表达式。所以这个函数等于```[1 |-> {1, 2}, 2 |-> {1, 2}]```。
+* ```[S -> S]```是一个Set，Set的每个元素都是一个函数，定义域都是S，即{1, 2}，值域是S的非空子集，S的子集为{1}、{2}和{1, 2}。
+
+[A -> B]，假设A集合的元素个数是N，B集合的元素个数是M，[A -> B]的元素个数是N个M相乘，即M^N个，顺序无关的全排列。
+```
+[A -> B]
+ N    M
+
+ x1 -> y1|y2|...|ym
+ .
+ .
+ xn -> y1|y2|...|ym
+
+"|"表示选择、可能性
+```
+
+如果N=2、M=1，Function Set只有1个函数，不是N个函数，所有的定义域的元素都映射到这一个值上。
+{[x1 -> y1, x2 -> y1]}
+
+如果N=2、M=3，Function Set如下：
+```
+{
+  [x1 -> y1, x2 -> y1]
+  [x1 -> y1, x2 -> y2]
+  [x1 -> y1, x2 -> y3]
+
+  [x1 -> y2, x2 -> y1]
+  [x1 -> y2, x2 -> y2]
+  [x1 -> y2, x2 -> y3]
+
+  [x1 -> y3, x2 -> y1]
+  [x1 -> y3, x2 -> y2]
+  [x1 -> y3, x2 -> y3]
+}
+```
+
+Cm1 * Cm1 * ... * Cm1
+------- 共n个 -------
+
+这里谈论的函数只是一种关系，是从定义域到值域的映射，只管输入、输出。就像排序，不管是插入排序还是快速排序。只要输入、输出一样。
+
+C语言的union是加，struct是乘。
+
+### 2.2.34 Exercise 11
+![TLA+ exercise 11](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_11.jpg)
+
+* 三个集合：People、Animals和Preferences。
+* 两个Set可以有一个Function Set来表明它们之间的关系，这个关系本身是一个Set，就可以和另外一个Set再建立关系，也就是Function Set。可以先这么直观地想。
+* 第一个式子，Animals先跟Preferences建立Function Set，People再和这个Function Set建立关系。也可以People先和Animals建立关系，这个Function Set再和Animals建立关系。Pref是一个函数，给它一个定义域的值返回一个值域的值，用"\[\]"，例如"Pref\[p\]"，而"Pref\[p\]"还是一个Function，可以继续用"\[\]"，例如"Pref\[p\]\[a\]"。注意第二句话前面，要CHOOSE一把。
+* 第二个式子，People和Animals除了用Function Set可以建立关系以外，还可以用笛卡尔积，返回的也是一个Set，Set的每个元素都是Tuple，Tuple长度为2，跟参与笛卡尔积的集合个数是一样的。再跟Preferences集合建立一个Function Set。这是Pref定义域的值是Tuple，即"Pref\[<<p, a>>\]"。注意第二句话前面，要CHOOSE一把。
+* 这两种写法Function Set中的函数个数，从最外层来看是一样的。
+
+### 2.2.35 Exercise 12
+![TLA+ exercise 12](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_12.jpg)
+
+* 有序的定义是：任取两个位置i和j，i<=j，i位置的值小于等于j位置的值。
+
+### 2.2.36 Exercise 13
+![TLA+ exercise 13](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_13.jpg)
+
+假设n=3，全排列的个数是3!=6，如下：
+```
+{1, 2, 3}, {1, 3, 2}, {2, 1, 3}, {2, 3, 1}, {3, 1, 2}, {3, 2, 1}
+```
+
+1. ```[1..n -> 1..n]```这是一个Function Set，就是前面讲过的全排列。
+2. 假设n=3，[1..3 -> 1..3]共有3^3=27个Function，如下面的第1列。
+3. ```[1 -> 1, 2 -> 1, 3 -> 1]```是一个Function，Tuple也是Function，写成Tuple的话就是```<<1, 1, 1>>```。同理，```[1 -> 1, 2 -> 2, 3 -> 3]```是一个Function，写成Tuple的话就是```<<1, 2, 3>>```。同理，```[1 -> 1, 2 -> 3, 3 -> 3]```是一个Function，写成Tuple的话就是```<<1, 3, 3>>```。如下面的第2列。
+4. Range()的定义是```Range(T) == {T[i] : i \in DOMAIN T}```。如下面的第3列。
+```
+Range(<<1, 1, 1>>) = {1}
+Range(<<1, 2, 3>>) = {1, 2, 3}
+Range(<<1, 3, 3>>) = {1, 3}
+```
+5. 再根据过滤条件```Range(key) = 1..3```，即```Range(key) = {1, 2, 3}```，过滤掉长度不为3的Range，就可以得到最终结果。如下面的第5列。
+
+假设n=3，[1..3 -> 1..3]共有3^3=27个Function，Function Set如下：
+```
+{     Function Set            Tuple(key)    Range(key)    Range(key) = {1, 2, 3}      Filtered Function           Tuple
+  [1 -> 1, 2 -> 1, 3 -> 1]    <<1, 1, 1>>       {1}
+  [1 -> 1, 2 -> 1, 3 -> 2]    <<1, 1, 2>>      {1, 2}
+  [1 -> 1, 2 -> 1, 3 -> 3]    <<1, 1, 3>>      {1, 3}
+
+  [1 -> 1, 2 -> 2, 3 -> 1]    <<1, 2, 1>>      {1, 2}
+  [1 -> 1, 2 -> 2, 3 -> 2]    <<1, 2, 2>>      {1, 2}
+  [1 -> 1, 2 -> 2, 3 -> 3]    <<1, 2, 3>>     {1, 2, 3}         {1, 2, 3}           [1 -> 1, 2 -> 2, 3 -> 3]    <<1, 2, 3>>
+
+  [1 -> 1, 2 -> 3, 3 -> 1]    <<1, 3, 1>>      {1, 3}
+  [1 -> 1, 2 -> 3, 3 -> 2]    <<1, 3, 2>>     {1, 3, 2}         {1, 3, 2}           [1 -> 1, 2 -> 3, 3 -> 2]    <<1, 3, 2>>
+  [1 -> 1, 2 -> 3, 3 -> 3]    <<1, 3, 3>>      {1, 3}
+
+
+  [1 -> 2, 2 -> 1, 3 -> 1]    <<2, 1, 1>>      {2, 1}
+  [1 -> 2, 2 -> 1, 3 -> 2]    <<2, 1, 2>>      {2, 1}
+  [1 -> 2, 2 -> 1, 3 -> 3]    <<2, 1, 3>>     {2, 1, 3}         {2, 1, 3}           [1 -> 2, 2 -> 1, 3 -> 3]    <<2, 1, 3>>
+
+  [1 -> 2, 2 -> 2, 3 -> 1]    <<2, 2, 1>>      {2, 1}
+  [1 -> 2, 2 -> 2, 3 -> 2]    <<2, 2, 2>>       {2}
+  [1 -> 2, 2 -> 2, 3 -> 3]    <<2, 2, 3>>      {2, 3}
+
+  [1 -> 2, 2 -> 3, 3 -> 1]    <<2, 3, 1>>     {2, 3, 1}         {2, 3, 1}           [1 -> 2, 2 -> 3, 3 -> 1]    <<2, 3, 1>>
+  [1 -> 2, 2 -> 3, 3 -> 2]    <<2, 3, 2>>      {2, 3}
+  [1 -> 2, 2 -> 3, 3 -> 3]    <<2, 3, 3>>      {2, 3}
+
+
+  [1 -> 3, 2 -> 1, 3 -> 1]    <<3, 1, 1>>      {3, 1}
+  [1 -> 3, 2 -> 1, 3 -> 2]    <<3, 1, 2>>     {3, 1, 2}         {3, 1, 2}           [1 -> 3, 2 -> 1, 3 -> 2]    <<3, 1, 2>>
+  [1 -> 3, 2 -> 1, 3 -> 3]    <<3, 1, 3>>      {3, 1}
+
+  [1 -> 3, 2 -> 2, 3 -> 1]    <<3, 2, 1>>     {3, 2, 1}         {3, 2, 1}           [1 -> 3, 2 -> 2, 3 -> 1]    <<3, 2, 1>>
+  [1 -> 3, 2 -> 2, 3 -> 2]    <<3, 2, 2>>      {3, 2}
+  [1 -> 3, 2 -> 2, 3 -> 3]    <<3, 2, 3>>      {3, 2}
+
+  [1 -> 3, 2 -> 3, 3 -> 1]    <<3, 3, 1>>      {3, 1}
+  [1 -> 3, 2 -> 3, 3 -> 2]    <<3, 3, 2>>      {3, 2}
+  [1 -> 3, 2 -> 3, 3 -> 3]    <<3, 3, 3>>       {3}
+}
+```
+
+### 2.2.37 Why Don't Computer Scientists Learn Math?
+![TLA+ computer scientists don't learn math](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_computer_scientists_dont_learn_math.jpg)
+
+Lamport在德国海森堡面对国际上有突出贡献的计算机科学家的演讲，他讲的是TLA+。他出了一个题目"the set of all permutations from 1 to N"。他已经解释了[1..N -> 1..N]，也讲了f\[x\]是函数的应用，然后就问图中的式子是什么意思。这个式子的意思也是f的值域没有缩小。因为任给y属于1..N，f都能映射过来，是一个满射，值域不会缩小。有单射、满射、双射，其实这里是一个双射，定义域和值域双向全充满。
+
+大概有一半人举手，然后请数学家把手放下，然后就没人了。他就感慨，与会的人都是选出来的出名的研究学者，这就解释了TLA+为何没有被更广泛地采用，且为何应该被采用。很简单的数学公式不理解，宁愿写复杂的递归来表达概念，其实完全不需要，数学训练太少了。
+
+数学上同一个概念有很多种表达方法，这个表达方法相对于前面的表达方法更加数学化。
+
+### 2.2.38 Exercise 14
+![TLA+ exercise 14](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_14.jpg)
+
+给一个序列，返回这个序列所有的全排列。
+
+例如，给一个<<2, 3, 4>>，返回：
+```
+<<2, 3, 4>>, <<2, 4, 3>>, <<3, 2, 4>>, <<3, 4, 2>>, <<4, 2, 3>>, <<4, 3, 2>>
+```
+
+PermutationKey(Len(T))是所有的排列，P是其中的一种排列方式，"P\[x\]"就是在这种排列方式上的位置，"T\[P\[x\]\]"是从这个位置上取出的T的东西。P给了我们排列，我们所要做的是把排列中的位置跟T中间的元素映射上得到我们要的序列。
+
+第一次映射位置，第二次把位置作为参数传给函数。
+
+这样做完的用处是什么？写一个排序算法，如何验证这个排序算法是对的呢？既然是排序肯定是有顺序的，还要保证排完序后里面的元素不能被修改，{1, 2, 3}排序后变成{1, 1, 1}，肯定排过序了，但元素不对了。所以，排完序的结果一定是元素全排列的一个元素。这样就可以做证明和验证，虽然性能比较低，但目标是解决正确性，所以没关系。
+
+### 2.2.39 Exercise 15
+![TLA+ exercise 15](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_operators_exercise_15.jpg)
+
+就是把前面写的Operator组合起来。
+
+PermutationsOf是全排列、IsSorted保证有序。
+
+经过系统训练，通过数学表达式，我们可以很简洁地表达对于某个概念的正确性的论断。
+
+### 2.2.40 Summary
+到目前为止，基本已经把TLA+的Plus部分讲完了，即如何在一个行为序列里的某个状态下定义里面的静态数据以及如何操作。用处在于我去解决实际问题的时候，如何用这样一些静态的元素去对我的业务进行建模。业务里可能有队列，如何表达？操作系统层面的一个等待线程队列，如何建模？这都是实际问题，就可以用这些东西做了。
+
+### 2.2.41 Function Definitions
+![TLA+ function definitions](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_function_definitions.jpg)
+
+函数的三种定义：
+* Injection：单射。
+* Surjection：满射，把值域充满。
+* Bijection：双射，定义域充满、值域也充满，而且不允许相等存在。双射可以理解为一一映射，但是比一一映射强一点。
+
+### 2.2.42 Examples
+![TLA+ examples](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_examples.jpg)
+
+TLA+可以把微积分全部形式化，可以做很多形式化的证明、推导。
+
+### 2.2.43 Paper: How to Write a Long Formula
+![TLA+ paper how to write a long formula](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_paper_how_to_write_a_long_formula.jpg)
+
+如何写长公式。
+
+本来老师是想展示论文：《如何编写二十一世纪证明》，Calculus
+
+### 2.2.44 EXCEPT
+一个函数f，S1到S2状态变化，f也可能会有变化，什么叫f的变化？举个例子，一个哈希表，我可能只改一个Key，如何做呢？
+
+![TLA+ except 1](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_except_1.jpg)
+
+Function是从一个定义域映射到一个值域，当只想改变定义域中某一个或某几个值对应的值域的值、其他不变的时候，可以像上面那样做。
+
+A是一个Function，对于A的定义域中的任意一个i，只有当i等于3的时候才对它进行修改、其他不变。
+
+EXCEPT可以满足这样的语义。
+
+![TLA+ except 2](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_except_2.jpg)
+
+* ```[A EXCEPT ![3] = 42]```：除了3对应的值改为42，其他保持不变。
+* ```[A EXCEPT ![3] = 42, ![6] = 24]```：可以是某一个或某几个。
+* ```[A EXCEPT ![i] = A[i] + 1]```：对所有的定义域的值，对应值域的原值加1，其中的"A\[i\]"可以简写为"@"。
+* EXCEPT的ASCII表示是"\EXCEPT"。
+
+### 2.2.45 GCD
+![TLA+ GCD](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_gcd.jpg)
+
+图中DivisorsOf(n)中的```p \in Int```改成```p \in 1..n```。
+
+### 2.2.46 CarTalkPuzzle
+![TLA+ car talk puzzle](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_car_talk_puzzle.jpg)
+
+学了TLA+以后可以解决很多谜题。编程语言表达力再强也没有数学强，想法可以更加抽象了，用TLA+一描述答案就出来了。
+
+一个农夫有一个40磅的石头和一个天平，如何将这个石头分成4块碎片，希望可以用这4块石头碎片以及天平去称任何1到40磅谷物的重量。
+
+![TLA+ car talk](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_car_talk.jpg)
+
+这个题目是美国一个汽车维修的节目，每次show会出一个数学谜题。这道谜题是2011年10月22日那期节目的谜题。Lamport决定上TLA+和TLC。他并不是追求一个答案，而是想看看答案中是否存在更深层次的认识。如果不知道答案、也想不清楚的情况下可能比较困难，如果知道答案了反而能有助于我思考里面蕴含了什么规律，答案对我有更多的启发。Lamport就用TLA+写了Spec来计算这个答案。他写了两个，第二个更简洁。一旦TLC告诉了答案，我们可以扩充一下，这个问题什么情况下有解、什么情况下无解。这才是真正理解这个问题。
+
+分成4块以后，一共15种组合情况，最多能表达15个数字，还不包括可能存在的重复，15小于40，肯定是无法覆盖1..40这40种情况的，所以这4块不能只在天平的一边。所以把4块放在天平的一边，把谷物放在天平的另一边，求得天平的平衡，不行。那么4块就左右都放，4块都放在一边就是累加的加法，左右都放就是一个差值，当然不排除加法，因为可以在某一边一块石头都不放，就是说减法蕴含了加法。
+
+重要的还是思维的训练，TLA+领域不像编程领域，我们希望尽量用数学的方式思考。
+
+假设集合(4块石头)已经存在了，如何判断是否满足条件。我不知道怎么分，但想先知道对不对。可能放两边，可能放一边。放一边的话，给一个谷物重量放一边，从集合中选出一些元素放另外一边，加起来大小相等。放两边的话，要给两个集合、不是一个集合，这两个集合合起来是4块、而且不能重复，一个集合放这边、一个集合放那边，然后两边相等。
+
+稍微一般化一下，任给一个w，从1到40，都能够要么在一边、要么在两边，都能找出来。但w不同，集合放的情况会不一样。任给一个w，需要给4块的集合进行一个合理的划分，所有子集。这就是数学思考。任给一个w从1到40，总可以从这个集合拿出两个子集，一个跟谷物放在一边，一个放在另外一边，两边相等，当然也包含空集的情况。这就是数学描述了。
+
+再进一步，这个划分怎么来呢？已知会分成4块。对于集合P的所有子集，存在两个子集，一个放左边、一个放右边，两边相等。这是逻辑表达式(TRUE)。那么如何划分呢？其实就是过滤，过滤条件就是满足这个逻辑表达式。
+
+上面是一个反向推导的过程。数学思维就是这样，从具体问题出发，然后一般化，一般化的过程保持严格性。
+
+如何把40分成4块的划分情况全部列出来？这4块每一块都可以是1到40，定义域是1、2、3、4，值域是1到40，这就是前面描述的Function Set。这是一个特别大的集合。这4块有约束条件，要从这个Function Set中过滤出一些Function。这个约束条件是这4块加在一起应该等于40。但这4个的重量可以相同也可以不同。
+
+所有过滤出来的4块的划分，再用逻辑表达式过滤。
+
+![TLA+ car talk puzzle spec](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_car_talk_puzzle_spec.jpg)
+
+![TLA+ car talk puzzle spec ascii](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_car_talk_puzzle_spec_ascii.jpg)
+
+* IsRepresentation：w是谷物重量，b是划分，s和t就是分别放在天平两边的石头块，s跟w放一起，t放另一边。w就是t减去s。Sum(b, s)是求s集合石头的重量，Sum(b, t)是求t集合石头的重量。而且s和t要没有交集。
+* Break：P是分成多少块，每一块的重量都可能是1到40。Sum=N是约束条件。关于i、j的那一段是为了更有效地过滤，使得B集合能小一些，做了一个排序，比如{1, 2, 3, 4}可能是符合的，{4, 3, 2, 1}也是符合的，但这两个集合的意义是一样的，所以做了一个排序，希望划分出来的是一个升序排序后的。
+* Sum是对划分好的石头重量做一个求和。
+* IsSolution：判断划分是否是解。
+* AllSolutions：从所有的划分中找出所有的解。
+
+b是一个函数，定义域是1到4，值域是重量。s是个集合，集合是1到4的子集。Sum(b, s)就是s拿出来作为函数(b)定义域的选项，然后值域加起来的重量。可以把b当成一个哈希表，key是1、2、3、4(重量)，s是key的子集。
+
+TLC里可以装插件，用ASCII写出来的代码打印出来，非常漂亮，pretty print。
+
+![TLA+ car talk puzzle solution](https://github.com/xiaoxianfaye/Learning/blob/master/CodeComplete/The%20Science%20of%20System%20Design%20(TLA%2B)/Images/tlaplus_car_talk_puzzle_solution.jpg)
+
+三进制的<<1, 1, 1, 1>>，即<<3^0, 3^1, 3^2, 3^3>>。
+
+进一步思考，对于N和P取什么值才有解呢？解是什么呢？简单点，P固定为4，N取什么值才能有解呢？
+
+仅仅只用加，可以用4个二进制表示1到15连续的数。4个三进制都是1的话，正好就是40，但仅仅只用加就不行了。天平左右两边都放，蕴含了减法才能表示，就要用三进制。1表示1、3表示3、2可以用3-1表示，...。如果超过40，3进制可能也没办法表示了。
+
+Function很简单，但不代表容易理解，简单和容易不是一回事，需要抽象，需要训练。
+
+下面进入到动态部分，把State Machine的部分形式化出来。
