@@ -8,13 +8,14 @@
   - [0.3 Outline](#03-outline)
 - [1 Introduction to Course](#1-introduction-to-course)
 - [2 Introduction to TLA+](#2-introduction-to-tla)
-- [3 Essence of Concurrency](#3-essence-of-concurrency)
-- [4 PlusCal](#4-pluscal)
-- [5 Summary](#5-summary)
-- [6 Readings](#6-readings)
+- [3 State Machines](#3-state-machines)
+- [4 Essence of Concurrency](#4-essence-of-concurrency)
+- [5 PlusCal](#5-pluscal)
+- [6 Summary](#6-summary)
+- [7 Readings](#7-readings)
 
 <!-- /TOC -->
-# The Science of System Design 
+# The Science of System Design
 ## using TLA+, PlusCal and TLC
 
 # 0 Preface
@@ -32,7 +33,7 @@
 TLA+是Leslie Lamport (2013年图灵奖得主) 近半个世纪的研究成果，和其他类似技术(dependent type，Coq等)相比，TLA+更加简单和注重实效，它一开始就把目标人群定位成解决现实复杂问题的工程师，而不是做学术研究的数学家和逻辑学家。这和Lamport一直投身工业，以解决工业界实际问题为目标密不可分。目前的整个互联网、云计算系统的核心基础都建立在Lamport的两篇论文(一篇是关于分布式系统中的时间问题的，一篇是关于分布式系统中数据一致性问题的)之上就是最好的证明。
 
 TLA+的核心是时态逻辑加上集合论和一阶逻辑(都是一些初等数学)，是Lamport在时态逻辑基础上的天才发明。那些让绝大多数软件从业人员带着敬畏避而远之的复杂系统(比如：分布式系统、并发并行系统、拜占庭系统等等)，都可以用很少的几个布尔逻辑原语进行表达、验证和证明，而这类系统仅靠测试是无法发现设计层面的一些微妙错误的。有了TLA+来保证和维持设计的正确性，就可以大胆弱化条件、简化设计，可以采取创新性的优化手段来消除瓶颈、提升性能，可以省去很多不必要的测试工作，可以极大地提升DevOPS的可靠性。总之，这个正确性的保证为软件生产、交付环节的各种创新提供了坚实的基础。目前业界很多知名公司(微软、Intel、Oracle、Amazon等)使用TLA+的案例都很好地证明了这一点。
-    
+
 在本次培训中，我们将教授大家如何在更高的维度做思考、如何从数学的视角理解定义计算、如何用数学语言清晰地表达思考并写出高层次的系统规格说明、如何自动生成模型去验证规格说明的正确性、如何去证明规格说明的正确性等。所采用的工具正是是TLA+、
 PlusCal(可以看作是TLA+的语法糖，供患有数学恐惧症的程序员使用)和TLC(模型检查器，可以根据specification自动生成模型验证specification的正确性)。
 
@@ -48,10 +49,10 @@ Happy Learning!
 
 [http://lamport.azurewebsites.net/tla/toolbox.html](http://lamport.azurewebsites.net/tla/toolbox.html)
 
-安装完毕后，确认安装目录中有toolbox.exe文件(Windows系统)，点击确认能正常运行。 
+安装完毕后，确认安装目录中有toolbox.exe文件(Windows系统)，点击确认能正常运行。
 
 下面两个链接是对Leslie Lamport的两个简短采访：
-* [http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html](http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html)  
+* [http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html](http://video.tudou.com/v/XMjI5MjI5NzY4NA==.html)
   【Faye】链接貌似失效了，可以在优酷上搜索Leslie Lamport。
 * [https://channel9.msdn.com/Series/Microsoft-Research-Luminaries/Leslie-Lamport-ACM-2014-A-M-Turing-Award-Winner](https://channel9.msdn.com/Series/Microsoft-Research-Luminaries/Leslie-Lamport-ACM-2014-A-M-Turing-Award-Winner)
 
@@ -80,14 +81,17 @@ TODO 待整理补充
 详见
 [201707 The Science of System Design (TLA Plus) 学习笔记 (2) Introduction to TLA+](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(2)-Introduction-to-TLA-Plus)。
 
-----------------------------------------------------
-# 3 Essence of Concurrency
+# 3 State Machines
+详见
+[201707 The Science of System Design (TLA Plus) 学习笔记 (3) State Machines](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(3)-State-Machines)。
 
-# 4 PlusCal
+# 4 Essence of Concurrency
 
-# 5 Summary
+# 5 PlusCal
 
-# 6 Readings
+# 6 Summary
+
+# 7 Readings
 
 
 
