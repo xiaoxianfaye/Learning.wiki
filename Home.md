@@ -8,6 +8,7 @@ Welcome to the Faye's Learning World!
 * [201707 The Science of System Design (TLA Plus) 学习笔记 (1) Introduction to Course](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(1)-Introduction-to-Course)
 * [201707 The Science of System Design (TLA Plus) 学习笔记 (2) Introduction to TLA+](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(2)-Introduction-to-TLA-Plus)
 * [201707 The Science of System Design (TLA Plus) 学习笔记 (3) State Machines](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(3)-State-Machines)
+* [201707 The Science of System Design (TLA Plus) 学习笔记 (4) Temporal Logic Of Action](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(4)-Temporal-Logic-Of-Action)
 
 ## 201903 Distributed Fault Tolerant System Design
 * [201903 Distributed Fault Tolerant System Design 学习笔记 (0)](https://github.com/xiaoxianfaye/Learning/wiki/201903-Distributed-Fault-Tolerant-System-Design-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(0))
