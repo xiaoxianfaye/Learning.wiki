@@ -9,6 +9,7 @@
 - [1 Introduction to Course](#1-introduction-to-course)
 - [2 Introduction to TLA+](#2-introduction-to-tla)
 - [3 State Machines](#3-state-machines)
+- [4 Temporal Logic of Action](#4-temporal-logic-of-action)
 - [4 Essence of Concurrency](#4-essence-of-concurrency)
 - [5 PlusCal](#5-pluscal)
 - [6 Summary](#6-summary)
@@ -84,6 +85,10 @@ TODO 待整理补充
 # 3 State Machines
 详见
 [201707 The Science of System Design (TLA Plus) 学习笔记 (3) State Machines](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(3)-State-Machines)。
+
+# 4 Temporal Logic of Action
+详见
+[201707 The Science of System Design (TLA Plus) 学习笔记 (4) Temporal Logic Of Action](https://github.com/xiaoxianfaye/Learning/wiki/201707-The-Science-of-System-Design-(TLA-Plus)-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0-(4)-Temporal-Logic-Of-Action)
 
 # 4 Essence of Concurrency
 
