@@ -52,6 +52,5 @@ Welcome to the Faye's Learning World!
 <br/>
 
 # Writings
-* [202306 语义模型驱动设计(SMDD)]()
-
+* [202306 语义模型驱动设计(SMDD)](https://github.com/xiaoxianfaye/Learning/wiki/202306-语义模型驱动设计(SMDD))
 
